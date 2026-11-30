@@ -1,0 +1,56 @@
+@startuml usecase_core
+' 근거: ../02_요구사항정의서.md. UC-001~024는 본 단계의 ID이며 PRD의 UC-01~05와 구분한다.
+' 공통 UC-ID·이름·REQ-ID는 usecase_full.puml과 동일하게 유지한다.
+' 핵심 버전: 고객·기사의 목표 7개. include/extend 관계를 사용하지 않는다.
+left to right direction
+title LG SmartCare AI — 핵심 유스케이스 (MVP)
+
+skinparam defaultFontName Malgun Gothic
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam roundcorner 10
+skinparam actorBorderColor #334155
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #2563EB
+skinparam rectangleBorderColor #475569
+skinparam ArrowColor #64748B
+
+actor "고객\n(사용자 본인)" as Customer <<사람>>
+actor "담당 기사\n(MVP: 시험 계정)" as Engineer <<사람>>
+
+rectangle "LG SmartCare AI\n우리 서비스" as SmartCare {
+  usecase "UC-001\n증상에 맞는 공식 조치 확인\nREQ-001, REQ-002, REQ-003, REQ-004" as UC001
+  usecase "UC-002\n소리 감지 알림과 조치 확인\nREQ-010, REQ-011, REQ-012, REQ-013, REQ-016" as UC002
+  usecase "UC-003\n반복 소리의 고장 의심 안내 확인\nREQ-014, REQ-015" as UC003
+  usecase "UC-004\n조치 결과와 재발 이력 남기기\nREQ-005, REQ-006" as UC004
+  usecase "UC-005\n내 상담 기록·방문 준비 리포트 확인\nREQ-005, REQ-007, REQ-017" as UC005
+  usecase "UC-006\n기록 이용·기사 공유·삭제 선택\nREQ-019, REQ-020, REQ-021" as UC006
+  usecase "UC-007\n담당 A/S 건의 기록·리포트 열람\nREQ-007, REQ-018" as UC007
+}
+
+actor "수음장치\n(시험 음원 입력)" as Capture <<외부 시스템>> #DBEAFE
+actor "ntfy\n(휴대폰 알림)" as Ntfy <<외부 시스템>> #DBEAFE
+
+Customer -- UC001
+Customer -- UC002
+Customer -- UC003
+Customer -- UC004
+Customer -- UC005
+Customer -- UC006
+Engineer -- UC007
+UC002 -- Capture
+UC002 -- Ntfy
+UC003 -- Ntfy
+
+legend bottom
+  <<사람>>: 서비스를 이용하는 사람
+  <<외부 시스템>>: 시스템 경계 밖에서 연동되는 장치·서비스
+  핵심 가치는 소리 감지 → 조치 안내 → 반복 발생 점검 → 방문 준비이다.
+  연결선은 참여 관계이며 시간 순서·데이터 흐름을 뜻하지 않는다.
+  음원 합성·매핑·평가는 전체 버전에 포함한다.
+  시연 전제(REQ-009, REQ-010): 단계별 합성 음원 → 수음장치 → 탐지 → ntfy 알림.
+  기사 열람 조건: A/S 요청 + 사용자 공유 선택 + 해당 담당 기사.
+  MVP는 모의 요청·시험 계정이며 실제 A/S·기사 시스템 연동 완료를 뜻하지 않는다.
+  AI API의 외부 연동은 요구사항에서 확정되지 않아 액터로 추가하지 않는다.
+endlegend
+@enduml

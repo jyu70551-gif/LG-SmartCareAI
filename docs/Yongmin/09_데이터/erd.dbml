@@ -1,0 +1,590 @@
+// LG SmartCare AI: 09_데이터/테이블정의서.md와 동일한 설계.
+// PostgreSQL 타입을 사용한 제안 [확인 필요]; 실제 DB 생성·연동·측정 완료가 아님.
+// 상태 허용값·CHECK·역할·삭제·동시성 규칙은 정의서의 무결성 규칙을 함께 구현한다.
+// 비밀번호·토큰·프롬프트/응답 전문·원음 바이너리는 저장하지 않는다.
+Project LG_SmartCare_AI {
+  database_type: 'PostgreSQL'
+  Note: 'MVP 데이터 모델 제안. 동의·보관·삭제·계측 정의는 승인 필요. 실제 ntfy 테스트 수신 확인 사실을 새 로그나 성능 값으로 생성하지 않음.'
+}
+
+// TBL-001 | FR-005~006, FR-050, FR-063, FR-082, FR-096~102
+Table app_user {
+  id uuid [not null, pk, note: '사용자 식별자: 애플리케이션에서 UUID 생성']
+  auth_subject varchar(128) [not null, note: '인증 주체 키: 인증 제공자의 안정적 계정 식별자; 비밀번호·접근 토큰 아님']
+  role varchar(20) [not null, note: '계정 역할: customer / engineer / operator; 기사 역할은 확정 계정 정보로 검사']
+  status varchar(20) [not null, default: 'active', note: '계정 상태: active / disabled']
+  is_demo boolean [not null, default: true, note: '시연 계정 여부: MVP는 가상 시험 계정']
+  created_at timestamptz [not null, default: `now()`, note: '등록 시각: UTC 기준 서버 시각']
+
+  indexes {
+    auth_subject [unique]
+  }
+
+  Note: 'TBL-001 | 시험 고객·담당 기사·운영자의 최소 계정 식별자와 역할 | 근거 FR-005~006, FR-050, FR-063, FR-082, FR-096~102 | 단일 역할을 가정한 MVP 제안; 다중 역할·실제 ThinQ 계정 연동은 [확인 필요]. 운영자 역할이 개인 상담 열람 권한을 뜻하지 않는다.'
+}
+
+// TBL-002 | FR-011, FR-031, FR-050, FR-062, FR-079, FR-096; REQ-024
+Table app_session {
+  id uuid [not null, pk, note: '세션 식별자: 클라이언트/서버가 합의한 UUID; 로그인 토큰과 구분']
+  user_id uuid [null, note: '사용자 식별자: 실패·미확인 계정 또는 승인된 개인정보 처리 후에는 NULL 가능']
+  session_kind varchar(20) [not null, note: '세션 종류: app / observed_baseline; 기존 경로는 관찰 기록임을 구분']
+  comparison_variant varchar(20) [not null, default: 'proposed', note: '비교 경로: existing / proposed; 경로별 모집 조건 통일']
+  scenario_key varchar(80) [null, note: '증상 시나리오 코드: 개인 증상 원문이 아닌 사전 정의한 비교 과업 코드']
+  environment_key varchar(80) [null, note: '측정 환경 코드: PC·장치·휴대폰·네트워크·모델 버전의 별도 시험 명세 참조 키']
+  started_at timestamptz [not null, default: `now()`, note: '세션 시작 시각: 서버 기준']
+  ended_at timestamptz [null, note: '세션 종료 시각: 이탈·취소·실패 세션도 별도 사건으로 기록']
+  purge_after timestamptz [null, note: '폐기 예정 시각: 정책 확정 후 입력; NULL을 무기한 보관 허용으로 보지 않음']
+
+  indexes {
+    (user_id, started_at)
+  }
+
+  Note: 'TBL-002 | 앱 사용 세션과 기존/제안 경로 비교의 공통 측정 조건 | 근거 FR-011, FR-031, FR-050, FR-062, FR-079, FR-096; REQ-024 | 세션과 과업 실행은 다르다; 한 세션 안의 여러 과업은 event_log.task_run_key로 구분한다. 사용자 식별자는 가명 정보이며 익명으로 단정하지 않는다.'
+}
+
+// TBL-003 | FR-011~015, FR-026~028
+Table product_model {
+  id uuid [not null, pk, note: '모델 식별자: 내부 모델 키']
+  model_code varchar(100) [not null, note: '공식 모델 코드: 지원 목록에서 확인한 코드']
+  product_group varchar(30) [not null, default: 'washing_machine', note: '제품군: MVP는 합의한 세탁기 모델']
+  display_name varchar(150) [null, note: '표시 모델명: 공식 명칭 확인 후 입력']
+  support_status varchar(20) [not null, default: 'draft', note: '지원 상태: draft / supported / retired; 미확인 모델을 supported로 두지 않음']
+  source_url text [null, note: '모델 근거 주소: 공식 출처 주소; 비밀 값·인증 매개변수 저장 금지']
+  created_at timestamptz [not null, default: `now()`, note: '등록 시각: 서버 시각']
+
+  indexes {
+    model_code [unique]
+  }
+
+  Note: 'TBL-003 | 지원 세탁기 모델과 공식 안내의 모델 기준 | 근거 FR-011~015, FR-026~028 | 미지원·미확인 모델 문자열은 consultation.model_input에 남기고 존재하지 않는 모델 FK를 만들지 않는다.'
+}
+
+// TBL-004 | FR-005, FR-025~028, FR-038~040, FR-050
+Table registered_appliance {
+  id uuid [not null, pk, note: '기기 식별자: 실제 ThinQ 기기 ID가 아닌 MVP 내부 키']
+  owner_id uuid [not null, note: '소유 고객: customer 역할과 소유 관계 확인']
+  model_id uuid [not null, note: '지원 모델: 합의한 시연 모델']
+  display_label varchar(100) [null, note: '기기 표시명: 가상 별칭; 실제 제조번호는 MVP 필수 저장 항목에서 제외']
+  is_demo boolean [not null, default: true, note: '시연 기기 여부: 실제 ThinQ 운영 연동과 구분']
+  created_at timestamptz [not null, default: `now()`, note: '등록 시각: 서버 시각']
+
+  indexes {
+    (id, owner_id) [unique]
+    owner_id
+  }
+
+  Note: 'TBL-004 | 사용자 소유의 시연 세탁기 단위; 여러 사용자의 소리 이력을 구분 | 근거 FR-005, FR-025~028, FR-038~040, FR-050 | 기기 등록 화면을 새로 요구하는 것이 아니라 상담·탐지 이력 분리를 위한 저장 단위다. 기기 소유자 변경·실제 기기 ID 연동은 [확인 필요].'
+}
+
+// TBL-005 | FR-011~013, FR-020, FR-033, FR-050~056, FR-059, FR-062~067
+Table consultation {
+  id uuid [not null, pk, note: '상담 식별자: 전체 연계의 내부 상담 키']
+  case_number varchar(40) [not null, note: '고객용 상담 번호: 표시·조회용 고유 번호; 발급 규칙 [확인 필요]']
+  owner_id uuid [not null, note: '상담 소유 고객: 본인 상담 검사 기준']
+  appliance_id uuid [null, note: '연결 기기: 기기 미선택 상담은 NULL; owner_id와 복합 FK로 소유권 일치']
+  model_id uuid [null, note: '확인된 모델: 미지원·미확인 모델이면 NULL']
+  model_input varchar(150) [null, note: '원래 입력 모델명: 사용자 입력 원문; 민감 기록으로 관리']
+  symptom_text text [null, note: '현재 증상 설명: 동의·기록 정책이 허용할 때만 저장']
+  error_code varchar(50) [null, note: '오류코드: 없음을 정상 허용']
+  reported_phase varchar(40) [null, note: '고객이 설명한 작동 단계: 모름은 NULL; AI 단계 판정과 구분']
+  symptom_started_at timestamptz [null, note: '증상 시작 시각: 불명확하면 NULL; 사용 중단 시작과 같은 뜻이 아님']
+  status varchar(25) [not null, default: 'open', note: '상담 진행 상태: open / awaiting_input / unresolved / resolved / closed']
+  revision integer [not null, default: 1, note: '상담 자료 버전: 본문·조치 변경 시 증가; 리포트 스냅샷과 대조']
+  created_at timestamptz [not null, default: `now()`, note: '상담 시작 시각: 서버 시각']
+  updated_at timestamptz [not null, default: `now()`, note: '최근 반영 시각: 변경 때 애플리케이션이 갱신; 자동 갱신 트리거가 아님']
+  deleted_at timestamptz [null, note: '열람 차단 표시 시각: 논리 차단용; 물리 삭제 완료 증명이 아님']
+  purge_after timestamptz [null, note: '폐기 예정 시각: 보관 기간은 [확인 필요]']
+
+  indexes {
+    case_number [unique]
+    (id, owner_id) [unique]
+    (owner_id, created_at)
+  }
+
+  Note: 'TBL-005 | 한 번 입력한 증상·발생 조건을 같은 상담 번호로 재사용하는 기준 | 근거 FR-011~013, FR-020, FR-033, FR-050~056, FR-059, FR-062~067 | 등록 기기가 있으면 소유자와 모델의 정합성을 검증한다. 입력 전·미동의 상태의 본문 영구 저장 범위는 [확인 필요]; 최소 식별용 상담 껍데기와 민감 본문을 구분한다. resolved는 고객의 명시적 조치 결과로만 반영한다.'
+}
+
+// TBL-006 | FR-011, FR-019, FR-051, FR-064~065
+Table consultation_entry {
+  id uuid [not null, pk, note: '상담 입력 이력 식별자: 재요청 시 같은 ID 재사용']
+  consultation_id uuid [not null, note: '상담 식별자: 소유권 확인 후 작성·조회']
+  author_id uuid [null, note: '작성 사용자: 시스템 질문은 NULL; 고객 입력은 본인 확인']
+  entry_kind varchar(30) [not null, note: '입력 종류: symptom / clarification_question / clarification_answer / correction']
+  sequence_no integer [not null, note: '상담 내 순서: 1 이상; 동시 입력 충돌은 트랜잭션으로 처리']
+  body_text text [null, note: '입력·질문 내용: 허용된 상담 원문; 일반 분석 로그로 복사하지 않음']
+  structured_values jsonb [null, note: '구조화 입력: 허용 키: model_input / error_code / phase / occurred_at 등; 스키마 검증']
+  case_revision integer [not null, note: '반영한 상담 버전: consultation.revision과 연결']
+  created_at timestamptz [not null, default: `now()`, note: '기록 시각: 서버 시각']
+
+  indexes {
+    (consultation_id, sequence_no) [unique]
+  }
+
+  Note: 'TBL-006 | 증상 입력·추가 질문·보충 답변의 순서와 변경 이력 | 근거 FR-011, FR-019, FR-051, FR-064~065 | 이력 원문도 개인정보 삭제 대상이다. 현재 입력의 빠른 조회는 consultation을 사용하며 entry는 보충·정정 근거로 사용한다. 허용 JSON 키·입력 길이는 [확인 필요].'
+}
+
+// TBL-007 | FR-014~017, FR-021~024, FR-028, FR-065
+Table official_guidance {
+  id uuid [not null, pk, note: '공식 조치 식별자: 버전별로 새 행 생성']
+  model_id uuid [not null, note: '적용 모델: 다른 모델 조치 제공 차단']
+  symptom_key varchar(80) [not null, note: '증상 분류 코드: 승인된 지원 증상 분류']
+  error_code varchar(50) [null, note: '해당 오류코드: 오류코드 없이도 적용 가능한 조치는 NULL']
+  source_url text [not null, note: '공식 출처 주소: 공식 설명서·도움말 위치; 외부 고객 글 제외']
+  source_title varchar(250) [not null, note: '공식 자료 제목: 고객에게 확인 가능한 출처 표시']
+  source_version varchar(100) [not null, note: '자료 버전 키: 확인한 문서 판본·콘텐츠 해시 등; 방식 [확인 필요]']
+  action_text text [not null, note: '공식 조치 내용: 검증된 조치만 안내']
+  risk_class varchar(20) [not null, default: 'unreviewed', note: '안전 구분: unreviewed / self_care / professional_only']
+  verification_status varchar(20) [not null, default: 'pending', note: '근거 검증 상태: pending / verified / rejected / retired']
+  verified_at timestamptz [null, note: '검증 완료 시각: verified가 아니면 정상 안내 근거로 채택하지 않음']
+
+  indexes {
+    (id, model_id) [unique]
+    (model_id, symptom_key)
+  }
+
+  Note: 'TBL-007 | 모델별 공식 조치·출처·안전 검증의 버전 자료 | 근거 FR-014~017, FR-021~024, FR-028, FR-065 | 이미 사용한 공식 자료 버전은 덮어쓰지 않고 새 행으로 관리한다. 하나의 원문이 여러 모델에 적용되면 모델별 승인 행을 두는 MVP 단순화안이다.'
+}
+
+// TBL-008 | FR-026~028, FR-038; REQ-008
+Table sound_catalog {
+  id uuid [not null, pk, note: '소리 식별자: 지원 소리의 내부 키']
+  sound_code varchar(60) [not null, note: '소리 코드: 파일명·개인 입력이 아닌 고유 분류 코드']
+  display_name varchar(120) [not null, note: '소리 이름: 예시 명칭도 실제 공식 목록 확인 후 확정']
+  source_url text [not null, note: '소리 공식 출처: 제공 음원·영상의 공식 출처']
+  source_asset_key varchar(150) [null, note: '시험 음원 자료 키: 파일 저장소의 비밀 없는 참조 키; 원음 바이너리 아님']
+  verification_status varchar(20) [not null, default: 'pending', note: '지원 검증 상태: pending / verified / retired']
+
+  indexes {
+    sound_code [unique]
+  }
+
+  Note: 'TBL-008 | LG 제공 소리의 코드·이름·공식 출처 | 근거 FR-026~028, FR-038; REQ-008 | 실제 지원 종류·소리 원인 목록은 [확인 필요]; 소리만으로 고장 원인을 확정하는 사전이 아니다.'
+}
+
+// TBL-009 | FR-015, FR-026~028, FR-036; REQ-008
+Table sound_guidance_map {
+  id uuid [not null, pk, note: '소리 조치 매핑 식별자: 탐지·알림이 실제 사용한 매핑의 추적 키']
+  model_id uuid [not null, note: '적용 모델: 공식 조치의 모델과 복합 FK로 일치']
+  sound_id uuid [not null, note: '지원 소리: 승인된 소리']
+  phase_code varchar(40) [not null, note: '적용 작동 단계: 승인 단계 코드; 다른 단계 매핑을 강제 적용하지 않음']
+  guidance_id uuid [not null, note: '공식 조치: guidance_id와 model_id의 복합 참조']
+  cause_candidate text [null, note: '공식 원인 후보: 확정 원인이 아닌 공식 근거가 있는 후보']
+  verification_status varchar(20) [not null, default: 'pending', note: '매핑 검증 상태: pending / verified / retired']
+  created_at timestamptz [not null, default: `now()`, note: '매핑 등록 시각: 버전 변경은 새 행으로 남기는 안']
+
+  indexes {
+    (model_id, sound_id, phase_code, guidance_id) [unique]
+  }
+
+  Note: 'TBL-009 | 모델·소리·작동 단계에서 공식 원인 후보·조치로 연결하는 매핑 | 근거 FR-015, FR-026~028, FR-036; REQ-008 | 검증된 매핑이 없으면 UC-002 GAP-003의 판단 보류 대상으로 둔다. 검증 완료 공식 조치·소리·매핑이 모두 일치해야 발송한다.'
+}
+
+// TBL-010 | FR-025~027, FR-034, FR-037; REQ-009~011, REQ-022
+Table capture_window {
+  id uuid [not null, pk, note: '관측 구간 식별자: 장치/파일 입력의 한 관측 구간']
+  appliance_id uuid [not null, note: '대상 기기: 고객별·기기별 사건 분리']
+  consultation_id uuid [null, note: '연결 상담: 상담 시작 전 선제 시험 입력은 NULL 가능']
+  session_id uuid [null, note: '시험 세션: 시험 환경·시연 경로 연결']
+  input_path varchar(25) [not null, note: '입력 경로: capture_device / direct_file']
+  input_status varchar(25) [not null, default: 'pending', note: '입력 상태: pending / received / missing / disconnected / invalid']
+  started_at timestamptz [not null, note: '관측 시작 시각: 측정 시각 기준·동기화 방식 [확인 필요]']
+  ended_at timestamptz [null, note: '관측 종료 시각: 실제 종료 전·입력 실패는 NULL 가능']
+  received_at timestamptz [null, note: '서버 입력 수신 시각: 수음/관측 시각과 구분']
+  audio_asset_key varchar(150) [null, note: '허용된 시험 음원 키: 실제 가정 음원 저장을 의미하지 않음; 원음 바이너리 미저장']
+  origin_group_key varchar(100) [null, note: '원음 분리 그룹 키: 같은 기반 원음과 파생 합성 자료의 학습/평가 교집합 검사']
+  overlay_group_key varchar(100) [null, note: '합성 소리 원음 그룹 키: 소리 원음 재사용도 평가 계획에 따라 분리']
+  dataset_split varchar(20) [null, note: '자료 분리 구분: train / validation / test / demo; 실제 사용 분할은 [확인 필요]']
+  expected_sound_id uuid [null, note: '시험 정답 소리: 정상/미확인 입력은 NULL; 아래 정답 상태와 함께 해석']
+  expected_phase varchar(40) [null, note: '시험 정답 단계: 사람이 확인한 정답; 예측 결과 아님']
+  truth_status varchar(25) [not null, default: 'unlabeled', note: '시험 정답 상태: unlabeled / normal / supported / unknown']
+  expected_start_ms integer [null, note: '정답 사건 시작 오프셋: 구간 시작 대비 ms; 사건 일치 평가용']
+  expected_end_ms integer [null, note: '정답 사건 끝 오프셋: 시작 이상이어야 함']
+  is_demo boolean [not null, default: true, note: '시연 자료 여부: 현장 고장 성능으로 해석하지 않음']
+
+  indexes {
+    (appliance_id, started_at)
+  }
+
+  Note: 'TBL-010 | 수음·파일 입력 경로와 탐지 관측 구간 및 시험 정답 | 근거 FR-025~027, FR-034, FR-037; REQ-009~011, REQ-022 | 한 관측 구간의 주 정답 소리 한 개를 가정한 시연안이다; 동시 다중 소리 정답은 [확인 필요]. 입력 실패를 정상 정답으로 바꾸지 않는다. 원음의 사용권·내용·단계 정답 확인을 저장 키 존재만으로 대신하지 않는다.'
+}
+
+// TBL-011 | FR-026~028, FR-032, FR-036~040, FR-048
+Table detection_event {
+  id uuid [not null, pk, note: '탐지 사건 식별자: 사건 내부 키']
+  capture_window_id uuid [not null, note: '관측 구간: 입력 경로·기기·시험 정답 연결']
+  ai_call_id uuid [null, note: '추론 호출: 규칙 처리 또는 호출 전 실패는 NULL 가능']
+  source_event_key varchar(150) [not null, note: '입력 사건 중복 방지 키: 원천 구간·사건을 식별하는 안정적 키; 재전송 시 재사용']
+  sound_id uuid [null, note: '판정 소리: 미확인·실패는 NULL 가능']
+  phase_code varchar(40) [null, note: '판정 작동 단계: 실패·불명확 단계는 NULL']
+  decision_status varchar(25) [not null, default: 'pending', note: '탐지 판정 상태: pending / supported / normal / unknown / failed']
+  confidence decimal(6,5) [null, note: '분류 점수: 0~1이 제공되는 모델에만 적용; 고장 확률 아님']
+  occurred_at timestamptz [not null, note: '소리 발생 기준 시각: 관측 구간·사건 정렬 기준']
+  detected_at timestamptz [null, note: '판정 완료 시각: 발생/관측 종료와 구분']
+  duplicate_of_id uuid [null, note: '기준 사건: 같은 사건 연속 탐지면 원래 사건 참조']
+  count_eligible boolean [not null, default: false, note: '반복 집계 적격 여부: 유효·단계 일치·비중복 검증 후에만 true']
+  guidance_map_id uuid [null, note: '사용한 공식 매핑: 미확보면 NULL로 보류; 잘못된 모델 매핑 금지']
+  failure_code varchar(60) [null, note: '보류·실패 코드: 허용된 기술 코드만 저장']
+
+  indexes {
+    source_event_key [unique]
+    (capture_window_id, occurred_at)
+  }
+
+  Note: 'TBL-011 | 유효·미확인·중복·실패 소리 탐지 결과와 집계 적격성 | 근거 FR-026~028, FR-032, FR-036~040, FR-048 | supported·정상 단계·비중복임이 확인되지 않은 결과는 집계에 넣지 않는다. 같은 사건의 복수 창 탐지는 duplicate_of_id로 묶고 재요청은 source_event_key로 중복 삽입하지 않는다.'
+}
+
+// TBL-012 | FR-038~042, FR-045~049
+Table repeat_rule {
+  id uuid [not null, pk, note: '반복 규칙 식별자: 승인 버전별 내부 키']
+  rule_key varchar(80) [not null, note: '규칙 코드: 동일 목적 규칙의 버전 묶음']
+  version integer [not null, default: 1, note: '규칙 버전: 이미 사용한 버전은 수정하지 않음']
+  sound_id uuid [not null, note: '대상 소리: 승인된 지원 소리']
+  phase_code varchar(40) [null, note: '집계 대상 단계: 단계 전체/별도 집계 의미는 승인 정책에 따름']
+  threshold_count integer [not null, note: '반복 기준 N: 양의 정수; 임의 횟수 기본값 없음']
+  window_seconds integer [not null, note: '관찰 기간 T: 양의 정수; 임의 시간 기본값 없음']
+  dedup_window_ms integer [not null, note: '중복 사건 판단 구간: 0 이상; 세부 규칙 [확인 필요]']
+  cooldown_seconds integer [not null, note: '알림 억제 기간: 0 이상; 세부 규칙 [확인 필요]']
+  reset_policy varchar(60) [not null, note: '조치 후 초기화 정책 코드: 승인된 정책 식별자; 서술 원문·임의 추론 아님']
+  status varchar(20) [not null, default: 'draft', note: '규칙 승인 상태: draft / approved / retired']
+  approved_at timestamptz [null, note: '승인 시각: approved만 집계에 적용']
+
+  indexes {
+    (rule_key, version) [unique]
+  }
+
+  Note: 'TBL-012 | 반복 횟수·기간·중복·억제·초기화의 승인 버전 | 근거 FR-038~042, FR-045~049 | 04 문서의 제안 수치와 별개로 N·T·중복/억제/초기화 값은 아직 미정이다; 생성 기본값으로 확정하지 않는다.'
+}
+
+// TBL-013 | FR-038~049
+Table repeat_evaluation {
+  id uuid [not null, pk, note: '반복 판단 식별자: 알림의 반복 근거 연결']
+  trigger_event_id uuid [not null, note: '판단 계기 사건: 알림 재전송으로 새 계기 사건 생성 금지']
+  rule_id uuid [null, note: '적용 규칙 버전: 기준 미설정 실패는 NULL 가능']
+  observation_started_at timestamptz [null, note: '집계 구간 시작: 집계 실패로 계산하지 못하면 NULL']
+  observation_ended_at timestamptz [null, note: '집계 구간 끝: 관측 기간의 경계 포함 규칙 [확인 필요]']
+  observed_count integer [null, note: '유효 집계 횟수: 집계 실패는 NULL; 계산된 0과 구분']
+  decision_status varchar(30) [not null, default: 'pending', note: '반복 판단 결과: pending / below_threshold / notify / suppressed / held / failed']
+  reset_action_result_id uuid [null, note: '초기화 근거 조치 결과: 같은 기기·소리·고객 맥락인지 검증']
+  failure_code varchar(60) [null, note: '집계 보류·실패 코드: 기준 없음·이력 실패·시각 불명확 등을 구분']
+  evaluated_at timestamptz [null, note: '판단 완료 시각: 실패·보류도 기록']
+  operation_key varchar(150) [not null, note: '판단 중복 방지 키: 사건·규칙 버전·평가 순서의 안정적 키']
+
+  indexes {
+    operation_key [unique]
+    trigger_event_id
+  }
+
+  Note: 'TBL-013 | 특정 사건을 반영한 반복 집계·발송 판단의 재현 가능한 결과 | 근거 FR-038~049 | 집계 근거 사건은 별도 연결 테이블에 기록한다. count_eligible=false 사건 포함 금지, observed_count는 연결된 집계 사건 수와 일치해야 한다. 복구 후 재집계 정책은 GAP-005 [확인 필요].'
+}
+
+// TBL-014 | FR-039~041, FR-044, FR-047~048
+Table repeat_evaluation_event {
+  evaluation_id uuid [not null, note: '반복 판단 식별자: 복합 PK 첫 항목']
+  detection_event_id uuid [not null, note: '집계 포함 사건: 복합 PK 둘째 항목; 같은 사건 두 번 포함 금지']
+
+  indexes {
+    (evaluation_id, detection_event_id) [pk]
+  }
+
+  Note: 'TBL-014 | 반복 판단에 실제로 포함한 탐지 사건의 연결 | 근거 FR-039~041, FR-044, FR-047~048 | N:M 근거 관계다. 서비스 트랜잭션에서 같은 기기·소리·단계·시간 구간과 적격성을 검사한다; FK만으로 이 업무 조건이 자동 보장되지는 않는다.'
+}
+
+// TBL-015 | FR-003~004, FR-009, FR-028~035, FR-043~044, FR-047
+Table notification {
+  id uuid [not null, pk, note: '알림 식별자: 재전송해도 같은 논리 알림 유지']
+  owner_id uuid [not null, note: '수신 고객: 발생 기기·상담의 고객과 일치 확인']
+  consultation_id uuid [null, note: '연결 상담: 상담이 아직 없으면 NULL 가능']
+  detection_event_id uuid [null, note: '단발 탐지 근거: 단발 알림의 근거']
+  repeat_evaluation_id uuid [null, note: '반복 판단 근거: 반복 알림의 근거; 단발 근거와 동시에 지정하지 않음']
+  guidance_map_id uuid [null, note: '공식 조치 매핑: 없는 조치를 임의로 만들어 발송하지 않음']
+  notification_kind varchar(25) [not null, note: '알림 종류: sound_advice / repeat_suspicion']
+  channel varchar(20) [not null, default: 'ntfy', note: '전달 채널: 외부 앱 채널']
+  destination_ref varchar(100) [not null, note: '전송 대상 설정 참조: 비밀 없는 설정 별칭; ntfy 토픽·토큰·URL은 보안 설정에서 조회']
+  target_screen_id varchar(60) [not null, note: '안내 화면 코드: SCR-SOUND-01 / SCR-REPEAT-01 등 06 문서의 화면 코드']
+  status varchar(30) [not null, default: 'pending', note: '논리 전달 상태: pending / accepted / received / failed / unconfirmed; 발송 응답과 수신 구분']
+  operation_key varchar(150) [not null, note: '논리 알림 중복 방지 키: 알림 종류·원천 사건/반복 판단별 안정적 키']
+  created_at timestamptz [not null, default: `now()`, note: '알림 생성 시각: 지연·전환율의 모집단 확인']
+
+  indexes {
+    operation_key [unique]
+    (owner_id, created_at)
+  }
+
+  Note: 'TBL-015 | 소리 조치·반복 고장 의심 알림 한 건의 논리 식별자 | 근거 FR-003~004, FR-009, FR-028~035, FR-043~044, FR-047 | sound_advice는 detection_event_id만, repeat_suspicion은 repeat_evaluation_id만 지정하는 XOR 규칙을 적용한다. 받는 사람·상담·기기 소유자 정합성, 매핑 유효성과 실제 수신 상태는 서비스가 검증한다.'
+}
+
+// TBL-016 | FR-001, FR-003~004, FR-009, FR-029~030, FR-035, FR-047, FR-101
+Table notification_attempt {
+  id uuid [not null, pk, note: '알림 시도 식별자: 시도별 키']
+  notification_id uuid [not null, note: '논리 알림: 재시도도 같은 알림에 연결']
+  attempt_no integer [not null, note: '시도 순번: 1 이상; 논리 알림 안에서 고유']
+  provider_message_id varchar(150) [null, note: 'ntfy 응답 메시지 식별자: 제공된 경우만 저장; 비밀 토픽·토큰 아님']
+  requested_at timestamptz [not null, note: '발송 요청 시각: 서버 시각']
+  responded_at timestamptz [null, note: '발송 응답 시각: 시간 초과면 NULL 가능']
+  http_status integer [null, note: 'HTTP 응답 코드: 응답 없음은 NULL; 200만으로 수신 완료 판단 금지']
+  send_status varchar(25) [not null, default: 'started', note: '발송 상태: started / accepted / error / timeout / invalid_response']
+  received_at timestamptz [null, note: '실제 수신 시각: 실수신 근거가 있을 때만 기록']
+  receipt_method varchar(30) [null, note: '수신 확인 방식: manual_observation / confirmed_callback 등 실제 채택 방식만 기록']
+  receipt_evidence_ref varchar(150) [null, note: '수신 확인 증빙 키: 허용된 시험 증빙 참조; 원문 화면·개인정보를 로그에 복제하지 않음']
+  receipt_verified_by uuid [null, note: '수신 확인자: 시험자 수동 확인이면 입력']
+  error_code varchar(60) [null, note: '발송 실패 코드: 오류 종류만 저장; 원문 HTTP 응답·인증정보 저장 금지']
+
+  indexes {
+    (notification_id, attempt_no) [unique]
+    (notification_id, requested_at)
+  }
+
+  Note: 'TBL-016 | ntfy 발송 시도·HTTP 응답·실제 수신 확인을 분리한 기록 | 근거 FR-001, FR-003~004, FR-009, FR-029~030, FR-035, FR-047, FR-101 | ntfy에 자동 수신 콜백이 있다고 가정하지 않는다. 실제 수신 시험은 확인됐지만 증빙·시도 표본은 미확보이며 자동 seed하지 않는다. 늦은 수신·재전송은 GAP-002 승인 정책으로 같은 시도/알림을 갱신한다.'
+}
+
+// TBL-017 | FR-004, FR-046, FR-050~061
+Table action_result {
+  id uuid [not null, pk, note: '조치 결과 식별자: 같은 저장 재시도는 같은 키 재사용']
+  consultation_id uuid [not null, note: '상담 식별자: customer_id와 복합 참조해 상담 소유자 일치']
+  customer_id uuid [not null, note: '기록 고객: 고객 수동 응답의 주체; AI를 작성자로 넣지 않음']
+  guidance_id uuid [null, note: '시도한 공식 조치: 자유 조치 또는 미확인 안내는 NULL']
+  action_text text [not null, note: '시도한 조치: 고객 기록 원문; 일반 로그에 복사하지 않음']
+  result_code varchar(20) [not null, note: '고객 조치 결과: resolved / unresolved / recurred']
+  result_source varchar(20) [not null, default: 'customer', note: '결과 출처: MVP는 customer로 고정; AI 해결 보증으로 변경 금지']
+  previous_result_id uuid [null, note: '이전 조치 결과: 재발이 어떤 조치 뒤에 생겼는지 연결; 같은 상담 검사']
+  case_revision integer [not null, note: '반영한 상담 버전: 보고서 스냅샷 기준']
+  occurred_at timestamptz [null, note: '조치·재발 발생 시각: 모르면 NULL; 저장 시각으로 임의 대체하지 않음']
+  recorded_at timestamptz [not null, default: `now()`, note: '저장 시각: 실제 저장 반영 시각']
+  operation_key varchar(150) [not null, note: '저장 중복 방지 키: 같은 논리 저장에서 재사용']
+
+  indexes {
+    operation_key [unique]
+    (consultation_id, recorded_at)
+  }
+
+  Note: 'TBL-017 | 고객이 직접 남긴 조치·해결·미해결·재발 결과 | 근거 FR-004, FR-046, FR-050~061 | 상담 버전 증가·결과 저장·재발 연결을 하나의 트랜잭션으로 처리한다. 이전 결과와 공식 조치의 모델/소유권 일치는 서비스가 검사한다; 사용자 선택을 AI 추정으로 덮어쓰지 않는다.'
+}
+
+// TBL-018 | FR-005~006, FR-072, FR-091~093, FR-096~102
+Table service_request {
+  id uuid [not null, pk, note: '모의 A/S 요청 식별자: 실제 LG 접수 번호 아님']
+  consultation_id uuid [not null, note: '대상 상담: requester_id와 복합 FK']
+  requester_id uuid [not null, note: '요청 고객: 상담 소유 고객만 요청']
+  engineer_id uuid [null, note: '현재 담당 기사: engineer 역할 확인; 미배정이면 NULL']
+  request_status varchar(20) [not null, default: 'requested', note: '요청 상태: requested / assigned / closed / cancelled']
+  is_demo boolean [not null, default: true, note: '모의 요청 여부: MVP에서는 true만 허용; 실제 접수 성공으로 표시 금지']
+  requested_at timestamptz [not null, default: `now()`, note: '요청 시각: 모의 요청 발생 시각']
+  assigned_at timestamptz [null, note: '담당 배정 시각: 실제 시스템 배정 완료를 뜻하지 않음']
+  updated_at timestamptz [not null, default: `now()`, note: '상태 반영 시각: 담당 변경 때 애플리케이션 갱신']
+
+  indexes {
+    (id, consultation_id) [unique]
+    (engineer_id, request_status)
+  }
+
+  Note: 'TBL-018 | 기사 열람 권한을 시험하기 위한 모의 A/S 요청과 현재 담당 관계 | 근거 FR-005~006, FR-072, FR-091~093, FR-096~102 | 기사 열람은 이 요청의 현재 담당 기사와 최신 사용자 공유 상태를 함께 확인한다. 담당자 변경 시 기존 공유를 자동 승계할지의 정책은 [확인 필요]; 불일치하면 보류한다.'
+}
+
+// TBL-019 | FR-005~006, FR-079~085, FR-087~091, FR-093~095, FR-097
+Table consent_record {
+  id uuid [not null, pk, note: '동의 이력 식별자: 확정된 변경마다 새 행 생성']
+  consultation_id uuid [not null, note: '대상 상담: user_id와 복합 FK로 본인 상담만 허용']
+  user_id uuid [not null, note: '선택 고객: 동의 주체']
+  purpose varchar(30) [not null, note: '선택 목적: record_use / engineer_share / measurement; 측정 목적의 동의 범위 [확인 필요]']
+  decision varchar(20) [not null, default: 'unset', note: '선택 상태: unset / granted / withdrawn; 자동 granted 기본값 금지']
+  revision integer [not null, note: '상담·목적별 선택 버전: 상담+purpose별 1부터 증가; 동시 변경 시 순서 보장']
+  service_request_id uuid [null, note: '공유 대상 모의 요청: 기사 공유 시 consultation_id와 복합 FK로 같은 상담 보장']
+  grantee_engineer_id uuid [null, note: '선택에 연결된 기사: 기사 공유에만 사용; 현재 담당 기사와 일치해야 열람']
+  policy_version varchar(80) [not null, note: '고객에게 제시한 정책 버전: 승인된 적용 범위·보관·철회 정책 참조']
+  effective_at timestamptz [not null, default: `now()`, note: '선택 효력 시각: 실제 저장·반영 시점과 일치시킴']
+  previous_record_id uuid [null, note: '직전 선택 이력: 같은 상담·목적인지 검사']
+  operation_key varchar(150) [not null, note: '선택 저장 중복 방지 키: 재요청 중복 이력 생성 방지']
+
+  indexes {
+    (consultation_id, purpose, revision) [unique]
+    operation_key [unique]
+  }
+
+  Note: 'TBL-019 | 상담별 이용 동의·기사 공유·측정 목적의 선택과 정책 버전 이력 | 근거 FR-005~006, FR-079~085, FR-087~091, FR-093~095, FR-097 | 현재 상태는 상담+purpose별 가장 큰 확정 revision이다; 과거 granted 행 존재만으로 허용하지 않는다. engineer_share 허용도 모의 요청·현재 담당자·대상 기사 일치 및 삭제/철회 미반영 여부를 확인해야 한다. 승인되지 않은 measurement 수집은 비활성으로 둔다. 이 동의 이력 자체의 보관·삭제도 정책 대상이다.'
+}
+
+// TBL-020 | FR-062~078, FR-098~100
+Table consultation_report {
+  id uuid [not null, pk, note: '리포트 식별자: 조회·출력·행동 로그 연결']
+  consultation_id uuid [not null, note: '원본 상담: 열람 시마다 최신 소유권·공유 상태 재검사']
+  report_version integer [not null, note: '리포트 버전: 상담 내 생성 버전; 1 이상']
+  source_case_revision integer [not null, note: '사용한 상담 버전: 현재 상담보다 이전이면 화면에서 버전 구분']
+  generation_mode varchar(25) [not null, note: '생성 방식: fixed / ai_summary / fixed_fallback']
+  ai_call_id uuid [null, note: '선택적 요약 호출: AI 요약 미사용 또는 고정 리포트면 NULL 가능']
+  status varchar(20) [not null, default: 'pending', note: '리포트 상태: pending / ready / held / failed']
+  snapshot jsonb [null, note: '원기록 기반 리포트: 모델·증상·조건·조치·소리/재발·출처·누락 표시; 개인정보 포함 가능']
+  output_asset_key varchar(150) [null, note: '출력 자료 참조: 출력 파일을 실제 저장한 경우만 입력; DB에 PDF 바이너리 저장하지 않음']
+  requested_at timestamptz [not null, default: `now()`, note: '생성 요청 시각: 생성 지연 측정 시작']
+  ready_at timestamptz [null, note: '생성 완료 시각: ready가 확인된 시각; 화면 표시 시각과 별개']
+  failure_code varchar(60) [null, note: '보류·실패 코드: 조회·생성 실패를 자료 없음과 구분']
+
+  indexes {
+    (consultation_id, report_version) [unique]
+  }
+
+  Note: 'TBL-020 | 특정 상담 버전으로 생성한 확인·출력용 리포트 스냅샷 | 근거 FR-062~078, FR-098~100 | ready에는 확인된 snapshot이 필요하다. 고정 fallback도 근거 없는 요약을 포함하지 않는다. snapshot과 파일은 상담과 함께 삭제·접근 통제한다; 외부 인쇄 완료를 DB 생성 완료나 출력 버튼 클릭으로 단정하지 않는다.'
+}
+
+// TBL-021 | FR-003~006, FR-079~083, FR-086~088, FR-092, FR-094
+Table deletion_request {
+  id uuid [not null, pk, note: '삭제 요청 식별자: 재요청 시 논리 요청 유지']
+  requested_by_id uuid [null, note: '요청 고객: 접수 때 본인 확인 필수; 승인된 식별자 폐기 후 NULL 가능']
+  consultation_id uuid [null, note: '대상 상담: 물리 삭제 완료 후 FK를 NULL로 분리할 수 있음']
+  report_id uuid [null, note: '대상 리포트: 리포트 단위 범위가 승인된 경우만 사용']
+  scope_spec jsonb [not null, note: '선택한 삭제 범위: 승인된 범위·대상 종류·포함 로그/파일의 최소 코드만 저장']
+  policy_version varchar(80) [not null, note: '삭제 정책 버전: 보관·기공유·백업·측정 로그 처리 범위 포함']
+  status varchar(25) [not null, default: 'pending', note: '삭제 처리 상태: pending / running / completed / failed / unconfirmed']
+  operation_key varchar(150) [not null, note: '요청 중복 방지 키: 같은 요청 재접수·재실행의 중복 방지']
+  requested_at timestamptz [not null, default: `now()`, note: '요청 시각: 지연 측정 시작']
+  started_at timestamptz [null, note: '실행 시작 시각: 미실행은 NULL']
+  completed_at timestamptz [null, note: '대상 삭제 확인 시각: 선택 범위 전체 확인 전에는 입력하지 않음']
+  result_summary jsonb [null, note: '대상별 처리 요약: 대상 종류별 요청/확인/실패 수; 민감 원문·비밀 키 금지']
+  failure_code varchar(60) [null, note: '실패 코드: 부분 실패·외부 결과 미확인 구분']
+  purge_after timestamptz [null, note: '요청 이력 폐기 시각: 삭제 증빙의 보관 기간도 [확인 필요]']
+
+  indexes {
+    operation_key [unique]
+    (status, requested_at)
+  }
+
+  Note: 'TBL-021 | 사용자 삭제 요청의 범위·진행·실패·확인 상태 | 근거 FR-003~006, FR-079~083, FR-086~088, FR-092, FR-094 | 논리 차단은 consultation.deleted_at과 최신 정책으로 처리하되 이를 물리 삭제 완료로 간주하지 않는다. 결과 미확인 상태에서 재시도하기 전 실제 처리 결과를 조회한다. 요청 이력을 영구 면제 로그로 두지 않는다.'
+}
+
+// TBL-022 | FR-003~010, FR-011, FR-019~020, FR-030~031, FR-033, FR-044, FR-052~061, FR-067~072, FR-079~102; REQ-023~024
+Table event_log {
+  id uuid [not null, pk, note: '행동 사건 식별자: 생성 지점에서 발급한 사건 UUID; 재전송도 같은 ID']
+  session_id uuid [null, note: '세션 식별자: 서버 단독 사건·승인된 개인정보 처리 후에는 NULL 가능']
+  actor_user_id uuid [null, note: '행동 주체: 사용자·기사 식별; 시스템 사건은 NULL']
+  actor_kind varchar(20) [not null, note: '행동 주체 구분: customer / engineer / system / observer']
+  source_kind varchar(20) [not null, note: '측정 출처: client / server / observer; 실제 동작과 관찰 입력 구분']
+  consultation_id uuid [null, note: '연결 상담: 상담 전 화면·외부 기존 경로 관찰은 NULL 가능']
+  notification_id uuid [null, note: '연결 논리 알림: 알림에서 앱 진입한 사건의 분자 연결']
+  report_id uuid [null, note: '연결 리포트: 조회·출력 요청의 대상']
+  task_run_key uuid [null, note: '과업 실행 묶음 키: task_started~task_completed의 상관 키; 테이블 FK가 아닌 분석 그룹 ID']
+  operation_id uuid [not null, note: '논리 요청 추적 키: 화면 요청·AI 호출을 연결; 원문 요청이나 인증 토큰 아님']
+  sequence_no integer [null, note: '세션 내 클라이언트 순서: 클라이언트 사건은 1 이상; 서버·관찰 사건은 NULL 가능']
+  event_name varchar(60) [not null, note: '행동·상태 사건 코드: 아래 계측 사전의 승인 코드만 허용']
+  screen_id varchar(60) [null, note: '화면 코드: 06 문서의 SCR-ID; 서버 단독/기존 경로 화면은 NULL 가능']
+  outcome varchar(20) [not null, note: '사건 결과: started / success / failure / held / cancelled; 실패도 누락하지 않음']
+  occurred_at timestamptz [not null, note: '실제 행동 발생 시각: 클라이언트/관찰 시각의 출처를 source_kind로 구분']
+  recorded_at timestamptz [not null, default: `now()`, note: '서버 적재 시각: 업로드 지연·시각 오차 점검']
+  elapsed_ms bigint [null, note: '단일 과업/동작 경과 시간: 동일 시계의 단조 시간계 측정값; 미측정은 NULL']
+  properties jsonb [not null, default: '{}', note: '허용된 추가 측정 속성: field_code / reason_code / from_screen_id / to_screen_id / attempt_no 등 코드만 허용']
+  data_context varchar(25) [not null, default: 'demo', note: '측정 자료 구분: demo / evaluation / observed_baseline; 실제 운영 성과와 혼용 금지']
+  purge_after timestamptz [null, note: '로그 폐기 시각: 정책 승인 후 설정; 삭제 요청의 범위에 포함']
+
+  indexes {
+    (session_id, sequence_no) [unique]
+    (event_name, occurred_at)
+    (consultation_id, occurred_at)
+    (task_run_key, occurred_at)
+  }
+
+  Note: 'TBL-022 | 사용자 행동·화면·과업 결과의 중복 없는 측정 사건; Part 3 전환·재입력·시간 분석 | 근거 FR-003~010, FR-011, FR-019~020, FR-030~031, FR-033, FR-044, FR-052~061, FR-067~072, FR-079~102; REQ-023~024 | 로그에는 증상 원문·입력값·원음·프롬프트·응답 전문·전화/이메일·접근 토큰·원문 오류를 넣지 않는다. 서버 실패·미확인도 outcome으로 남기되 사용자 클릭과 source_kind로 구분한다. FK NULL 처리만으로 익명화·삭제 완료라고 주장하지 않으며 삭제 정책에 따라 로그 행/속성도 폐기한다.'
+}
+
+// TBL-023 | FR-002, FR-007~008, FR-015, FR-023, FR-026~027, FR-036, FR-048, FR-060, FR-075~077, FR-095, FR-100~101; REQ-023
+Table ai_call_log {
+  id uuid [not null, pk, note: 'AI 시도 식별자: 호출 전 행 생성; 실제 시도하지 않은 작업을 성공 호출로 만들지 않음']
+  session_id uuid [null, note: '연결 세션: 시연·비교 환경 연결']
+  actor_user_id uuid [null, note: '호출 맥락의 사용자: 실제 호출 실행자는 서버일 수 있음']
+  consultation_id uuid [null, note: '연결 상담: 상담 전 소리 탐지는 NULL 가능']
+  capture_window_id uuid [null, note: '소리 입력 구간: phase_classify / sound_detect에서 정답·입력 경로 연결']
+  operation_id uuid [not null, note: '논리 요청 추적 키: event_log.operation_id와 공통 상관 키']
+  logical_call_id uuid [not null, note: '논리 AI 호출 키: 같은 사용자 요청 안의 여러 AI 호출을 구분; 이 호출의 재시도만 같은 키 사용']
+  attempt_no integer [not null, default: 1, note: '논리 호출 내 시도 순번: 재시도 정책 승인 전에는 임의 재시도하지 않음']
+  task_type varchar(30) [not null, note: 'AI 작업 종류: phase_classify / sound_detect / guidance / report_summary']
+  execution_mode varchar(20) [not null, note: '실행 위치: local / external_api']
+  provider_code varchar(60) [not null, note: '실행 제공자 코드: 로컬이면 local 등 실제 실행 환경 식별; 비밀 키 아님']
+  model_name varchar(120) [not null, note: '사용 모델 이름: 실제 설정 모델; 특정 AI API 제품을 가정하지 않음']
+  model_version varchar(100) [null, note: '모델 버전: 제공·확인 가능한 버전만 기록']
+  started_at timestamptz [not null, note: '호출 시작 시각: 호출 직전 서버/로컬 시각']
+  finished_at timestamptz [null, note: '호출 종료 시각: 시간 초과·실패도 종료 시각 기록; 미종료는 NULL']
+  duration_ms bigint [null, note: '호출 경과 시간: 단조 시간계로 측정; 실패·시간 초과의 시간도 기록']
+  timeout_ms integer [not null, note: '적용 제한 시간: 실제 적용 설정; 04의 제안값을 자동 기본값으로 넣지 않음']
+  call_status varchar(25) [not null, default: 'started', note: '호출 실행 상태: started / success / error / timeout / invalid_response']
+  validation_status varchar(25) [not null, default: 'pending', note: '결과 검증 상태: pending / valid / rejected / not_applicable; HTTP 성공과 유효 AI 판단 구분']
+  predicted_sound_id uuid [null, note: '대표 예측 소리: 단일 대표 예측; 실제 사건별 결과는 detection_event']
+  predicted_phase varchar(40) [null, note: '예측 작동 단계: 정답 단계와 비교; 판단 실패면 NULL 가능']
+  prediction_confidence decimal(6,5) [null, note: '대표 분류 점수: 제공되는 0~1 점수만; 정확도나 고장 확률로 해석하지 않음']
+  error_code varchar(60) [null, note: '호출·검증 실패 코드: 정해진 코드만; 응답 전문·예외 스택·자격 정보 금지']
+  fallback_type varchar(30) [null, note: '실제 대체 동작: official_source / fixed_report / hold / manual_flow / none; 실행 전은 NULL']
+  fallback_finished_at timestamptz [null, note: '대체 상태 반영 시각: 실제 반영을 확인한 경우만 기록; 서버 응답만으로 화면 표시를 단정하지 않음']
+  input_tokens integer [null, note: '입력 토큰 수: 제공되는 텍스트 모델에만 적용; 음원/미제공은 NULL']
+  output_tokens integer [null, note: '출력 토큰 수: 미제공을 0으로 조작하지 않음']
+  data_context varchar(25) [not null, default: 'demo', note: '측정 자료 구분: demo / evaluation / observed_baseline; 호출이 없는 기존 경로는 허위 행 생성 금지']
+  purge_after timestamptz [null, note: 'AI 로그 폐기 시각: 개인정보 정책과 연결된 폐기 시각']
+
+  indexes {
+    (logical_call_id, attempt_no) [unique]
+    operation_id
+    (task_type, started_at)
+    (consultation_id, started_at)
+    capture_window_id
+  }
+
+  Note: 'TBL-023 | 로컬/외부 AI의 실제 호출 시도·지연·검증·실패 대체 기록; Part 3 AI 품질 분석 | 근거 FR-002, FR-007~008, FR-015, FR-023, FR-026~027, FR-036, FR-048, FR-060, FR-075~077, FR-095, FR-100~101; REQ-023 | AI가 없는 UC-004·006의 수동 경로에는 가짜 호출 행을 생성하지 않는다. 한 operation_id 안에 여러 logical_call_id가 가능하며 호출 시도와 논리 호출 성공률을 별도로 집계한다. 외부 통신 성공과 내용 검증 실패를 분리하고 실패 호출을 분모에서 제외하지 않는다. 실제 모델 응답 전문 대신 검증 가능한 코드·점수·시각만 기록한다.'
+}
+
+// 참조 관계. set null은 측정 로그를 자동 익명화하는 정책이 아니다.
+Ref: app_session.user_id > app_user.id [delete: set null]
+Ref: registered_appliance.owner_id > app_user.id [delete: restrict]
+Ref: registered_appliance.model_id > product_model.id [delete: restrict]
+Ref: consultation.owner_id > app_user.id [delete: restrict]
+Ref: consultation.model_id > product_model.id [delete: restrict]
+Ref: consultation_entry.consultation_id > consultation.id [delete: restrict]
+Ref: consultation_entry.author_id > app_user.id [delete: restrict]
+Ref: official_guidance.model_id > product_model.id [delete: restrict]
+Ref: sound_guidance_map.model_id > product_model.id [delete: restrict]
+Ref: sound_guidance_map.sound_id > sound_catalog.id [delete: restrict]
+Ref: capture_window.appliance_id > registered_appliance.id [delete: restrict]
+Ref: capture_window.consultation_id > consultation.id [delete: restrict]
+Ref: capture_window.session_id > app_session.id [delete: restrict]
+Ref: capture_window.expected_sound_id > sound_catalog.id [delete: restrict]
+Ref: detection_event.capture_window_id > capture_window.id [delete: restrict]
+Ref: detection_event.ai_call_id > ai_call_log.id [delete: restrict]
+Ref: detection_event.sound_id > sound_catalog.id [delete: restrict]
+Ref: detection_event.duplicate_of_id > detection_event.id [delete: restrict]
+Ref: detection_event.guidance_map_id > sound_guidance_map.id [delete: restrict]
+Ref: repeat_rule.sound_id > sound_catalog.id [delete: restrict]
+Ref: repeat_evaluation.trigger_event_id > detection_event.id [delete: restrict]
+Ref: repeat_evaluation.rule_id > repeat_rule.id [delete: restrict]
+Ref: repeat_evaluation.reset_action_result_id > action_result.id [delete: restrict]
+Ref: repeat_evaluation_event.evaluation_id > repeat_evaluation.id [delete: restrict]
+Ref: repeat_evaluation_event.detection_event_id > detection_event.id [delete: restrict]
+Ref: notification.owner_id > app_user.id [delete: restrict]
+Ref: notification.consultation_id > consultation.id [delete: restrict]
+Ref: notification.detection_event_id > detection_event.id [delete: restrict]
+Ref: notification.repeat_evaluation_id > repeat_evaluation.id [delete: restrict]
+Ref: notification.guidance_map_id > sound_guidance_map.id [delete: restrict]
+Ref: notification_attempt.notification_id > notification.id [delete: restrict]
+Ref: notification_attempt.receipt_verified_by > app_user.id [delete: restrict]
+Ref: action_result.customer_id > app_user.id [delete: restrict]
+Ref: action_result.guidance_id > official_guidance.id [delete: restrict]
+Ref: action_result.previous_result_id > action_result.id [delete: restrict]
+Ref: service_request.requester_id > app_user.id [delete: restrict]
+Ref: service_request.engineer_id > app_user.id [delete: restrict]
+Ref: consent_record.user_id > app_user.id [delete: restrict]
+Ref: consent_record.grantee_engineer_id > app_user.id [delete: restrict]
+Ref: consent_record.previous_record_id > consent_record.id [delete: restrict]
+Ref: consultation_report.consultation_id > consultation.id [delete: restrict]
+Ref: consultation_report.ai_call_id > ai_call_log.id [delete: restrict]
+Ref: deletion_request.requested_by_id > app_user.id [delete: set null]
+Ref: deletion_request.consultation_id > consultation.id [delete: set null]
+Ref: deletion_request.report_id > consultation_report.id [delete: set null]
+Ref: event_log.session_id > app_session.id [delete: set null]
+Ref: event_log.actor_user_id > app_user.id [delete: set null]
+Ref: event_log.consultation_id > consultation.id [delete: set null]
+Ref: event_log.notification_id > notification.id [delete: set null]
+Ref: event_log.report_id > consultation_report.id [delete: set null]
+Ref: ai_call_log.session_id > app_session.id [delete: set null]
+Ref: ai_call_log.actor_user_id > app_user.id [delete: set null]
+Ref: ai_call_log.consultation_id > consultation.id [delete: set null]
+Ref: ai_call_log.capture_window_id > capture_window.id [delete: set null]
+Ref: ai_call_log.predicted_sound_id > sound_catalog.id [delete: restrict]
+Ref: consultation.(appliance_id, owner_id) > registered_appliance.(id, owner_id) [delete: restrict]
+Ref: sound_guidance_map.(guidance_id, model_id) > official_guidance.(id, model_id) [delete: restrict]
+Ref: action_result.(consultation_id, customer_id) > consultation.(id, owner_id) [delete: restrict]
+Ref: service_request.(consultation_id, requester_id) > consultation.(id, owner_id) [delete: restrict]
+Ref: consent_record.(consultation_id, user_id) > consultation.(id, owner_id) [delete: restrict]
+Ref: consent_record.(service_request_id, consultation_id) > service_request.(id, consultation_id) [delete: restrict]

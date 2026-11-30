@@ -1,0 +1,140 @@
+@startuml usecase_full
+' 근거: ../02_요구사항정의서.md. REQ-001~034 전체를 아래 UC에 매핑한다.
+' UC-001~024는 본 단계의 ID이며 PRD의 UC-01~05와 구분한다.
+' UC-001~007의 ID·이름·REQ-ID는 핵심 버전과 동일하다.
+' MVP 아님: UC-015~024. 선택 후보와 후속 기능 모두 회색으로 표시한다.
+' 관계 3개: UC013 -> UC001, UC014 -> UC002, UC015 -> UC005, 모두 추가 -> 기본의 extend.
+' RDEC-01~08의 미정 사항은 기존 요구사항 정의서를 따른다.
+' [먼저 결정] 시스템 연동 범위·수음/ntfy 환경, 반복 기준, 공유/삭제 정책, 평가 조건.
+left to right direction
+title LG SmartCare AI — 전체 유스케이스 (MVP + 선택·후속)
+
+skinparam defaultFontName Malgun Gothic
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam roundcorner 10
+skinparam actorBorderColor #334155
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #2563EB
+skinparam rectangleBorderColor #475569
+skinparam ArrowColor #64748B
+skinparam usecase {
+  BackgroundColor<<MVP아님>> #E5E7EB
+  BorderColor<<MVP아님>> #9CA3AF
+  FontColor<<MVP아님>> #4B5563
+}
+
+actor "고객\n(사용자 본인)" as Customer <<사람>>
+actor "담당 기사\n(MVP: 시험 계정)" as Engineer <<사람>>
+actor "운영자\n(시연·평가 담당자)" as Operator <<사람>>
+
+rectangle "LG SmartCare AI\n우리 서비스" as SmartCare {
+  package "MVP — 고객·기사의 목표" as Goals {
+    usecase "UC-001\n증상에 맞는 공식 조치 확인\nREQ-001, REQ-002, REQ-003, REQ-004" as UC001
+    usecase "UC-002\n소리 감지 알림과 조치 확인\nREQ-010, REQ-011, REQ-012, REQ-013, REQ-016" as UC002
+    usecase "UC-003\n반복 소리의 고장 의심 안내 확인\nREQ-014, REQ-015" as UC003
+    usecase "UC-004\n조치 결과와 재발 이력 남기기\nREQ-005, REQ-006" as UC004
+    usecase "UC-005\n내 상담 기록·방문 준비 리포트 확인\nREQ-005, REQ-007, REQ-017" as UC005
+    usecase "UC-006\n기록 이용·기사 공유·삭제 선택\nREQ-019, REQ-020, REQ-021" as UC006
+    usecase "UC-007\n담당 A/S 건의 기록·리포트 열람\nREQ-007, REQ-018" as UC007
+  }
+
+  package "MVP — 시연·평가·조건부 안내" as Support {
+    usecase "UC-008\n소리·단계·원인 후보·조치 매핑 관리\nREQ-008" as UC008
+    usecase "UC-009\n단계별 시험 음원 합성\nREQ-009" as UC009
+    usecase "UC-010\n학습·평가 음원 분리\nREQ-022" as UC010
+    usecase "UC-011\n탐지·오탐·알림·반복 규칙 평가\nREQ-011, REQ-016, REQ-023" as UC011
+    usecase "UC-012\n고객 과업·알림 진입 평가\nREQ-024" as UC012
+    usecase "UC-013\n전문 점검·추가 확인 안내 받기\nREQ-003, REQ-004, REQ-016" as UC013
+    usecase "UC-014\n알림 전달 실패 확인\nREQ-013" as UC014
+  }
+
+  package "MVP 이후 — 선택 후보 (Should / Could)" as Optional {
+    usecase "UC-015\n이전 방문·재발 이력 비교\nREQ-025" as UC015 <<MVP아님>>
+    usecase "UC-016\n근거 있는 점검 부품 후보 확인\nREQ-026" as UC016 <<MVP아님>>
+    usecase "UC-017\n희망 일정·재고·가격·보증 시연\nREQ-027" as UC017 <<MVP아님>>
+  }
+
+  package "MVP 이후 — 운영 연동·현장 검증 (Won't)" as Future {
+    usecase "UC-018\n실제 ThinQ 기기 로그 연결\nREQ-028" as UC018 <<MVP아님>>
+    usecase "UC-019\n실제 A/S 접수·배정·기사 전달\nREQ-029" as UC019 <<MVP아님>>
+    usecase "UC-020\n실제 재고·가격·보증 확인\nREQ-030" as UC020 <<MVP아님>>
+    usecase "UC-021\n실제 가정 수음·첨부 수집·공유\nREQ-031" as UC021 <<MVP아님>>
+    usecase "UC-022\n지원 제품·모델 확장\nREQ-032" as UC022 <<MVP아님>>
+    usecase "UC-023\n현장 서비스 효과 검증\nREQ-033" as UC023 <<MVP아님>>
+    usecase "UC-024\n고장 예측·예방 효과 검증\nREQ-034" as UC024 <<MVP아님>>
+  }
+}
+
+actor "수음장치\n(MVP: 시험 음원 입력)" as Capture <<외부 시스템>> #DBEAFE
+actor "ntfy\n(휴대폰 알림)" as Ntfy <<외부 시스템>> #DBEAFE
+actor "LG ThinQ\n(후속: 실제 기기 로그)" as ThinQ <<외부 시스템>> #E5E7EB
+actor "A/S 접수·기사 시스템\n(후속: 실제 연동)" as ASSystem <<외부 시스템>> #E5E7EB
+actor "재고·가격·보증 시스템\n(후속: 실제 연동)" as Inventory <<외부 시스템>> #E5E7EB
+
+Customer -- UC001
+Customer -- UC002
+Customer -- UC003
+Customer -- UC004
+Customer -- UC005
+Customer -- UC006
+Customer -- UC012
+Customer -- UC013
+Customer -- UC014
+Customer -- UC015
+Customer -- UC017
+Customer -- UC019
+Customer -- UC020
+Customer -- UC021
+
+Engineer -- UC007
+Engineer -- UC015
+Engineer -- UC016
+Engineer -- UC019
+Engineer -- UC020
+
+Operator -- UC008
+Operator -- UC009
+Operator -- UC010
+Operator -- UC011
+Operator -- UC012
+Operator -- UC014
+Operator -- UC017
+Operator -- UC018
+Operator -- UC022
+Operator -- UC023
+Operator -- UC024
+
+UC002 -- Capture
+UC002 -- Ntfy
+UC003 -- Ntfy
+UC011 -- Capture
+UC011 -- Ntfy
+UC014 -- Ntfy
+UC018 -- ThinQ
+UC019 -- ASSystem
+UC020 -- Inventory
+UC021 -- Capture
+
+' 조건부 추가 유스케이스 -> 기본 유스케이스. 처리 순서를 나타내지 않는다.
+UC013 ..> UC001 : <<extend>>\n[공식 근거 부족 또는 위험 조치 요청]
+UC014 ..> UC002 : <<extend>>\n[알림 전달 실패]
+UC015 ..> UC005 : <<extend>>\n[이전 방문 이력 비교 선택]
+
+
+legend bottom
+  파란 유스케이스: MVP 필수 / 회색 <<MVP아님>>: 선택·후속 범위
+  <<사람>>: 고객·담당 기사·운영자
+  <<외부 시스템>>: 경계 밖의 장치·서비스; 회색 시스템은 후속 연동
+  extend는 조건부 추가 기능 → 기본 기능 방향이며 총 3개이다.
+  UC-013·014는 핵심 버전에서 기본 목표 안에 묶은 예외 처리를 펼친 것이다.
+  연결선은 참여 관계이며 데이터 흐름·실행 순서가 아니다.
+  운영자는 음원·매핑·평가를 관리하며 개인 상담 자료의 열람 권한을 뜻하지 않는다.
+  기사 열람 조건: A/S 요청 + 사용자 공유 선택 + 해당 담당 기사.
+  MVP는 모의 요청·시험 계정이며 실제 기사 시스템 연결은 UC-019이다.
+  UC-002의 시험 음원 수음과 UC-021의 실제 가정 수음·보관·공유는 구분한다.
+  미확인 세부: 동의 범위·보관 기간·삭제·공유 철회 처리.
+  AI API는 외부 연동 여부·제품이 미정이므로 액터로 추가하지 않는다.
+  사람의 역할·시스템 연결 구성·평가 조건은 요구사항 RDEC-01~08에서 확정한다.
+endlegend
+@enduml
