@@ -1,0 +1,8 @@
+# 기사 방문 전 리포트 에이전트
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn==1.9.1   # data/sound/stage_model.joblib 를 이 버전으로 학습함
+joblib>=1.3
+soundfile>=0.12
+sentence-transformers>=3.0   # 유사 사례 검색 (data/dcx 가 있을 때만 사용)
