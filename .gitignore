@@ -1,5 +1,6 @@
 .env
 .env.*
+!.env.example
 node_modules/
 __pycache__/
 .venv/
@@ -9,3 +10,8 @@ __pycache__/
 
 docs/00_source/*
 !docs/00_source/README.md
+
+# Local SmartCare data and records
+/데이터/
+/database/cases/
+*.log
