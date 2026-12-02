@@ -1,5 +1,6 @@
 """Local web entry point for manual-based consultations."""
 
+import base64
 import json
 import os
 import re
@@ -275,9 +276,13 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(403, error="이 웹페이지에서 요청을 다시 시도해 주세요.")
             return
         try:
-            self.body = self.read_body(MAX_FILE if self.path.endswith("/attachment") else 32_768)
-            with self.server.write_lock:
+            limit = MAX_FILE if self.path.endswith("/attachment") else 5 * 1024 * 1024 if self.path == "/api/model-photo" else 32_768
+            self.body = self.read_body(limit)
+            if self.path == "/api/model-photo":
                 self.handle_post()
+            else:
+                with self.server.write_lock:
+                    self.handle_post()
         except (json.JSONDecodeError, UnicodeError):
             self.json_response(400, error="잘못된 요청 형식이에요.")
         except ValueError as exc:
@@ -286,6 +291,35 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(500, error="상담 기록을 저장하지 못했어요.")
 
     def handle_post(self):
+        if self.path == "/api/model-photo":
+            image = media_type(self.body)
+            if not image or image[1] not in {"image/jpeg", "image/png", "image/webp"}:
+                raise ValueError("JPG, PNG 또는 WebP 사진을 선택해 주세요.")
+            if not os.environ.get("OPENAI_API_KEY"):
+                self.json_response(503, error="사진 확인 기능을 사용할 수 없어요. 모델명을 직접 입력하거나 목록에서 선택해 주세요.")
+                return
+            from openai import OpenAI, OpenAIError
+            try:
+                encoded = base64.b64encode(self.body).decode("ascii")
+                with OpenAI(timeout=25, max_retries=0) as client:
+                    response = client.responses.create(
+                        model=os.environ.get("OPENAI_MODEL") or "gpt-4.1-mini", store=False,
+                        instructions=("제품 라벨에서 명확히 읽히는 모델명만 추출하세요. 외관으로 모델을 추측하지 마세요. "
+                                      "JSON 객체로 model에 모델명을 쓰고, 확실하지 않으면 null을 쓰세요."),
+                        input=[{"role": "user", "content": [
+                            {"type": "input_text", "text": "라벨의 모델명을 읽어 주세요."},
+                            {"type": "input_image", "image_url": f"data:{image[1]};base64,{encoded}"},
+                        ]}], text={"format": {"type": "json_object"}}, max_output_tokens=100,
+                    )
+                result = json.loads(response.output_text) if response.status == "completed" else {}
+                model = result.get("model") if isinstance(result, dict) else None
+                model = model.strip().upper() if isinstance(model, str) else None
+                if not model or not re.fullmatch(r"[A-Z0-9.-]{2,40}", model):
+                    model = None
+                self.json_response(200, model=model)
+            except (OpenAIError, ValueError, AttributeError):
+                self.json_response(503, error="사진을 확인하지 못했어요. 다시 시도하거나 모델명을 직접 입력해 주세요.")
+            return
         if self.path.startswith("/tech/"):
             self.save_technician_result()
             return
