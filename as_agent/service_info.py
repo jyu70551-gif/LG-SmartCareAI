@@ -12,6 +12,7 @@ PRICE = {  # 부품 코드: 원 (가정값)
     "DRAIN_FILTER": 8000, "DRAIN_PUMP": 45000, "DRAIN_HOSE": 12000, "DAMPER": 18000, "SPRING": 9000,
     "INLET_VALVE": 25000, "INLET_HOSE": 10000, "HALL_SENSOR": 15000, "MOTOR_STATOR": 160000,
     "CLUTCH": 70000, "BEARING_KIT": 60000, "OIL_SEAL": 15000,
+    "PRESSURE_SENSOR": 20000, "AIR_HOSE": 5000, "MAIN_PCB": 90000,
 }
 LABOR = {  # 원인별 기술료 (가정값)
     "청소": 15000, "교체_간단": 25000, "교체_분해": 60000,
@@ -61,18 +62,45 @@ def estimate(hypotheses, w):
     return {"rows": rows, "range": (min(tot), max(tot)), "free": free}
 
 
+OUTCOME = {"fixed": "수리 완료", "parts_pending": "부품 대기 (재방문 예정)", "not_fixed": "수리 못 함",
+           "no_fault": "이상 없음"}
+
+
+def visit_text(v):
+    """기사가 기록한 방문 결과(dict)를 한 줄로."""
+    if not v:
+        return None
+    text = OUTCOME.get(v.get("outcome"), v.get("outcome") or "")
+    if v.get("reproduced") == "no":
+        text += " (현장 재현 안 됨)"
+    if v.get("cause"):
+        text += f" · 원인 {v['cause']}"
+    if v.get("parts_replaced_names"):
+        text += " · 교체 " + ", ".join(v["parts_replaced_names"])
+    return text
+
+
 def revisit(case):
-    """같은 기기 이전 상담 요약과 경고."""
+    """같은 기기 이전 상담 요약과 경고. visit(기사 기록)가 있으면 그것을, 없으면 visit_result 문자열을 쓴다."""
     hist = case.get("device_history") or []
     flags, rows = [], []
     for h in hist:
+        v = h.get("visit")
         rows.append({"date": (h.get("created_at") or "")[:10], "code": h.get("error_code"),
                      "symptoms": h.get("symptoms", []), "status": h.get("status"),
-                     "visit_result": h.get("visit_result")})
+                     "visit_result": visit_text(v) or h.get("visit_result"), "visit": v})
     not_found = [r for r in rows if r["visit_result"] and any(w in r["visit_result"] for w in NOT_FOUND)]
     if not_found:
         flags.append(f"이전 방문 {len(not_found)}회에서 '{not_found[-1]['visit_result']}' 판정 → 이번에도 현장 재현이 안 될 수 있음. "
                      "녹음 클립과 로그 추세로 판단하고, 같은 판정을 반복하지 않도록 주의")
+    fixed = [r for r in rows if r["visit"] and r["visit"].get("outcome") == "fixed"]
+    if fixed:
+        last = fixed[-1]
+        names = ", ".join(last["visit"].get("parts_replaced_names") or []) or "부품 교체 없음"
+        flags.append(f"{last['date']} 방문에서 수리 완료({names}) 후 재발 → 같은 부품을 다시 의심하기 전에 다른 원인부터 확인")
+    pending = [r for r in rows if r["visit"] and r["visit"].get("outcome") == "parts_pending"]
+    if pending:
+        flags.append(f"{pending[-1]['date']} 방문에서 부품 대기로 끝남 → 이번 방문에 해당 부품 지참 확인")
     if len(rows) >= 1:
         flags.append(f"같은 기기 상담 {len(rows) + 1}번째 (재발)")
     return {"history": rows, "flags": flags}

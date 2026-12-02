@@ -84,7 +84,7 @@ def build_report(case, log, snd, dx, sim, hist):
     if any("재현" in f for f in rv["flags"]):
         dx["reproduce"] = dx["reproduce"] or ["이전 방문에서 재현 실패 — 고객이 소리를 들은 단계·시각(녹음 클립)을 먼저 재생해 확인"]
     return {
-        "schema": "technician_previsit_report/2",
+        "schema": "technician_previsit_report/3",
         "case_id": case.get("case_id"),
         "brief": brief(case, dx, svc, rv),
         "revisit": rv,
@@ -107,10 +107,14 @@ def build_report(case, log, snd, dx, sim, hist):
             "spin_vibration_trend": hist.to_dict("records"),
         },
         "sound_clips": snd.to_dict("records"),
+        "rule": dx["rule"], "rule_title": dx["rule_title"],
         "hypotheses": dx["hypotheses"],
         "parts_to_bring": dx["parts_to_bring"],
         "onsite_checks": dx["onsite_checks"],
+        "tree": dx["tree"],
+        "official": {**{k: v for k, v in (case.get("official") or {}).items() if k != "items"}, "items": dx["official"]},
         "reproduce": dx["reproduce"],
+        "visit_form": case.get("_visit_form"),
         "similar_cases": sim,
         "data_note": "ThinQ 로그·이상음 특징·부품 재고는 시연용 더미. 세탁 단계 소리 라벨은 공개 세탁기 오디오 데이터셋 기반.",
     }
@@ -189,6 +193,19 @@ display:flex;align-items:center;justify-content:center;overflow:hidden;white-spa
 .mk.stop{border-left-color:var(--hi)}.mk.stop span{color:var(--hi)}
 .mk.end span{left:auto;right:3px}
 td.nw{white-space:nowrap}
+.tag.off{border-color:var(--lo);color:var(--lo)}
+.against{margin:4px 0 6px;padding:6px 10px;border-left:2px solid var(--line2)}
+.against b{font-size:12px;color:var(--sub);font-weight:600}.against ul{margin:2px 0 0}.against li{color:var(--sub)}
+.stp{flex:1}.stp b{font-weight:600}.br{font-size:13px;color:var(--ink2);margin-top:3px}
+.br .yes{font-weight:600;color:var(--ink)}.br .no2{color:var(--sub)}
+.vform{border:1px solid var(--line2);padding:6px 16px 14px}
+.vform fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:10px 0}
+.vform legend{font-size:12px;color:var(--sub);font-weight:600;padding:0;margin-bottom:6px;float:left;width:100%}
+.opt{display:inline-flex;align-items:center;gap:6px;margin:3px 16px 3px 0;font-size:14px}
+.vform input[type=text],.vform textarea{width:100%;margin-top:6px;padding:7px 9px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.vbar{display:flex;align-items:center;gap:14px;padding-top:12px}
+.vbar button{font:inherit;font-weight:700;padding:9px 18px;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+.vmsg{font-size:13px;color:var(--sub)}.vmsg.ok{color:var(--lo)}.vmsg.bad{color:var(--hi)}
 .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:4px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--sub);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
@@ -202,7 +219,7 @@ audio{width:200px;height:32px;display:block}
 .note{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
 @media (max-width:720px){.verdict{grid-template-columns:1fr 1fr}.verdict>div{border-left:0;border-top:1px solid var(--line)}
 .verdict>div:first-child{grid-column:1/-1;border-top:0}.hyp{grid-template-columns:24px 1fr}.score{grid-column:2;text-align:left}}
-@media print{:root{--bg:#fff}body{font-size:12px}main{max-width:none;padding:0}audio{display:none}.brief{display:none}
+@media print{:root{--bg:#fff}body{font-size:12px}main{max-width:none;padding:0}audio{display:none}.brief{display:none}.vbar{display:none}
 h2{break-after:avoid}.hyp,.steps li,tr{break-inside:avoid}.alert,.dont,.verdict{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
 
@@ -305,6 +322,58 @@ def _sparkline(trend):
             f"{vals[0]:.2f}g → <b>{vals[-1]:.2f}g</b> <span class='{cls}'>({change:+.0f}%)</span></div></div>")
 
 
+OUTCOMES = (("fixed", "수리 완료"), ("parts_pending", "부품 대기 (재방문 예정)"), ("not_fixed", "수리 못 함"), ("no_fault", "이상 없음"))
+REPRO = (("yes", "재현됨"), ("no", "재현 안 됨"), ("na", "확인 안 함"))
+FORM_JS = """
+<script>
+(function(){
+  var f=document.getElementById('visit');if(!f)return;
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var msg=document.getElementById('visit-msg'),fd=new FormData(f);
+    var body={cause_id:fd.get('cause_id')||'',cause_text:(fd.get('cause_text')||'').trim(),
+      parts_replaced:fd.getAll('parts'),reproduced:fd.get('reproduced')||'',outcome:fd.get('outcome')||'',
+      note:(fd.get('note')||'').trim()};
+    msg.className='vmsg';msg.textContent='저장 중…';
+    fetch(f.getAttribute('data-endpoint'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){return [r.ok,j];});})
+      .then(function(x){if(x[0]){msg.className='vmsg ok';msg.textContent='저장했습니다 · '+x[1].visit.recorded_at.slice(0,16).replace('T',' ');}
+        else{msg.className='vmsg bad';msg.textContent=x[1].error||'저장하지 못했습니다.';}})
+      .catch(function(){msg.className='vmsg bad';msg.textContent='서버에 연결하지 못했습니다. 잠시 후 다시 저장해 주세요.';});
+  });
+})();
+</script>"""
+
+
+def _visit_form(r, e):
+    """방문 결과 기록: 확인한 원인, 교체 부품, 재현 여부, 결과. 같은 기기 다음 상담의 리포트에 반영된다."""
+    vf = r["visit_form"]
+    saved = vf.get("saved") or {}
+    chk = lambda cond: " checked" if cond else ""
+    causes = [(h["id"], h["cause"]) for h in r["hypotheses"]] + [("other", "기타 (직접 입력)")]
+    parts, seen = [], set()
+    for h in r["hypotheses"]:
+        for p in h["parts"]:
+            if p["code"] not in seen:
+                seen.add(p["code"])
+                parts.append((p["code"], p["name"]))
+    radio = lambda name, opts, cur: "".join(
+        f"<label class='opt'><input type='radio' name='{name}' value='{e(v)}'{chk(cur == v)} required> {e(t)}</label>" for v, t in opts)
+    note = (f"<span class='vmsg ok'>저장된 기록 · {e((saved.get('recorded_at') or '')[:16].replace('T', ' '))}</span>"
+            if saved else "<span class='vmsg'></span>")
+    return (f"<h2><span class='no'>기록</span>방문 결과<span class='aside'>저장하면 같은 기기의 다음 리포트에 반영</span></h2>"
+            f"<form id='visit' class='vform' data-endpoint='{e(vf['endpoint'])}'>"
+            f"<fieldset><legend>확인한 원인</legend>{radio('cause_id', causes, saved.get('cause_id'))}"
+            f"<input type='text' name='cause_text' maxlength='100' placeholder='기타일 때 원인' value='{e(saved.get('cause_text') or '')}'></fieldset>"
+            "<fieldset><legend>교체한 부품</legend>" + ("".join(
+                f"<label class='opt'><input type='checkbox' name='parts' value='{e(c)}'{chk(c in (saved.get('parts_replaced') or []))}> {e(n)}</label>"
+                for c, n in parts) or "<span class='muted'>후보 부품 없음</span>") + "</fieldset>"
+            f"<fieldset><legend>현장 재현</legend>{radio('reproduced', REPRO, saved.get('reproduced'))}</fieldset>"
+            f"<fieldset><legend>결과</legend>{radio('outcome', OUTCOMES, saved.get('outcome'))}</fieldset>"
+            f"<fieldset><legend>메모</legend><textarea name='note' maxlength='500' rows='3' placeholder='고객 설명 내용, 다음 방문 시 참고할 점'>{e(saved.get('note') or '')}</textarea></fieldset>"
+            f"<div class='vbar'><button type='submit'>방문 결과 저장</button><span id='visit-msg'>{note}</span></div></form>" + FORM_JS)
+
+
 def to_html(r):
     e = lambda x: html.escape(str(x if x is not None else "-"))
     s, sv, t = r["summary"], r["service"], r["thinq"]
@@ -374,29 +443,61 @@ def to_html(r):
         rows.append("<p class='muted'>고객이 해본 자가조치 기록 없음</p>")
 
     # 추정 원인
-    rows.append(sec("추정 원인", "규칙 기반 추정 · 최종 진단은 현장에서"))
+    rows.append(sec("추정 원인", f"{e(r.get('rule_title') or '')} · 규칙 기반 추정 · 최종 진단은 현장에서"))
     for i, h in enumerate(r["hypotheses"]):
-        ev = []
-        for x in h["evidence"]:
-            src, text = _source(x)
-            ev.append(f"<li><span class='tag src'>{src}</span><span>{e(text)}</span></li>")
+        detail = h["evidence_detail"] if "evidence_detail" in h else [dict(zip(("src", "text"), _source(x))) for x in h["evidence"]]
+        ev = "".join(f"<li><span class='tag src{' off' if d['src'] == '매뉴얼' else ''}'>{e(d['src'])}</span><span>{e(d['text'])}</span></li>"
+                     for d in detail)
+        con = "".join(f"<li><span class='tag src'>{e(d['src'])}</span><span>{e(d['text'])}</span></li>" for d in h.get("against", []))
         hp = ", ".join(p["name"] for p in h["parts"]) or "없음"
         score = max(min(float(h.get("score") or 0), 1), 0)
         lv = LEVEL.get(h["confidence"], "mid")
+        basis = h.get("basis")
+        btag = (f"<span class='tag {'off' if basis == '공식 매뉴얼' else ''}'>{e(basis)}</span>" if basis else "")
         rows.append(f"<div class='hyp{' first' if i == 0 else ''}'><div class='rank'>{i + 1}</div>"
-                    f"<div><h3>{e(h['cause'])}</h3><ul>{''.join(ev)}</ul><div class='muted'>관련 부품 · {e(hp)}</div></div>"
+                    f"<div><h3>{e(h['cause'])} {btag}</h3><ul>{ev}</ul>"
+                    + (f"<div class='against'><b>반대 근거</b><ul>{con}</ul></div>" if con else "")
+                    + f"<div class='muted'>관련 부품 · {e(hp)}</div></div>"
                     f"<div class='score'><span class='lbl'>가능성</span><b class='t-{lv}'>{e(h['confidence'])}</b>"
                     f"<div class='bar'><i style='width:{score * 100:.0f}%'></i></div><div class='file'>점수 {score:.2f}</div></div></div>")
 
-    # 현장 점검
-    rows.append(sec("현장 점검 순서", "인쇄해서 체크"))
-    rows.append("<ol class='steps'>" + "".join(f"<li><span>{e(x)}</span><input type='checkbox' aria-label='완료'></li>" for x in r["onsite_checks"]) + "</ol>")
+    # 공식 매뉴얼 점검 항목
+    off = r.get("official") or {}
+    items = off.get("items") or []
+    rows.append(sec("공식 매뉴얼 점검 항목", e(" · ".join(x for x in (off.get("document"), off.get("ref")) if x)) or "고객용 사용설명서"))
+    if off.get("meaning"):
+        rows.append(f"<p class='small'>{e(off['meaning'])}</p>")
+    if items:
+        st = {"tried_failed": "<span class='bad'>해봤지만 안 됨</span>", "resolved": "<span class='ok'>해결됨</span>",
+              "not_done": "<span class='t-mid'>안내했지만 안 함</span>", "not_offered": "<span class='hold'>안내 안 됨</span>"}
+        rows.append("<div class='wrap'><table><tr><th>매뉴얼 점검</th><th>조치</th><th>고객 상태</th><th>출처</th></tr>" + "".join(
+            f"<tr><td>{e(i['question'])}</td><td>{e(i['instruction'])}</td><td class='nw'>{st.get(i['state'], e(i['state']))}</td>"
+            f"<td class='nw muted'>{e(i['ref'])}</td></tr>" for i in items) + "</table></div>")
+        rows.append("<p class='muted'>고객용 매뉴얼에는 고객이 할 수 있는 점검만 있습니다. 내부 부품 원인은 '정비 지식(가정)'으로 표시했습니다.</p>")
+    else:
+        rows.append("<p class='muted'>이 모델·코드의 공식 매뉴얼 항목을 찾지 못했습니다 (매뉴얼 미설치 또는 미등록 모델). 원인 후보는 모두 정비 지식(가정)입니다.</p>")
+
+    # 현장 진단 분기
+    rows.append(sec("현장 점검 순서", "위에서부터 · 해당하면 그 단계에서 종료"))
+    steps = []
+    for st in r.get("tree") or [{"check": x, "found": None, "then": None, "else": None} for x in r["onsite_checks"]]:
+        tags = (f"<span class='tag off'>공식 매뉴얼 {e(st['official'])}</span>" if st.get("official") else "") + \
+               (f"<span class='tag'>원인 후보 {st['rank'] + 1} · {e(st['cause'])}</span>" if st.get("cause") and st.get("rank") is not None else "")
+        branch = ""
+        if st.get("found"):
+            branch = (f"<div class='br'><span class='yes'>{e(st['found'])}</span> → {e(st['then'])}</div>"
+                      f"<div class='br'><span class='no2'>아니면</span> → {e(st['else'])}</div>")
+        steps.append(f"<li><div class='stp'><b>{e(st['check'])}</b>{(' ' + tags) if tags else ''}{branch}"
+                     + (f"<div class='file'>{e(st['why'])}</div>" if st.get("why") else "") + "</div>"
+                     "<input type='checkbox' aria-label='완료'></li>")
+    rows.append("<ol class='steps'>" + "".join(steps) + "</ol>")
     if r["reproduce"]:
         rows.append("<div class='repro'><b>현장 재현 방법</b><ul>" + "".join(f"<li>{e(x)}</li>" for x in r["reproduce"]) + "</ul></div>")
     if parts:
-        rows.append("<div class='wrap' style='margin-top:16px'><table><tr><th>지참 부품</th><th class='num'>수량</th><th>이유</th>"
+        rows.append("<div class='wrap' style='margin-top:16px'><table><tr><th>지참 부품</th><th class='num'>수량</th><th>관련 원인 · 이유</th>"
                     "<th class='num'>센터 재고 <span class='tag'>가정</span></th></tr>" + "".join(
-                        f"<tr><td>{e(p['name'])}</td><td class='num'>{p['qty']}</td><td>{e(p['why'])}</td>"
+                        f"<tr><td>{e(p['name'])}</td><td class='num'>{p['qty']}</td>"
+                        f"<td>{e(p.get('for') or '')}<div class='file'>{e(p['why'])}</div></td>"
                         f"<td class='num'>{p['stock']}" + ("" if p["stock_ok"] else " <span class='bad'>부족 · 사전 발주</span>") + "</td></tr>"
                         for p in parts) + "</table></div>")
 
@@ -450,6 +551,8 @@ def to_html(r):
             f"<tr><td class='num'>{c['similarity']:.2f}</td><td>{e(c['persona'])}</td><td>{e(c.get('platform', ''))}</td>"
             f"<td>{e(c['snippet'])}…</td></tr>" for c in r["similar_cases"]) + "</table></div>")
 
+    if r.get("visit_form"):
+        rows.append(_visit_form(r, e))
     rows.append(f"<div class='note'>{e(r['data_note'])}</div>")
     return ("<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>기사 방문 전 리포트 · {e(s['model'])}</title><style>{CSS}</style></head><body><main>" + "".join(rows) + "</main></body></html>")

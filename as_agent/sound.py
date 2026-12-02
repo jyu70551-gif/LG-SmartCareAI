@@ -35,6 +35,8 @@ PROFILE = {
     "IE_intake": dict(db_delta=-6, band="2~4kHz", pattern="급수 소리가 평소보다 약함", score=0.50),
     "LE_motor": dict(db_delta=-12, band="50~60Hz", pattern="회전음 없이 모터 '웅' 소리만 남", score=0.70),
     "bearing_noise": dict(db_delta=8, band="1~4kHz", pattern="고속 탈수에서만 금속성 '우웅·갈리는' 소리", score=0.85),
+    "FE_overflow": dict(db_delta=3, band="2~4kHz", pattern="세탁 중에도 급수 소리가 계속 들림", score=0.60),
+    "PE_sensor": dict(db_delta=0, band="-", pattern="소리 특이점 없음 (센서 신호 문제)", score=0.20),
 }
 
 

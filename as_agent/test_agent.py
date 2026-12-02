@@ -109,6 +109,70 @@ class Variants(unittest.TestCase):
         self.assertTrue(r["summary"]["top_cause"].startswith("세탁물 쏠림"))
 
 
+OFFICIAL_OE = {  # 상담 앱이 매뉴얼에서 꺼내 주는 형식 (테스트용 고정값)
+    "code": "OE", "document": "LG 세탁기 사용설명서 F21WDU", "ref": "TEST PDF 40쪽", "meaning": "OE · 배수 오류",
+    "items": [
+        {"question": "배수 호스가 올려져 있나요?", "instruction": "배수 호스를 내려주세요.", "ref": "TEST PDF 40쪽"},
+        {"question": "배수 펌프 속에 동전, 핀 등 금속류 이물질이 걸려 있어 펌프가 멈추었나요?",
+         "instruction": "배수 펌프 마개를 돌려서 빼낸 후 이물질을 제거하세요.", "ref": "TEST PDF 41쪽"},
+    ],
+}
+
+
+class Advanced(unittest.TestCase):
+    def test_official_manual_links_hypothesis_and_customer_state(self):
+        r = run(make("OE_drain", official=OFFICIAL_OE), with_cases=False)
+        top = r["hypotheses"][0]
+        self.assertEqual(top["basis"], "공식 매뉴얼")
+        self.assertEqual(top["official_refs"], ["TEST PDF 41쪽"])
+        states = {i["question"]: i["state"] for i in r["official"]["items"]}
+        self.assertEqual(states["배수 호스가 올려져 있나요?"], "tried_failed")  # '내리세요'와 '내려주세요'를 같은 조치로 봄
+        self.assertEqual(r["tree"][0]["official"], "TEST PDF 41쪽")  # 안 해본 공식 점검이 먼저
+        self.assertIn("1개", r["tree"][0]["check"])
+
+    def test_without_manual_internal_parts_are_assumptions(self):
+        r = run(make("UE_unbalance"), with_cases=False)
+        self.assertEqual(r["hypotheses"][0]["basis"], "정비 지식(가정)")
+        self.assertFalse(r["official"]["items"])
+
+    def test_tree_has_branches(self):
+        r = run(make("OE_drain"), with_cases=False)
+        step = next(t for t in r["tree"] if t["hyp"] == "drain_filter")
+        self.assertTrue(step["found"] and step["then"] and step["else"])
+        self.assertEqual(step["rank"], 0)
+
+    def test_new_codes(self):
+        fe = run(make("FE_overflow"), with_cases=False)
+        self.assertIn("급수밸브", fe["summary"]["top_cause"])
+        self.assertEqual(fe["summary"]["urgency"], "높음")
+        pe = run(make("PE_sensor", device_history=[]), with_cases=False)
+        self.assertIn("수위센서", pe["summary"]["top_cause"])
+
+    def test_previous_visit_shifts_cause_and_warns(self):
+        before = run(make("PE_sensor", device_history=[]), with_cases=False)
+        after = run(make("PE_sensor"), with_cases=False)  # 지난 방문에서 수위센서 교체 후 재발
+        self.assertTrue(before["summary"]["top_cause"].startswith("수위센서(압력센서)"))
+        self.assertIn("에어호스", after["summary"]["top_cause"])
+        self.assertTrue(any("수리 완료" in f and "재발" in f for f in after["revisit"]["flags"]))
+        self.assertTrue(any(a["src"] == "이력" for h in after["hypotheses"] for a in h["against"]))
+
+    def test_unknown_code_falls_back_to_manual(self):
+        official = {"code": "TE", "ref": "TEST PDF 41쪽", "items": [
+            {"question": "온도 이상이 있나요?", "instruction": "서비스센터에 문의하세요.", "ref": "TEST PDF 41쪽"}]}
+        r = run(make("normal", error_code="tE", _noise_complaint=None, official=official), with_cases=False)
+        self.assertEqual(r["hypotheses"][0]["id"], "manual_only")
+        self.assertEqual(r["hypotheses"][0]["basis"], "공식 매뉴얼")
+
+    def test_visit_form_only_when_requested(self):
+        r = run(make("OE_drain"), with_cases=False)
+        self.assertNotIn("id='visit'", to_html(r))
+        r = run(make("OE_drain", _visit_form={"endpoint": "/tech/x/result", "saved": None}), with_cases=False)
+        h = to_html(r)
+        self.assertIn("id='visit'", h)
+        self.assertIn("value='drain_filter'", h)
+        self.assertIn("value='DRAIN_FILTER'", h)
+
+
 class Warranty(unittest.TestCase):
     def test_status(self):
         t = date(2026, 11, 25)

@@ -19,7 +19,8 @@ DECEL_S = 30  # 탈수 구간 끝 감속
 DEFAULT_FILE = "180227_1821.mp3"  # 신뢰도 높음(71분 표준 20구간)
 # 고장이 나는 구간: (단계, 몇 번째 구간(0부터), 에러까지 버티는 최소 길이 초). 기계는 그 단계를 계속 시도하므로 구간을 늘린다.
 FAULT_AT = {"OE_drain": ("탈수", 0, 620), "UE_unbalance": ("탈수", 0, 400),
-            "IE_intake": ("급수", 1, 500), "LE_motor": ("세탁", 2, 200)}
+            "IE_intake": ("급수", 1, 500), "LE_motor": ("세탁", 2, 200),
+            "FE_overflow": ("세탁", 1, 240), "PE_sensor": ("급수", 0, 200)}
 
 SCENARIOS = {
     "normal": "정상 세탁",
@@ -28,6 +29,8 @@ SCENARIOS = {
     "IE_intake": "급수 불량 (IE): 급수 시간 초과",
     "LE_motor": "회전 이상 (LE): 세탁 중 모터 정지",
     "bearing_noise": "에러코드 없는 탈수 소음: 베어링 마모 진행",
+    "FE_overflow": "과급수 (FE): 세탁 중 급수밸브가 닫히지 않아 수위 계속 상승",
+    "PE_sensor": "수위센서 이상 (PE): 급수 중 수위 값이 튐",
 }
 
 
@@ -120,6 +123,18 @@ def generate(scenario="normal", file=DEFAULT_FILE, model="F21WDSPR", seed=0):
                 r["vibration_g"] = round(abs(rnd.gauss(0.02, 0.005)), 3)
                 if pos >= 180:
                     r["error_code"], r["event"] = "LE", "회전 감지 안 됨"
+                    stop = ts
+            if scenario == "FE_overflow" and stage == "세탁" and stage_idx == 1 and pos >= 60:
+                r["water_level"] = min(90, water + 3)  # 급수 명령 없이 수위 상승
+                if pos == 60:
+                    r["event"] = "급수밸브 닫힘 상태에서 수위 상승"
+                if r["water_level"] >= 85:
+                    r["error_code"], r["event"] = "FE", "수위 상한 초과 (과급수)"
+                    stop = ts
+            if scenario == "PE_sensor" and stage == "급수" and stage_idx == 0 and pos >= 40:
+                r["water_level"] = [5, 58, 12, 60, 0, 47][int(pos // STEP) % 6]  # 실제 물과 무관하게 값이 튐
+                if pos >= 150:
+                    r["error_code"], r["event"] = "PE", "수위 신호 이상"
                     stop = ts
             if scenario == "bearing_noise" and stage == "탈수" and r["rpm"] > max_rpm * 0.6:
                 r["vibration_g"] = round(r["vibration_g"] * 1.45, 3)  # 진동 소폭 증가, 에러코드는 없음
