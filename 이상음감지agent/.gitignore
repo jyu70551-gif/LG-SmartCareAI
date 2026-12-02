@@ -8,4 +8,5 @@ data/synthetic_faults/
 outputs/cache/
 outputs/demo/
 __pycache__/
-outputs/results/device_sim.log
+*.log
+!outputs/experiments/*.log

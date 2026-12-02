@@ -1,0 +1,27 @@
+       r_inlet  margin_inlet  r_outlet  margin_outlet  r_motor  margin_motor
+count  325.000       325.000   277.000        277.000  325.000       325.000
+mean     0.911         0.209     0.720          0.092    0.817         0.108
+std      0.057         0.078     0.090          0.040    0.099         0.073
+min      0.421         0.015     0.363          0.006    0.248         0.004
+25%      0.898         0.149     0.668          0.062    0.751         0.059
+50%      0.919         0.200     0.709          0.084    0.829         0.085
+75%      0.939         0.261     0.776          0.117    0.898         0.129
+max      0.981         0.465     0.940          0.203    0.972         0.353
+
+정렬 OK: 318 / 325
+              n   ok  lag_med  lag_max
+machine                               
+KUBO-1       86   81     46.5    192.0
+KUNFT        76   75      0.0    218.0
+becken       57   56     62.0    191.0
+becken-flt  106  106     51.0    191.0
+
+실패 사례:
+                                             cycle  lag_inlet   r_inlet  lag_outlet  r_outlet  lag_motor   r_motor
+38              wm_KUBO-1_KBWM8321_hot_cotton_30_2        190  0.908006         NaN       NaN        210  0.861966
+42              wm_KUBO-1_KBWM8321_hot_cotton_40_2        190  0.897370         NaN       NaN        210  0.818798
+57   wm_KUBO-1_KBWM8321_warm_cotton-intensive_60_0       -149  0.486777       339.0  0.421573         80  0.320811
+58   wm_KUBO-1_KBWM8321_warm_cotton-intensive_60_2         37  0.421427       273.0  0.539752        169  0.247908
+72               wm_KUBO-1_KBWM8321_warm_fast-30_2        140  0.947051       140.0  0.842757       -201  0.585448
+104              wm_KUNFT_KWM5316_cold_eco_40-60_6         -1  0.482714       208.0  0.477059         -1  0.516860
+302           wm_becken_BWM5381IX_warm_15-min_40_0        190  0.980737       190.0  0.915460       -301  0.762268
