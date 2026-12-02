@@ -216,6 +216,19 @@ function renderCustomerReport(report) {
     description.textContent = value;
     list.append(term, description);
   }
+  // 로컬 확인용: 이 PC(127.0.0.1)에서만 열리는 기사 방문 전 리포트
+  if (report.status === "service_submitted" && ["127.0.0.1", "localhost"].includes(location.hostname)) {
+    const term = document.createElement("dt");
+    term.textContent = "기사 리포트 (로컬 확인용)";
+    const description = document.createElement("dd");
+    const link = document.createElement("a");
+    link.href = "/tech/" + encodeURIComponent(report.case_id);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "기사 방문 전 리포트 열기";
+    description.append(link);
+    list.append(term, description);
+  }
 }
 
 const reportLabels = {purchase_period: "제품 구매 시기", symptom_category: "증상 유형", cycle_stage: "작동 단계",

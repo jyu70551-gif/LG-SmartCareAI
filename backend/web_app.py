@@ -17,6 +17,7 @@ from cli import DEFAULT_ARCHIVE, ROOT
 from manual_search import MANUAL_ALERTS, alerts_for, available_models
 from support_knowledge import TOP_LOADER_DISPLAY_CODES
 from reports import customer_report
+import tech_report
 
 
 KST = timezone(timedelta(hours=9), name="KST")
@@ -107,6 +108,8 @@ class Handler(BaseHTTPRequestHandler):
         elif urlsplit(self.path).path in ASSETS:
             filename, media = ASSETS[urlsplit(self.path).path]
             self.send_data(200, (ROOT / "frontend" / filename).read_bytes(), media)
+        elif self.path.startswith("/tech/"):
+            self.send_technician_page()
         else:
             route = re.fullmatch(r"/api/cases/([a-f0-9-]{36})/media/([a-f0-9-]{36})", self.path)
             if route and all(IDENTIFIER.fullmatch(value) for value in route.groups()):
@@ -132,6 +135,31 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(200, data, attachment["mime"])
             return True
         return False
+
+    def local_only(self):
+        # 기사 리포트는 기사 인증이 아직 없어서 이 PC(127.0.0.1)에서 열 때만 보여 준다.
+        host = urlsplit("//" + (self.headers.get("Host") or "")).hostname
+        return (self.client_address[0] in {"127.0.0.1", "::1"} and host in {"127.0.0.1", "localhost"}
+                and not os.environ.get("SMARTCARE_PUBLIC_ORIGIN"))
+
+    def send_technician_page(self):
+        if not self.local_only() or not tech_report.available():
+            self.json_response(404, error="페이지를 찾을 수 없어요.")
+            return
+        clip = re.fullmatch(r"/tech/clips/([\w-]{1,80}\.mp3)", self.path)
+        if clip:
+            data = tech_report.clip_bytes(clip[1])
+            if data is None:
+                self.json_response(404, error="녹음 클립을 찾을 수 없어요.")
+            else:
+                self.send_data(200, data, "audio/mpeg")
+            return
+        route = re.fullmatch(r"/tech/([a-f0-9-]{36})", self.path)
+        case = self.server.store.load(route[1]) if route and IDENTIFIER.fullmatch(route[1]) else None
+        if case is None or case.status != "service_submitted":
+            self.json_response(404, error="A/S 접수된 상담만 기사 리포트를 볼 수 있어요.")
+            return
+        self.send_data(200, tech_report.technician_html(case).encode("utf-8"), "text/html")
 
     def browser_id(self):
         value = self.headers.get("X-SmartCare-Browser", "")
