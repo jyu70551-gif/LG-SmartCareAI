@@ -154,12 +154,29 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_data(200, data, "audio/mpeg")
             return
+        if self.path == "/tech/kpi":
+            self.send_data(200, tech_report.kpi_html(self.server.store.directory).encode("utf-8"), "text/html")
+            return
         route = re.fullmatch(r"/tech/([a-f0-9-]{36})", self.path)
         case = self.server.store.load(route[1]) if route and IDENTIFIER.fullmatch(route[1]) else None
         if case is None or case.status != "service_submitted":
             self.json_response(404, error="A/S 접수된 상담만 기사 리포트를 볼 수 있어요.")
             return
-        self.send_data(200, tech_report.technician_html(case).encode("utf-8"), "text/html")
+        html = tech_report.technician_html(case, self.server.store.directory)
+        self.send_data(200, html.encode("utf-8"), "text/html")
+
+    def save_technician_result(self):
+        # 방문 결과 기록: 기사 리포트와 같은 이유로 이 PC에서만 받는다.
+        route = re.fullmatch(r"/tech/([a-f0-9-]{36})/result", self.path)
+        if not self.local_only() or not tech_report.available() or not route or not IDENTIFIER.fullmatch(route[1]):
+            self.json_response(404, error="페이지를 찾을 수 없어요.")
+            return
+        case = self.server.store.load(route[1])
+        if case is None:
+            self.json_response(404, error="상담을 찾을 수 없어요.")
+            return
+        visit = tech_report.save_visit(self.server.store.directory, case, self.read_json())
+        self.json_response(200, visit=visit)
 
     def browser_id(self):
         value = self.headers.get("X-SmartCare-Browser", "")
@@ -269,6 +286,9 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(500, error="상담 기록을 저장하지 못했어요.")
 
     def handle_post(self):
+        if self.path.startswith("/tech/"):
+            self.save_technician_result()
+            return
         if self.path == "/api/cases":
             payload = self.read_json()
             model = payload.get("model")
