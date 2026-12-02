@@ -1,0 +1,432 @@
+﻿cycle,k,role,score,slow,n_plateau,unit,test
+wm_becken_BWM5381IX_hot_eco_40-60_2,0,base,,,,becken 정상,A
+wm_becken_BWM5381IX_hot_eco_40-60_8,1,base,,,,becken 정상,A
+wm_becken_BWM5381IX_hot_cotton_0_11,2,base,,,,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_30_0,3,base,,,,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_40_0,4,base,,,,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_60_0,5,judge,0.9994252991738537,False,5.0,becken 정상,A
+wm_becken_BWM5381IX_cold_eco_40-60_0,6,hold,,,,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_30_2,7,judge,0.9995980527115127,False,6.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_60_2,8,judge,1.0014617607019245,False,8.0,becken 정상,A
+wm_becken_BWM5381IX_cold_eco_40-60_2,9,judge,1.0033556638540835,False,1.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_0_4,10,judge,1.0018269319174509,False,5.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_30_4,11,judge,1.000163379100444,False,9.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_40_4,12,judge,0.998280056696186,False,5.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_60_4,13,judge,0.9976247309094154,False,11.0,becken 정상,A
+wm_becken_BWM5381IX_cold_eco_40-60_4,14,judge,1.0032031801233194,False,2.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_0_6,15,judge,0.9999999564456774,False,8.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_30_6,16,judge,1.0005756566593307,False,7.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_40_6,17,judge,1.0022219245668698,False,6.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_60_6,18,judge,1.0012786656917005,False,10.0,becken 정상,A
+wm_becken_BWM5381IX_cold_eco_40-60_6,19,judge,0.998813219053446,False,5.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_0_8,20,judge,1.0029167382600288,False,7.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_30_8,21,judge,1.0004052907869958,False,8.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_40_8,22,judge,1.0026666687005887,False,9.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_60_8,23,judge,0.9984622533307529,False,8.0,becken 정상,A
+wm_becken_BWM5381IX_cold_eco_40-60_8,24,judge,1.001182446340054,False,7.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_0_10,25,judge,1.0023120860931711,False,11.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_30_10,26,judge,1.0021358868848362,False,5.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_40_10,27,judge,1.0020779101709438,False,10.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_60_10,28,judge,0.9987500315646038,False,9.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_30_11,29,judge,1.0024960875424116,False,5.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_40_11,30,judge,1.001928500652118,False,10.0,becken 정상,A
+wm_becken_BWM5381IX_cold_cotton_60_11,31,judge,1.0018995181130976,False,9.0,becken 정상,A
+wm_becken_BWM5381IX_cold_eco_40-60_11,32,judge,1.0010581706575108,False,4.0,becken 정상,A
+wm_becken_BWM5381IX_warm_15-min_40_0,33,hold,,,,becken 정상,A
+wm_becken_BWM5381IX_warm_fast-45_40_0,34,hold,,,,becken 정상,A
+wm_becken_BWM5381IX_warm_sport_40_0,35,hold,,,,becken 정상,A
+wm_becken_BWM5381IX_warm_wool_40_0,36,judge,1.0043243879607942,False,2.0,becken 정상,A
+wm_becken_BWM5381IX_warm_delicate_30_0,37,judge,1.005244307213082,False,3.0,becken 정상,A
+wm_becken_BWM5381IX_warm_intensive_40_0,38,hold,,,,becken 정상,A
+wm_becken_BWM5381IX_warm_20-deg_20_0,39,judge,0.9991547975717303,False,1.0,becken 정상,A
+wm_becken_BWM5381IX_warm_mix_40_0,40,hold,,,,becken 정상,A
+wm_becken_BWM5381IX_warm_sterilization_0,41,hold,,,,becken 정상,A
+wm_becken_BWM5381IX_warm_synthetic_40_0,42,judge,0.9986423023921923,False,4.0,becken 정상,A
+wm_becken_BWM5381IX_warm_15-min_40_2,43,hold,,,,becken 정상,A
+wm_becken_BWM5381IX_warm_fast-45_40_2,44,judge,1.0025281786433018,False,2.0,becken 정상,A
+wm_becken_BWM5381IX_warm_sport_40_2,45,judge,0.9975701036454958,False,2.0,becken 정상,A
+wm_becken_BWM5381IX_warm_wool_40_2,46,judge,1.003450160652761,False,1.0,becken 정상,A
+wm_becken_BWM5381IX_warm_delicate_30_2,47,judge,1.00461563774335,False,2.0,becken 정상,A
+wm_becken_BWM5381IX_warm_intensive_40_2,48,judge,1.0014793196200122,False,4.0,becken 정상,A
+wm_becken_BWM5381IX_warm_20-deg_20_2,49,judge,1.0038018139223375,False,3.0,becken 정상,A
+wm_becken_BWM5381IX_warm_mix_40_2,50,judge,1.0023860861693885,False,4.0,becken 정상,A
+wm_becken_BWM5381IX_warm_sterilization_2,51,judge,1.0000526505120497,False,7.0,becken 정상,A
+wm_becken_BWM5381IX_warm_synthetic_40_2,52,judge,1.0012391711299808,False,5.0,becken 정상,A
+wm_becken_BWM5381IX_warm_sport_40_6,53,judge,1.004655692567376,False,2.0,becken 정상,A
+wm_becken_BWM5381IX_warm_wool_40_6,54,judge,1.0038229560502756,False,4.0,becken 정상,A
+wm_becken_BWM5381IX_warm_delicate_30_6,55,judge,1.0037863514773016,False,4.0,becken 정상,A
+wm_becken_BWM5381IX_hot_cotton_30_10,56,judge,0.9997531585903354,False,11.0,becken 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_30_0,0,base,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_40_0,1,base,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_60_0,2,base,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_eco_40-60_0,3,base,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cold_20_0,4,base,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_30_2,5,judge,1.0004215363119118,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_40_2,6,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_60_2,7,judge,0.9983367860600454,False,3.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_eco_40-60_2,8,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cold_20_2,9,judge,1.0006333136752303,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cold_0_0,10,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cold_0_2,11,judge,0.9999609318698696,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_30_4,12,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_40_4,13,judge,1.000082215200913,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_60_4,14,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_eco_40-60_4,15,judge,1.0001649520356752,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cold_0_4,16,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cold_20_4,17,judge,1.000178285039412,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_30_5,18,judge,1.000394078972343,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_40_5,19,judge,0.9999542489183617,False,3.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton_60_5,20,judge,0.9996935753652261,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_eco_40-60_5,21,judge,0.998915682030929,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cold_0_5,22,judge,1.000572928694904,False,4.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_cotton-intensive_40_0,23,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_delicate_0_0,24,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_cotton-intensive_60_0,25,judge,1.0002416737604862,False,8.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-45_0,26,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-30_0,27,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-15_0,28,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_synthetic_0_0,29,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_synthetic_40_0,30,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_cotton-intensive_60_2,31,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_cotton-intensive_40_2,32,judge,0.9995529657781219,False,4.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_delicate_30_2,33,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_delicate_0_2,34,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_synthetic_40_2,35,judge,0.9990636256612472,False,5.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_synthetic_0_2,36,judge,1.0001023150770965,False,7.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-45_2,37,judge,1.0000518867440968,False,4.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-30_2,38,judge,1.001446467500217,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-15_2,39,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_cotton-intensive_40_4,40,judge,1.000622928817672,False,7.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_cotton-intensive_60_4,41,judge,1.0000947536285414,False,4.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_synthetic_40_5,42,judge,0.9997500253881852,False,8.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_synthetic_0_5,43,judge,1.0006586906551376,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_synthetic_0_4,44,judge,0.9997096267028872,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_synthetic_40_4,45,judge,0.9994492558184871,False,3.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_delicate_30_4,46,judge,1.0014359904013916,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_delicate_0_4,47,judge,1.0004454776921607,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_cotton-intensive_40_5,48,judge,1.0002345413172558,False,3.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_cotton-intensive_60_5,49,judge,0.9998554934779237,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_delicate_30_5,50,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-45_4,51,judge,0.9994871458712526,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-30_4,52,judge,1.0005666229213002,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-15_4,53,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-45_5,54,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_warm_fast-15_5,55,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_40_0,56,judge,1.001332012003756,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_60_0,57,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_eco_40-60_0,58,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cold_20_0,59,hold,,,,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton-prewash_40_0,60,judge,1.001716255915437,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_30_2,61,judge,1.0007869162514411,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_40_2,62,judge,1.0010797333634478,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_60_2,63,judge,1.0012329150638617,False,1.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_90_2,64,judge,1.0008979909129987,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_eco_40-60_2,65,judge,1.0014517740505289,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_90_0,66,judge,1.001479662296208,False,3.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_90_4,67,judge,1.000402942160962,False,7.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_30_4,68,judge,0.9948701300110603,True,5.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cold_0_2,69,judge,1.0009638603879558,False,3.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton-prewash_40_2,70,judge,1.0005489363704587,False,7.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_40_4,71,judge,1.0006548356137244,False,9.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_60_4,72,judge,1.0003253332951791,False,12.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton-prewash_40_4,73,judge,1.000582311587701,False,9.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton-prewash_40_5,74,judge,1.0011212931062023,False,12.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_90_5,75,judge,0.9990305354273354,False,7.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cold_20_2,76,judge,1.0010906930999486,False,3.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_30_5,77,judge,1.0009319444961755,False,7.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_eco_40-60_5,78,judge,0.9999104886896608,False,2.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_60_5,79,judge,0.9992492805619015,False,7.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cotton_40_5,80,judge,1.0006625825301008,False,4.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cold_20_5,81,judge,1.001388589921762,False,3.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_cold_cold_0_4,82,judge,1.001370251236937,False,6.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton-prewash_40_0,83,judge,1.0006960709615995,False,3.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton-prewash_40_5,84,judge,0.9999943994279552,False,11.0,KUBO 정상,A
+wm_KUBO-1_KBWM8321_hot_cotton-prewash_40_2,85,judge,0.9992215201869402,False,11.0,KUBO 정상,A
+wm_KUNFT_KWM5316_cold_cotton_0_0,0,base,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_0_4,1,base,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_20_0,2,base,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_eco_40-60_0,3,base,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_40_6,4,base,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_40_2,5,judge,0.9996132552167969,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_40_4,6,judge,0.9991649205615076,False,6.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_60_0,7,judge,1.0008114668848196,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_20_4,8,judge,0.9994114819240613,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_60_2,9,judge,0.9994903737611709,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_40_0,10,judge,1.0001693407495043,False,3.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_60_4,11,judge,0.9988270828930145,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_60_6,12,judge,0.9998120319298778,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_eco_40-60_6,13,hold,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_20_2,14,judge,0.9994471360667063,False,7.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_20_6,15,judge,0.9997456487067307,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_cotton_0_6,16,judge,0.9997000701862899,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_eco_40-60_4,17,judge,0.999604494643519,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_cold_eco_40-60_2,18,judge,1.0012787451023106,False,2.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_40_2,19,judge,0.9991488968699147,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_40_4,20,judge,0.9988968968426313,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_40_6,21,judge,0.9992536922454283,False,7.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_eco_40-60_0,22,judge,1.0032624059146948,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_60_2,23,judge,0.9977898220392865,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_60_4,24,judge,0.9982997033961964,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_eco_40-60_6,25,judge,0.9989550549754225,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_eco_40-60_2,26,judge,0.999361441863631,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_60_0,27,judge,0.9986273047341,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_60_6,28,judge,0.9978725624876472,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_40_0,29,judge,0.9984593328394968,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_20_2,30,judge,0.9994256304361043,False,6.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_20_4,31,judge,0.999873109744069,False,7.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_20_0,32,hold,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_0_4,33,judge,0.9996801833887212,False,6.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_0_2,34,judge,0.9992044533196197,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_0_0,35,hold,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_20_6,36,judge,1.0001443348826684,False,10.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_hot_cotton_0_6,37,judge,0.9987963810749676,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_mix_0,38,judge,0.9997692888099816,False,2.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_synthetic_2,39,judge,0.9994802310348812,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_mix_2,40,judge,0.9997154795917669,False,3.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_synthetic_4,41,judge,1.0002240838242764,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_synthetic_6,42,judge,0.9997121576422312,False,7.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_mix_6,43,judge,0.9996743970687759,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_mix_4,44,judge,0.9999768079144772,False,3.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_jeans_2,45,judge,0.9993541518505055,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_20-deg_0,46,judge,0.9996367655085452,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_sport_0,47,judge,1.0013705188796251,False,2.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_jeans_4,48,judge,0.9996513519827733,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_sport_2,49,judge,0.9997522768610912,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_jeans_6,50,judge,0.9991165192381932,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_fast-45_0,51,judge,1.001077378181852,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_sport_4,52,judge,1.0006984689788072,False,2.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_sport_6,53,judge,1.0005122632063188,False,3.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_baby_2,54,judge,0.9997883538675444,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_baby_4,55,judge,0.9998763513687339,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_baby_6,56,judge,0.9992629118354528,False,6.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_volumous_6,57,judge,0.9997742335644331,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_volumous_4,58,judge,1.0000391934630488,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_volumous_2,59,judge,0.9994935188874018,False,3.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_volumous_0,60,hold,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_wool_6,61,judge,1.0010714064711899,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_wool_4,62,judge,1.0139937882218333,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_wool_0,63,hold,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_wool_2,64,judge,1.0010170474656723,False,5.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_fast-45_2,65,judge,0.9995056968771246,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_fast-45_4,66,judge,1.0064045567767714,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_fast-45_6,67,judge,1.0000239669554527,False,3.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_20-deg_2,68,judge,1.000799513774589,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_20-deg_4,69,judge,1.0012807310025993,False,3.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_20-deg_6,70,judge,1.0009245697851457,False,4.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_fast-15_0,71,hold,,,,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_fast-15_2,72,judge,1.0009288729686858,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_fast-15_4,73,judge,1.0012168736485472,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_fast-15_6,74,judge,1.001320270597336,False,1.0,KUNFT 정상,A
+wm_KUNFT_KWM5316_warm_jeans_0,75,hold,,,,KUNFT 정상,A
+wm_becken-flt_BWM5381IX_hot_cotton_0_0,0,hold,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_0_11,1,base,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_0_2,2,base,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_0_4,3,base,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_0_8,4,base,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_0_6,5,base,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_30_2,6,judge,1.001893957380716,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_0_10,7,judge,0.9976260704662259,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_30_0,8,hold,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_30_6,9,judge,0.9987449152719609,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_30_4,10,judge,1.0014439967867204,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_30_11,11,judge,1.0002075330343716,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_40_0,12,hold,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_60_0,13,judge,1.0018816258541885,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_30_10,14,judge,0.9999030791757826,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_30_8,15,judge,0.9991785148308917,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_40_6,16,judge,0.9993573858082332,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_40_4,17,judge,1.0010497861462566,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_40_8,18,judge,1.0009711033103246,False,7.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_eco_40-60_2,19,judge,1.0004921713665547,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_40_11,20,judge,1.0000661337806798,False,6.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_eco_40-60_0,21,judge,1.002275492931906,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_60_11,22,judge,0.9993482497222528,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_60_4,23,judge,1.0038969025728395,False,7.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_60_6,24,judge,0.9996832249749199,False,7.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_eco_40-60_4,25,judge,1.0037632669332568,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_fast-15_0,26,hold,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_60_8,27,judge,0.9994579511571294,False,7.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_eco_40-60_6,28,judge,1.0023548550939496,False,6.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_eco_40-60_11,29,judge,0.9996029925553548,False,8.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_60_10,30,judge,0.999784434708316,False,9.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_eco_40-60_10,31,judge,0.9995158184956695,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_eco_40-60_8,32,judge,0.9983734854800284,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_0_6,33,judge,1.0050582757487971,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_30_0,34,judge,1.0047077854162472,False,11.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_0_0,35,judge,1.0050984501418825,False,11.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_40_0,36,judge,1.0044853698078666,False,11.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_60_0,37,judge,1.0034301125367848,False,12.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_eco_40-60_0,38,judge,1.0047736212828096,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_fast-45_40_0,39,judge,1.003774101672713,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_sport_40_0,40,judge,1.0038218966418646,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_wool_0,41,judge,1.0026164983703225,False,1.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_30_6,42,judge,1.000505147320343,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_0_4,43,judge,1.001411999400761,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_0_2,44,judge,1.0009195105315327,False,6.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_0_8,45,judge,1.000683067119243,False,13.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_40_6,46,judge,1.0008737809274382,False,9.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_30_4,47,judge,0.9999138323106198,False,8.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_0_10,48,judge,1.0027930688661246,False,8.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_30_2,49,judge,1.0017883987768599,False,10.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_30_8,50,judge,1.0008521801943446,False,9.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_40_2,51,judge,1.0001524718149033,False,13.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_0_11,52,judge,1.0009699774991707,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_60_2,53,judge,1.0010876110739888,False,8.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_40_4,54,judge,1.0008529956205534,False,7.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_30_11,55,judge,1.0005563366721053,False,7.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_60_4,56,judge,0.9990034419558809,False,6.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_60_8,57,judge,1.0003752163640054,False,6.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_60_6,58,judge,1.0009690092830565,False,10.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_30_10,59,judge,1.001324949753581,False,10.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_eco_40-60_4,60,judge,1.0017192197006994,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_40_10,61,judge,0.9996910861088503,False,11.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_eco_40-60_2,62,judge,1.002434282308861,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_40_11,63,judge,1.0003854324566928,False,8.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_60_11,64,judge,0.999367934604285,False,10.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_60_10,65,judge,0.9996446262607703,False,8.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_eco_40-60_11,66,judge,1.00053961664885,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_eco_40-60_6,67,judge,0.9998642538592587,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_eco_40-60_8,68,judge,1.0010877632397284,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_eco_40-60_10,69,judge,1.0003379983058256,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_cold_cotton_40_8,70,judge,0.9997417442282559,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_delicate_30_0,71,judge,1.004242734928142,False,1.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_mix_40_0,72,judge,1.00254016197994,False,1.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_jeans_60_0,73,judge,1.0013947651722617,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_synthetic_0,74,judge,1.005039558284447,False,7.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_20-deg_20_0,75,judge,1.0019677205892639,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_sport_40_11,76,judge,1.0005836643958754,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_sport_40_2,77,judge,1.0005316416961745,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_sport_40_6,78,judge,1.0013872955074803,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_wool_2,79,judge,1.0010644140467895,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_wool_11,80,judge,1.0024721995620811,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_mix_40_2,81,judge,0.999305297751679,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_wool_6,82,judge,1.0032917856835073,False,1.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_mix_40_6,83,judge,0.9995770622306224,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_mix_40_11,84,judge,1.0012945286043817,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_synthetic_2,85,judge,0.9997382065818884,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_synthetic_6,86,judge,0.9996175131290878,False,6.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_fast-45_40_2,87,judge,1.0000390302706232,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_synthetic_11,88,judge,0.999669616517216,False,7.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_jeans_60_2,89,judge,0.9992030653891669,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_jeans_60_6,90,judge,0.9976025620562434,False,6.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_fast-45_40_6,91,judge,1.0010159759941177,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_delicate_30_2,92,judge,1.0027839697822825,False,1.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_fast-45_40_11,93,judge,0.9993450714419372,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_20-deg_20_2,94,judge,1.0008351785373326,False,6.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_fast-15_2,95,hold,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_delicate_30_11,96,judge,0.9984976949017081,False,1.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_delicate_30_6,97,judge,1.002349843557574,False,2.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_20-deg_20_6,98,judge,1.0009493711071782,False,8.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_jeans_60_11,99,judge,0.9992040786707203,False,4.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_fast-15_6,100,hold,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_20-deg_20_11,101,judge,1.0004940187968399,False,8.0,becken 고장,A
+wm_becken-flt_BWM5381IX_warm_fast-15_11,102,hold,,,,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_40_2,103,judge,1.0009887780529085,False,3.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_40_10,104,judge,1.000386376383246,False,5.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_60_2,105,judge,0.9986136812677933,False,6.0,becken 고장,A
+wm_becken-flt_BWM5381IX_hot_cotton_0_0,0,hold,,,,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_0_11,1,judge,0.988034990171967,True,3.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_0_2,2,judge,0.9878172819621959,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_0_4,3,judge,0.9859638907024507,True,1.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_0_8,4,judge,0.9868387279116304,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_0_6,5,judge,0.9876898826198091,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_30_2,6,hold,,,,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_0_10,7,judge,0.9856894647283956,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_30_0,8,hold,,,,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_30_6,9,judge,0.986794922545034,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_30_4,10,judge,0.9883290015328199,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_30_11,11,judge,0.9863526178621836,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_40_0,12,judge,0.9919231483722868,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_60_0,13,judge,0.9929284867452601,True,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_30_10,14,judge,0.9867713132218158,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_30_8,15,judge,0.9872233340809808,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_40_6,16,judge,0.987629970031461,True,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_40_4,17,judge,0.9890722156166665,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_40_8,18,judge,0.9894413649744136,True,7.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_eco_40-60_2,19,judge,0.9909816102883431,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_40_11,20,judge,0.9882479118147376,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_eco_40-60_0,21,judge,0.9927479354122872,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_60_11,22,judge,0.9908633103888215,True,3.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_60_4,23,judge,0.991353300338989,True,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_60_6,24,judge,0.9876417539650478,True,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_eco_40-60_4,25,judge,0.9910024466171901,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_fast-15_0,26,hold,,,,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_60_8,27,judge,0.9913793804193498,True,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_eco_40-60_6,28,judge,0.9881672561262448,True,3.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_eco_40-60_11,29,judge,0.9910164023305055,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_60_10,30,judge,0.9888549063128116,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_eco_40-60_10,31,judge,0.9914933446698295,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_eco_40-60_8,32,judge,0.9910504211480504,True,3.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_0_6,33,judge,0.9955148827671488,False,9.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_30_0,34,judge,0.9921381716997472,True,9.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_0_0,35,judge,0.9925399408012248,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_40_0,36,judge,0.9920554601638325,True,10.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_60_0,37,judge,0.9913696403969743,True,11.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_eco_40-60_0,38,judge,0.9968932421439318,False,1.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_fast-45_40_0,39,judge,0.9942325889513104,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_sport_40_0,40,judge,0.9942797829812103,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_wool_0,41,judge,0.9955530703793215,False,1.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_30_6,42,judge,0.993000380273044,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_0_4,43,judge,0.9925199280853473,True,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_0_2,44,judge,0.9944505933188436,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_0_8,45,judge,0.9940169321704697,True,13.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_40_6,46,judge,0.9933931945861605,True,9.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_30_4,47,judge,0.9934197543128832,True,7.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_0_10,48,judge,0.9903579607896703,True,9.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_30_2,49,judge,0.9947440793544222,True,9.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_30_8,50,judge,0.9933255658567515,True,9.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_40_2,51,judge,0.9938436384986291,True,12.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_0_11,52,judge,0.9891715596872853,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_60_2,53,judge,0.9937542959752437,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_40_4,54,judge,0.9935621249752634,True,7.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_30_11,55,judge,0.9886764910370451,True,10.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_60_4,56,judge,0.9912505354492168,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_60_8,57,judge,0.9881549722717134,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_60_6,58,judge,0.9887699103931396,True,9.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_30_10,59,judge,0.9941086959810242,True,10.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_eco_40-60_4,60,judge,0.9952534410485587,False,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_40_10,61,judge,0.9935059255616293,True,11.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_eco_40-60_2,62,judge,0.9930380276394218,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_40_11,63,judge,0.9938448740774843,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_60_11,64,judge,0.9921938088062774,True,10.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_60_10,65,judge,0.9886697726563971,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_eco_40-60_11,66,judge,0.9943344586807238,True,3.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_eco_40-60_6,67,judge,0.994098136301319,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_eco_40-60_8,68,judge,0.9917284390613719,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_eco_40-60_10,69,judge,0.9942582487842611,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_cold_cotton_40_8,70,judge,0.9934528802061225,True,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_delicate_30_0,71,judge,0.9971678501090905,False,1.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_mix_40_0,72,judge,0.9932375684991186,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_jeans_60_0,73,judge,0.9922328441376325,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_synthetic_0,74,judge,0.9912824022351743,True,10.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_20-deg_20_0,75,judge,0.9926242822445808,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_sport_40_11,76,judge,0.9947166694280875,True,3.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_sport_40_2,77,judge,0.9946649517672637,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_sport_40_6,78,judge,0.9954306196678565,False,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_wool_2,79,judge,0.9951946001685165,False,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_wool_11,80,judge,0.9960016630867556,False,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_mix_40_2,81,judge,0.9934457985795304,True,4.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_wool_6,82,judge,0.9962236002969143,False,1.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_mix_40_6,83,judge,0.9931252294495175,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_mix_40_11,84,judge,0.995307236568675,False,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_synthetic_2,85,judge,0.9938761690173807,True,3.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_synthetic_6,86,judge,0.9881996622699183,True,7.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_fast-45_40_2,87,judge,0.9941752288045742,True,3.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_synthetic_11,88,judge,0.9925810638454649,True,7.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_jeans_60_2,89,judge,0.9905585523257999,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_jeans_60_6,90,judge,0.9911320471814058,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_fast-45_40_6,91,judge,0.9945547452273645,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_delicate_30_2,92,judge,0.9957193619560595,False,1.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_fast-45_40_11,93,judge,0.9898496079613606,True,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_20-deg_20_2,94,judge,0.9940290163712033,True,6.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_fast-15_2,95,judge,0.9916043970534522,True,1.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_delicate_30_11,96,judge,0.9914632838596172,True,1.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_delicate_30_6,97,judge,0.9958800426419874,False,2.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_20-deg_20_6,98,judge,0.9944114048718442,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_jeans_60_11,99,judge,0.992047188995046,True,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_fast-15_6,100,hold,,,,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_20-deg_20_11,101,judge,0.9939570868998402,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_warm_fast-15_11,102,judge,0.9893141688714021,True,1.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_40_2,103,judge,0.9877304140889053,True,5.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_40_10,104,judge,0.9879580688229428,True,8.0,becken 고장(모델 기준선),C
+wm_becken-flt_BWM5381IX_hot_cotton_60_2,105,judge,0.9871902997800004,True,8.0,becken 고장(모델 기준선),C
