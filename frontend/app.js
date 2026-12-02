@@ -275,7 +275,7 @@ function renderCustomerReport(report) {
     link.href = "/tech/" + encodeURIComponent(report.case_id);
     link.target = "_blank";
     link.rel = "noopener";
-    link.textContent = "?? ?? ? ??? ?? (?? ???)";
+    link.textContent = "기사 방문 전 리포트 열기 (로컬 확인용)";
     list.append(link);
   }
 
