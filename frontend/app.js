@@ -21,6 +21,7 @@ let busy = false;
 let capture = null;
 let editingReport = false;
 let reportMediaKey = "";
+let modelCamera = null;
 const reportMediaUrls = [];
 const maxMediaBytes = 25 * 1024 * 1024;
 
@@ -29,6 +30,7 @@ async function api(path, options) {
   headers.set("X-SmartCare-Browser", browserId);
   const response = await fetch(path, {...options, headers});
   const data = await response.json();
+  if (path === "/api/model-photo" && response.status === 404) throw new Error("사진 인식 기능을 적용하려면 서버를 다시 시작해 주세요.");
   if (!response.ok) throw new Error(data.error || "요청을 처리하지 못했어요.");
   return data;
 }
@@ -37,9 +39,19 @@ function post(path, payload) {
   return api(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
 }
 
+// Keep forms and results in the same scrollable conversation as messages.
+for (const id of ["saved-report", "evidence-panel", "schedule-panel", "schedule-complete", "customer-report", "choices", "chat-form"]) {
+  ui.messages.append(ui[id]);
+}
+
 function show(panel) {
   if (panel !== "chat") closeCapture();
-  for (const name of ["device", "chat", "history"]) {
+  if (panel !== "device") closeModelCamera();
+  if (panel === "chat") {
+    ui.messages.insertBefore(ui["customer-report"], ui.choices);
+    renderCustomerReport(currentCase?.customer_report);
+  }
+  for (const name of ["device", "chat", "history", "reports"]) {
     ui[name + "-panel"].hidden = name !== panel;
     if (name === panel) ui[name + "-tab"].setAttribute("aria-current", "page");
     else ui[name + "-tab"].removeAttribute("aria-current");
@@ -66,6 +78,8 @@ function appendMessage(text, customer = false, illustration) {
   if (customer) {
     message.textContent = text;
   } else {
+    // Earlier consultations may contain the PDF citation in saved messages.
+    text = text.replace(/^출처: [^\n]*, PDF \d+쪽\s*\n/gm, "");
     const parts = text.split(/(https:\/\/www\.lge\.co\.kr\/support\/solutions-\d+)/g);
     parts.forEach((part, index) => {
       if (index % 2 === 0) message.append(part);
@@ -142,7 +156,7 @@ function showReply(data) {
       ui.choices.append(button);
     }
   }
-  if (reply) ui.messages.scrollTop = reply.offsetTop;
+
   const collectingReport = editingReport || data.status === "collecting_report";
   const collectingMedia = !editingReport && data.status === "collecting_attachments";
   ui["evidence-panel"].hidden = !(collectingReport || collectingMedia);
@@ -166,8 +180,15 @@ function showReply(data) {
   if (!editingReport && data.status === "service_requested") ui["visit-date"].focus();
   if (!editingReport && data.schedule) {
     ui["scheduled-time"].textContent = scheduleTime.format(new Date(data.schedule.preferred_visit_at));
-    ui["completion-title"].focus();
+    ui["completion-title"].focus({preventScroll: true});
   }
+  requestAnimationFrame(() => {
+    const active = ["evidence-panel", "schedule-panel", "schedule-complete", "customer-report", "saved-report"]
+      .map(id => ui[id]).find(element => !element.hidden);
+    if (!editingReport && data.schedule) ui["schedule-complete"].scrollIntoView({block: "start"});
+    else if (reply) reply.scrollIntoView({block: "nearest"});
+    else if (active) active.scrollIntoView({block: "nearest"});
+  });
 }
 
 function renderCustomerReport(report) {
@@ -180,9 +201,13 @@ function renderCustomerReport(report) {
   if (assessment) {
     ui["assessment-title"].textContent = assessment.title;
     ui["assessment-explanation"].textContent = assessment.explanation;
-    ui["assessment-basis"].textContent = "판단 근거 · " + assessment.basis;
+    const basisLabel = document.createElement("strong");
+    basisLabel.textContent = "판단 근거";
+    ui["assessment-basis"].replaceChildren(basisLabel, document.createTextNode(assessment.basis));
     ui["assessment-observation"].hidden = !assessment.observation;
-    ui["assessment-observation"].textContent = assessment.observation ? "고객이 직접 입력한 증상 · " + assessment.observation : "";
+    const observationLabel = document.createElement("strong");
+    observationLabel.textContent = "고객이 직접 입력한 증상";
+    ui["assessment-observation"].replaceChildren(observationLabel, document.createTextNode(assessment.observation || ""));
     ui["assessment-manual"].hidden = !assessment.manual_note;
     ui["assessment-manual"].textContent = assessment.manual_note || "";
     ui["assessment-source"].hidden = !assessment.source_url;
@@ -192,43 +217,68 @@ function renderCustomerReport(report) {
     not_attempted: "미시도", skipped: "건너뜀", superseded: "증상 수정으로 중단"};
   const results = {resolved: "자가조치로 해결", service_submitted: "A/S 접수 신청 저장 · 방문 일정 확정 전",
     service_declined: "A/S 신청 없이 상담 종료"};
-  const details = [
+  const groups = [["제품과 증상", "M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5", [
     ["제품 모델", report.model || report.washer_type || "미확인"],
     ["에러코드·표시 문구", report.display_label || report.error_code || (report.display_code_status === "not_displayed" ? "표시 없음" : "미확인")],
     ["신고한 증상", report.symptom || "기록 없음"],
     ["처음 발생", report.first_observed],
     ["발생 상황", [report.cycle_stage, report.frequency].filter(Boolean).join(" · ")],
+  ]], ["점검과 자가조치", "M4 12l5 5L20 6", [
     ["점검에서 확인한 내용", report.confirmed_checks?.map(question => question + " → 네").join("\n")],
     ["자가조치", report.actions.map(action => (action.previous ? "[수정 전] " : "") + action.description +
       " (" + outcomes[action.result] + ")").join("\n") || "기록 없음"],
     ["참고한 설명서", report.manual_references?.join(", ")],
+  ]], ["상담 결과와 방문", "M4 6h16v14H4z M8 3v6 M16 3v6 M4 10h16 M8 14h3 M8 17h3", [
     ["상담 결과", results[report.status]],
     ["희망 방문", report.preferred_visit_at && scheduleTime.format(new Date(report.preferred_visit_at))],
     ["접수 시각", report.submitted_at && scheduleTime.format(new Date(report.submitted_at))],
     ["다음 단계", report.status === "service_submitted" ? "담당 기사 배정 및 방문 일정 확인" : null],
     ["상담 번호", report.case_id],
-  ];
-  for (const [label, value] of details) {
-    if (!value) continue;
-    const term = document.createElement("dt");
-    term.textContent = label;
-    const description = document.createElement("dd");
-    description.textContent = value;
-    list.append(term, description);
+  ]]];
+  for (const [heading, path, details] of groups) {
+    const rows = details.filter(([, value]) => value);
+    if (!rows.length) continue;
+    const section = document.createElement("section");
+    section.className = "customer-report-section";
+    const title = document.createElement("h4");
+    const icon = document.createElement("span");
+    icon.className = "report-icon";
+    icon.setAttribute("aria-hidden", "true");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    shape.setAttribute("d", path);
+    svg.append(shape);
+    icon.append(svg);
+    title.append(icon, document.createTextNode(heading));
+    const fields = document.createElement("dl");
+    for (const [label, value] of rows) {
+      const row = document.createElement("div");
+      row.className = "customer-report-row";
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const description = document.createElement("dd");
+      description.textContent = value;
+      row.append(term, description);
+      fields.append(row);
+    }
+    section.append(title, fields);
+    list.append(section);
   }
-  // 로컬 확인용: 이 PC(127.0.0.1)에서만 열리는 기사 방문 전 리포트
   if (report.status === "service_submitted" && ["127.0.0.1", "localhost"].includes(location.hostname)) {
-    const term = document.createElement("dt");
-    term.textContent = "기사 리포트 (로컬 확인용)";
-    const description = document.createElement("dd");
     const link = document.createElement("a");
     link.href = "/tech/" + encodeURIComponent(report.case_id);
     link.target = "_blank";
     link.rel = "noopener";
-    link.textContent = "기사 방문 전 리포트 열기";
-    description.append(link);
-    list.append(term, description);
+    link.textContent = "?? ?? ? ??? ?? (?? ???)";
+    list.append(link);
   }
+
 }
 
 const reportLabels = {purchase_period: "제품 구매 시기", symptom_category: "증상 유형", cycle_stage: "작동 단계",
@@ -432,18 +482,132 @@ function updateDeviceModelFields() {
   ui["device-washer-type-field"].hidden = !unknown;
   ui["device-washer-type"].disabled = !unknown;
   ui["device-washer-type"].required = unknown;
+  ui["model-toggle"].hidden = !washer || unknown;
+  closeModelOptions();
 }
 ui["device-category"].onchange = updateDeviceModelFields;
 ui["device-model-unknown"].onchange = updateDeviceModelFields;
 updateDeviceModelFields();
+function closeModelOptions() {
+  ui["model-options"].hidden = true;
+  ui["model-input"].setAttribute("aria-expanded", "false");
+  ui["model-toggle"].setAttribute("aria-expanded", "false");
+}
+function showModelOptions(filter = "") {
+  const matches = supportedModels.filter(model => model.toUpperCase().includes(filter.trim().toUpperCase()));
+  ui["model-options"].replaceChildren();
+  if (!matches.length) { closeModelOptions(); return; }
+  for (const model of matches) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.setAttribute("role", "option");
+    option.textContent = model;
+    option.onclick = () => { ui["model-input"].value = model; closeModelOptions(); ui["model-input"].focus(); };
+    ui["model-options"].append(option);
+  }
+  ui["model-options"].hidden = false;
+  ui["model-input"].setAttribute("aria-expanded", "true");
+  ui["model-toggle"].setAttribute("aria-expanded", "true");
+}
+ui["model-toggle"].onclick = () => {
+  if (ui["model-options"].hidden) showModelOptions(); else closeModelOptions();
+};
+ui["model-input"].addEventListener("input", () => {
+  if (ui["device-category"].value === "washer") showModelOptions(ui["model-input"].value);
+});
+ui["model-input"].addEventListener("keydown", event => { if (event.key === "Escape") closeModelOptions(); });
+document.addEventListener("click", event => { if (!event.target.closest(".model-picker")) closeModelOptions(); });
+ui["model-photo"].addEventListener("click", () => { ui["model-photo"].value = ""; });
+ui["model-photo"].onchange = async () => {
+  const file = ui["model-photo"].files[0];
+  if (!file) return;
+  closeModelCamera();
+  await identifyModelPhoto(file);
+};
+function closeModelCamera() {
+  const session = modelCamera;
+  modelCamera = null;
+  session?.stream?.getTracks().forEach(track => track.stop());
+  ui["model-camera-preview"].srcObject = null;
+  ui["model-camera"].hidden = true;
+}
+ui["model-camera-open"].onclick = async () => {
+  closeModelCamera();
+  if (!navigator.mediaDevices?.getUserMedia) {
+    ui["model-photo-status"].textContent = "이 환경에서는 카메라를 열 수 없어요. 사진에서 선택해 주세요.";
+    return;
+  }
+  const session = {};
+  modelCamera = session;
+  ui["model-photo-status"].textContent = "카메라 사용 권한을 확인해 주세요.";
+  try {
+    session.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: "environment"}}, audio: false});
+    if (modelCamera !== session) { session.stream.getTracks().forEach(track => track.stop()); return; }
+    ui["model-camera-preview"].srcObject = session.stream;
+    ui["model-camera"].hidden = false;
+    await ui["model-camera-preview"].play();
+    ui["model-photo-status"].textContent = "라벨의 모델명이 잘 보이도록 맞춘 뒤 사진을 찍어 주세요.";
+  } catch (error) {
+    if (modelCamera !== session) return;
+    closeModelCamera();
+    ui["model-photo-status"].textContent = error.name === "NotAllowedError" ? "카메라 권한이 허용되지 않았어요. 브라우저 권한을 확인하거나 사진에서 선택해 주세요." : "카메라를 열지 못했어요. 연결을 확인하거나 사진에서 선택해 주세요.";
+  }
+};
+ui["model-camera-cancel"].onclick = () => { closeModelCamera(); ui["model-photo-status"].textContent = "촬영을 취소했어요."; };
+ui["model-camera-take"].onclick = () => {
+  const video = ui["model-camera-preview"];
+  if (!video.videoWidth || !video.videoHeight) { ui["model-photo-status"].textContent = "카메라가 준비되면 다시 촬영해 주세요."; return; }
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+  closeModelCamera();
+  canvas.toBlob(blob => {
+    if (!blob) { ui["model-photo-status"].textContent = "사진을 저장하지 못했어요. 다시 촬영해 주세요."; return; }
+    identifyModelPhoto(new File([blob], "model-label.jpg", {type: "image/jpeg"}));
+  }, "image/jpeg", .85);
+};
+async function identifyModelPhoto(file) {
+  ui["model-photo-name"].textContent = "선택한 사진: " + file.name;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    ui["model-photo-status"].textContent = "5MB 이하의 JPG, PNG 또는 WebP 사진을 선택해 주세요.";
+    return;
+  }
+  ui["model-photo"].disabled = true;
+  ui["model-camera-open"].disabled = true;
+  ui["model-photo-status"].textContent = "사진에서 모델명을 확인하고 있어요.";
+  try {
+    const result = await api("/api/model-photo", {method: "POST", headers: {"Content-Type": file.type}, body: file});
+    if (result.model) {
+      ui["model-input"].value = result.model;
+      closeModelOptions();
+      ui["model-photo-status"].textContent = "사진에서 " + result.model + "을 읽었어요. 저장하기 전에 제품 라벨과 일치하는지 확인해 주세요.";
+    } else {
+      ui["model-photo-status"].textContent = "모델명을 읽지 못했어요. 제품 전체 사진이라면 모델명이 적힌 라벨을 가까이서 다시 찍어 주세요. 직접 입력하거나 목록에서 선택할 수도 있어요.";
+    }
+  } catch (error) { ui["model-photo-status"].textContent = "사진 확인에 실패했어요. " + error.message; }
+  finally { ui["model-photo"].disabled = false; ui["model-camera-open"].disabled = false; }
+}
 
 function renderDevices() {
   ui["device-list"].replaceChildren();
+  ui["device-list-empty"].hidden = devices.length > 0;
   for (const device of devices) {
     const item = document.createElement("li");
-    const label = document.createElement("span");
-    label.textContent = categories[device.category] + " · " + deviceLabel(device);
-    item.append(label);
+    const category = document.createElement("span");
+    category.className = "device-category-badge";
+    category.textContent = categories[device.category] || "기타 가전";
+    const details = document.createElement("div");
+    details.className = "device-details";
+    const title = document.createElement("strong");
+    const model = device.model || washerTypes[device.washer_type] || "모델 미확인";
+    title.textContent = device.name && device.name !== model ? device.name : model;
+    details.append(title);
+    if (device.name && device.name !== model) {
+      const modelLabel = document.createElement("span");
+      modelLabel.textContent = "모델명 · " + model;
+      details.append(modelLabel);
+    }
+    item.append(category, details);
     ui["device-list"].append(item);
   }
 }
@@ -471,6 +635,10 @@ ui["device-form"].onsubmit = event => {
     return;
   }
   ui["model-input"].value = "";
+  closeModelOptions();
+  ui["model-photo-status"].textContent = "";
+  ui["model-photo-name"].textContent = "선택한 사진이 없어요.";
+  ui["model-photo"].value = "";
   ui["device-name"].value = "";
   renderDevices();
   ui["device-status"].textContent = type ? washerTypes[type] + " 유형으로 저장했어요." : category === "washer" && supportedModels.includes(value)
@@ -532,6 +700,43 @@ ui["history-tab"].onclick = async () => {
   } catch (error) {
     ui["history-status"].textContent = error.message;
   }
+};
+
+ui["reports-tab"].onclick = async () => {
+  show("reports");
+  ui["reports-list"].replaceChildren();
+  ui["reports-detail"].replaceChildren();
+  ui["reports-status"].textContent = "리포트를 불러오고 있습니다.";
+  try {
+    const {cases} = await api("/api/cases");
+    const reports = cases.filter(item => ["resolved", "service_declined", "service_submitted"].includes(item.status));
+    ui["reports-status"].textContent = reports.length ? "완료된 상담의 리포트를 확인할 수 있습니다." : "아직 완료된 상담이 없습니다. 상담을 완료하면 리포트를 확인할 수 있습니다.";
+    for (const item of reports) {
+      const row = document.createElement("li");
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = [categories[item.category], item.device_name, item.model || washerTypes[item.washer_type]]
+        .filter((value, index, values) => value && values.indexOf(value) === index).join(" · ");
+      const date = document.createElement("p");
+      date.className = "hint";
+      date.textContent = formatTime.format(new Date(item.updated_at || item.created_at)) + " · " + (statusNames[item.status] || item.status);
+      info.append(name, date);
+      const button = historyButton("리포트 보기", async () => {
+        button.disabled = true;
+        try {
+          const data = await post("/api/cases/" + item.case_id + "/open", {});
+          if (ui["reports-panel"].hidden) return;
+          ui["reports-detail"].append(ui["customer-report"]);
+          renderCustomerReport(data.customer_report);
+          ui["customer-report"].scrollIntoView({block: "start", behavior: "smooth"});
+        } catch (error) { ui["reports-status"].textContent = error.message; }
+        finally { button.disabled = false; }
+      });
+      button.className = "primary report-view-button";
+      row.append(info, button);
+      ui["reports-list"].append(row);
+    }
+  } catch (error) { ui["reports-status"].textContent = error.message; }
 };
 
 function historyButton(label, action) {

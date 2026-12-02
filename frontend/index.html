@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102956">
   <title>SmartCare · 내 가전 상담</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=chat-flow-21">
+  <script src="/app.js?v=chat-flow-18" defer></script>
 </head>
 <body>
   <header class="top"><div class="top-inner"><span class="brand"><span class="brand-mark" aria-hidden="true"></span>Smart<span>Care</span></span>
     <nav aria-label="메인 메뉴">
       <button type="button" id="chat-tab">상담</button>
       <button type="button" id="device-tab">내 기기</button>
+      <button type="button" id="reports-tab">&#47532;&#54252;&#53944;</button>
       <button type="button" id="history-tab">내 상담</button>
     </nav>
   </div></header>
@@ -31,7 +32,28 @@
         <input id="device-name" maxlength="60" placeholder="예: 세탁실 세탁기">
         <label id="model-unknown-label"><input id="device-model-unknown" type="checkbox"> 모델명 확인 어려움</label>
         <div id="device-model-field"><label for="model-input">모델명</label>
-          <input id="model-input" list="supported-models" maxlength="40" placeholder="예: TR14WK1" autocapitalize="characters" required></div>
+          <p class="hint">직접 입력하거나 목록에서 선택하세요. 목록에는 매뉴얼이 등록된 세탁기 모델이 표시됩니다.</p>
+          <div class="model-picker">
+            <input id="model-input" maxlength="40" placeholder="예: TR14WK1" autocapitalize="characters" autocomplete="off" aria-controls="model-options" aria-expanded="false" required>
+            <button id="model-toggle" type="button" class="model-toggle" aria-label="세탁기 모델 목록 열기" aria-controls="model-options" aria-expanded="false">▾</button>
+            <div id="model-options" class="model-options" role="listbox" aria-label="세탁기 모델 목록" hidden></div>
+          </div>
+          <div class="model-photo-box">
+            <strong>모델명을 모르시나요?</strong>
+            <p class="hint">제품 겉모습만으로는 정확한 모델명을 알기 어려워요. 모델명이 적힌 제품 라벨을 가까이서 선명하게 찍어 주세요. 사진은 모델명 확인을 위해 OpenAI로 전송됩니다.</p>
+            <div class="model-photo-actions">
+              <button id="model-camera-open" class="secondary" type="button">카메라 촬영</button>
+              <label for="model-photo" class="secondary model-photo-button">사진에서 선택</label>
+            </div>
+            <input id="model-photo" type="file" accept="image/jpeg,image/png,image/webp">
+            <p id="model-photo-name" class="hint">선택한 사진이 없어요.</p>
+            <div id="model-camera" hidden>
+              <video id="model-camera-preview" autoplay muted playsinline aria-label="카메라 미리보기"></video>
+              <div class="model-photo-actions"><button id="model-camera-take" class="primary" type="button">사진 찍기</button><button id="model-camera-cancel" class="secondary" type="button">취소</button></div>
+            </div>
+            <p id="model-photo-status" class="hint" role="status"></p>
+          </div>
+        </div>
         <div id="device-washer-type-field" hidden><label for="device-washer-type">세탁기 유형</label>
           <select id="device-washer-type" disabled></select></div>
         <p><button class="primary">저장</button></p>
@@ -39,13 +61,24 @@
         <p id="supported" class="hint"></p>
       </form>
       <p id="device-status" role="status"></p>
-      <ul id="device-list" class="record-list" aria-label="등록한 기기"></ul>
+      <section class="registered-devices" aria-labelledby="registered-devices-title">
+        <h3 id="registered-devices-title">내가 등록한 기기</h3>
+        <p class="hint">상담할 때 등록된 기기를 선택할 수 있어요.</p>
+        <p id="device-list-empty" class="hint" hidden>아직 등록한 기기가 없어요.</p>
+        <ul id="device-list" class="record-list" aria-label="등록한 기기"></ul>
+      </section>
       <button type="button" id="device-start" class="secondary">상담 열기</button>
     </section>
     <section id="history-panel" class="panel" hidden>
       <h2>내 상담</h2>
       <p id="history-status" role="status"></p>
       <ul id="history-list" class="record-list" aria-label="상담 이력"></ul>
+    </section>
+    <section id="reports-panel" class="panel" hidden>
+      <h2>&#45236; &#47532;&#54252;&#53944;</h2>
+      <p id="reports-status" role="status"></p>
+      <ul id="reports-list" class="record-list"></ul>
+      <div id="reports-detail"></div>
     </section>
     <section id="chat-panel" class="panel" hidden>
       <div class="panel-head"><div><h2>자가조치 상담</h2><p id="current-model" class="hint"></p></div>
@@ -59,7 +92,7 @@
         <button class="primary">보내기</button>
       </form>
       <section id="saved-report" class="evidence" aria-labelledby="saved-report-title" hidden>
-        <div class="panel-head"><h3 id="saved-report-title">저장한 증상 기록</h3>
+        <div class="panel-head"><h3 id="saved-report-title" class="icon-heading"><span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v14h16V6a2 2 0 0 0-2-2h-3"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8 11h8M8 15h8"/></svg></span>저장한 증상 기록</h3>
           <button id="edit-report" type="button" class="secondary">수정</button></div>
         <dl id="saved-report-values" class="saved-report-values"></dl>
         <div id="saved-report-media" class="saved-report-media" aria-label="저장한 사진·동영상·녹음" hidden></div>
@@ -138,7 +171,7 @@
         </form>
       </section>
       <section id="schedule-complete" class="evidence" aria-labelledby="completion-title" hidden>
-        <h3 id="completion-title" tabindex="-1">A/S 접수 신청이 완료되었습니다</h3>
+        <h3 id="completion-title" tabindex="-1" class="icon-heading"><span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>A/S 접수 신청이 완료되었습니다</h3>
         <p>희망 방문 일정 <strong id="scheduled-time"></strong></p>
         <p>기사 배정·연락 시스템 연동 후에는 접수 시점부터 24시간 안에 담당 기사가 전화로 연락드릴 예정입니다. 선택하신 시간이 어려우면 기사와 통화해 방문 일정을 다시 잡을 수 있습니다.</p>
         <p class="hint">현재 신청은 이 상담에 저장되었으며 기사에게 일정이 전송되거나 방문이 확정되는 기능은 아직 연결되어 있지 않습니다.</p>
@@ -146,7 +179,7 @@
       <section id="customer-report" class="evidence" aria-labelledby="customer-report-title" hidden>
         <h3 id="customer-report-title">고객용 AI 리포트</h3>
         <div id="report-assessment" class="report-assessment">
-          <p class="hint">가능한 원인 · 참고용</p>
+          <p class="hint assessment-label"><span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.7 1.8c-1 .8-1.5 1.1-1.5 2.4M12 16.8h.01"/></svg></span> 가능한 원인 · 참고용</p>
           <h4 id="assessment-title"></h4>
           <p id="assessment-explanation"></p>
           <p id="assessment-basis" class="hint"></p>
@@ -154,7 +187,7 @@
           <p id="assessment-manual" class="hint" hidden></p>
           <a id="assessment-source" target="_blank" rel="noopener noreferrer" hidden>LG전자 공식 참고 자료</a>
         </div>
-        <dl id="customer-report-values" class="saved-report-values"></dl>
+        <div id="customer-report-values" class="customer-report-sections"></div>
       </section>
       <p id="chat-status" role="status"></p>
     </section>
