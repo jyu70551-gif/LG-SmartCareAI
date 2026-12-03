@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+numpy
+scipy
+torch
+torchaudio
+soundfile
+openai
+httpx
+websockets
+python-dotenv
+SQLAlchemy[asyncio]>=2.0,<3
+psycopg[binary]>=3.2,<4
+alembic>=1.14,<2

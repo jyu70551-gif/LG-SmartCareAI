@@ -1,0 +1,12 @@
+,n,inlet_hiss,unbalance_knock,rattle_buzz,coin_hits,snag_squeal,bearing_wear,door_lock,door_unlock,gear_click,(nothing)
+inlet_hiss,149,148,0,0,0,0,0,0,0,0,1
+unbalance_knock,117,0,115,2,0,0,0,0,0,0,0
+rattle_buzz,125,1,3,125,0,0,0,0,0,0,0
+coin_hits,115,1,0,0,114,1,0,0,0,0,0
+snag_squeal,137,1,0,0,2,135,0,0,0,0,2
+bearing_wear,117,2,0,0,0,3,117,0,0,0,0
+door_lock,40,0,0,0,0,0,0,40,0,0,0
+door_unlock,60,0,0,0,0,0,0,0,60,0,0
+gear_click,109,0,0,0,0,0,0,0,0,109,0
+unknown_grind,103,1,0,0,1,3,0,0,0,0,98
+(none),617,10,0,1,5,17,0,0,0,1,583

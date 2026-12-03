@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartCare · 세탁 소리 케어 이력</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/styles.css?v=compact-2">
+  <script src="/ui/app.js?v=compact-2" defer></script>
+</head>
+<body>
+  <main class="records-module">
+    <header class="module-header">
+      <div class="heading"><h1>소음 감지 이력</h1><span id="recordCount" class="count">0건</span></div>
+      <div class="controls"><label><input id="includeTests" type="checkbox"> 검증용 포함</label><button id="refresh" type="button">새로고침</button></div>
+    </header>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div class="table-wrap">
+      <table class="records-table"><caption class="sr-only">세탁 중 소음 감지 및 안내 이력</caption><thead><tr><th>기록 시각</th><th>감지한 소리</th><th>발생 구간</th><th class="advice-column">안내 내용</th><th>푸시 전송</th><th><span class="sr-only">상세 기록</span></th></tr></thead><tbody id="records"><tr><td colspan="6" class="empty">기록을 불러오는 중입니다.</td></tr></tbody></table>
+    </div>
+    <footer class="module-footer"><span>최근 100개 기록 · 한국 시간</span><button id="showMore" type="button" hidden>더 보기</button></footer>
+    <p class="footnote">푸시 전송 상태는 전송 서비스 접수 결과입니다.</p>
+  </main>
+</body>
+</html>

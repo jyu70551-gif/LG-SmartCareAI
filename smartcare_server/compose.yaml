@@ -1,0 +1,21 @@
+name: lg-smartcare
+services:
+  db:
+    image: postgres:18
+    container_name: lg-smartcare-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Run python setup_local_db.py first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python setup_local_db.py first}
+      POSTGRES_DB: ${POSTGRES_DB:?Run python setup_local_db.py first}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:

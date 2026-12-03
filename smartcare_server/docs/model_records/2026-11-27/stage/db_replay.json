@@ -1,0 +1,42 @@
+{
+  "session_id": "0039d3d1-d84c-4ea1-939d-067a58052307",
+  "scope": "Actual phase CNN and PostgreSQL; SED mocked; no LLM/push",
+  "windows": [
+    {
+      "recording": "180304_underwear1.8kg.mp3",
+      "clip": "180304_underwear1.8kg_0000.mp3",
+      "dataset_label": "inlet",
+      "stage_estimate": "unknown",
+      "stage_source": "model",
+      "stage_confidence": 0.46075931191444397,
+      "stage_model_version": "logmel-cnn-v1-b2487000fc"
+    },
+    {
+      "recording": "180304_underwear1.8kg.mp3",
+      "clip": "180304_underwear1.8kg_0027.mp3",
+      "dataset_label": "wash",
+      "stage_estimate": "wash",
+      "stage_source": "model",
+      "stage_confidence": 0.9555259346961975,
+      "stage_model_version": "logmel-cnn-v1-b2487000fc"
+    },
+    {
+      "recording": "180304_underwear1.8kg.mp3",
+      "clip": "180304_underwear1.8kg_0039.mp3",
+      "dataset_label": "soak",
+      "stage_estimate": "soak",
+      "stage_source": "model",
+      "stage_confidence": 0.8845068216323853,
+      "stage_model_version": "logmel-cnn-v1-b2487000fc"
+    },
+    {
+      "recording": "180304_underwear1.8kg.mp3",
+      "clip": "180304_underwear1.8kg_0250.mp3",
+      "dataset_label": "spin",
+      "stage_estimate": "spin",
+      "stage_source": "model",
+      "stage_confidence": 0.9681264758110046,
+      "stage_model_version": "logmel-cnn-v1-b2487000fc"
+    }
+  ]
+}

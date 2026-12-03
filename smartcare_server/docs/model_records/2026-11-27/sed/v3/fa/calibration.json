@@ -1,0 +1,50 @@
+{
+ "coin_hits": {
+  "score_thr": 0.3,
+  "min_clips": 2,
+  "val_bg_clip_fp": 0.0036,
+  "val_clip_recall": 1.0,
+  "n_bg": 555,
+  "n_pos": 120
+ },
+ "unbalance_knock": {
+  "score_thr": 0.3,
+  "min_clips": 2,
+  "val_bg_clip_fp": 0.0018,
+  "val_clip_recall": 0.99,
+  "n_bg": 555,
+  "n_pos": 104
+ },
+ "rattle_buzz": {
+  "score_thr": 0.3,
+  "min_clips": 2,
+  "val_bg_clip_fp": 0.0018,
+  "val_clip_recall": 0.992,
+  "n_bg": 555,
+  "n_pos": 133
+ },
+ "snag_squeal": {
+  "score_thr": 0.84,
+  "min_clips": 2,
+  "val_bg_clip_fp": 0.0036,
+  "val_clip_recall": 0.868,
+  "n_bg": 555,
+  "n_pos": 129
+ },
+ "inlet_hiss": {
+  "score_thr": 0.81,
+  "min_clips": 2,
+  "val_bg_clip_fp": 0.0036,
+  "val_clip_recall": 0.972,
+  "n_bg": 555,
+  "n_pos": 109
+ },
+ "bearing_wear": {
+  "score_thr": 0.3,
+  "min_clips": 2,
+  "val_bg_clip_fp": 0.0018,
+  "val_clip_recall": 1.0,
+  "n_bg": 555,
+  "n_pos": 108
+ }
+}

@@ -1,0 +1,10 @@
+,detected (raw),after alert threshold
+inlet_hiss,0.0855,0.0855
+unbalance_knock,0.0317,0.0317
+rattle_buzz,0.2881,0.2865
+coin_hits,0.0155,0.0155
+snag_squeal,0.1225,0.0405
+bearing_wear,0.1637,0.1633
+door_lock,0.0,0.0
+door_unlock,0.0,0.0
+gear_click,0.003,0.003

@@ -1,0 +1,140 @@
+{
+ "train": {
+  "clips": 9400,
+  "hours": 26.11,
+  "no_event_clips": 2636,
+  "multi_event_clips": 1021,
+  "clips_per_type": {
+   "inlet_hiss": 966,
+   "unbalance_knock": 926,
+   "rattle_buzz": 1060,
+   "coin_hits": 1106,
+   "snag_squeal": 1237,
+   "bearing_wear": 976,
+   "door_lock": 302,
+   "door_unlock": 300,
+   "gear_click": 912,
+   "unknown_grind": 0
+  },
+  "events_per_type": {
+   "coin_hits": 4850,
+   "snag_squeal": 1926,
+   "bearing_wear": 1280,
+   "rattle_buzz": 1239,
+   "unbalance_knock": 1181,
+   "inlet_hiss": 966,
+   "gear_click": 912,
+   "door_lock": 302,
+   "door_unlock": 300
+  },
+  "recordings": [
+   "170329_1501.mp3",
+   "170405_1451.mp3",
+   "170919_0806.mp3",
+   "180204_0922.mp3",
+   "180227_1821.mp3",
+   "180303_Thick coat2.3kg.mp3",
+   "180305_quilt cover2.65kg.mp3",
+   "180306_quilt cover1.3kg.mp3",
+   "180311cotton sweater pants2KG.mp3",
+   "180313_quilt cover2KG.mp3",
+   "180318_cotton sweater pants1.5KG.mp3",
+   "190921_0914.mp3",
+   "190921_1048.mp3",
+   "190923_2030.mp3",
+   "191016_1928.mp3",
+   "191016_2053.mp3",
+   "191017_0850.mp3",
+   "191105_1956.mp3",
+   "191115_1505.mp3",
+   "5.28bed quilt cover2.5KG.mp3",
+   "6.21Thin coat2.1KG.mp3",
+   "6.5bed quilt cover2.25KGmp3",
+   "6.8clothes2.3KG .mp3",
+   "6.8mixed wash.mp3",
+   "7.8summer clothes1.7KG.mp3",
+   "ordinary clothes-53NLo3.mp3",
+   "ordinary clothes-Pd3iIb.mp3",
+   "ordinary clothes.mp3"
+  ]
+ },
+ "val": {
+  "clips": 1180,
+  "hours": 3.28,
+  "no_event_clips": 405,
+  "multi_event_clips": 111,
+  "clips_per_type": {
+   "inlet_hiss": 109,
+   "unbalance_knock": 104,
+   "rattle_buzz": 133,
+   "coin_hits": 120,
+   "snag_squeal": 129,
+   "bearing_wear": 108,
+   "door_lock": 40,
+   "door_unlock": 40,
+   "gear_click": 103,
+   "unknown_grind": 0
+  },
+  "events_per_type": {
+   "coin_hits": 482,
+   "snag_squeal": 207,
+   "bearing_wear": 163,
+   "rattle_buzz": 154,
+   "unbalance_knock": 125,
+   "inlet_hiss": 109,
+   "gear_click": 103,
+   "door_lock": 40,
+   "door_unlock": 40
+  },
+  "recordings": [
+   "170918_0816.mp3",
+   "180309 sheet1kg.mp3",
+   "190921_1003.mp3",
+   "6.25Thin coat2.85KG.mp3",
+   "ordinary clothes-sOjhQ5.mp3"
+  ]
+ },
+ "test": {
+  "clips": 1890,
+  "hours": 5.25,
+  "no_event_clips": 617,
+  "multi_event_clips": 201,
+  "clips_per_type": {
+   "inlet_hiss": 170,
+   "unbalance_knock": 157,
+   "rattle_buzz": 181,
+   "coin_hits": 192,
+   "snag_squeal": 220,
+   "bearing_wear": 164,
+   "door_lock": 61,
+   "door_unlock": 60,
+   "gear_click": 151,
+   "unknown_grind": 118
+  },
+  "events_per_type": {
+   "coin_hits": 837,
+   "snag_squeal": 323,
+   "bearing_wear": 253,
+   "rattle_buzz": 210,
+   "unbalance_knock": 194,
+   "inlet_hiss": 170,
+   "unknown_grind": 162,
+   "gear_click": 151,
+   "door_lock": 61,
+   "door_unlock": 60
+  },
+  "recordings": [
+   "170405_2040.mp3",
+   "180304_underwear1.8kg.mp3",
+   "180316towel quilt2.4KG.mp3",
+   "190923_1936.mp3",
+   "191016_2011.mp3",
+   "191105_2043.mp3",
+   "6.14bed quilt cover2.3KG.mp3",
+   "6.27shirt2KG.mp3",
+   "7.6summer clothes2.55KG.mp3",
+   "ordinary clothes-75X37t.mp3"
+  ]
+ },
+ "violations": 0
+}
