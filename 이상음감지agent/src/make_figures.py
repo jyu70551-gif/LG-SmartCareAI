@@ -116,10 +116,11 @@ def fig_auc(fname="fig_auc.png"):
         ax.set_xlabel("세탁 회차 단위 AUC (정상/고장 구분 성능)\n1.0 = 완벽히 구분, 0.5 = 동전 던지기 수준")
         ax.grid(True, axis="x", color="#eeeeee")
         ax.set_axisbelow(True)
-    axes[0].legend(frameon=False, fontsize=10, loc="lower left", bbox_to_anchor=(0, -0.28), ncol=2)
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, fontsize=10, loc="lower right",
+               bbox_to_anchor=(0.99, 0.0), ncol=2)
     fig.text(0.01, 0.01, "학습/평가는 세탁 회차 단위로 분리 (5-fold x 5회 반복 평균). "
              "증명 2는 배수 구간을 기준으로 쓰므로 배수 단계 값이 없음.", fontsize=9, color="#666666")
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(FIG / fname, dpi=130)
     plt.close(fig)
     print("saved", FIG / fname)
