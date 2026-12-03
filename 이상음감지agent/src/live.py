@@ -16,6 +16,11 @@ USB 시리얼로 보내면, 노트북이 10초마다 '이 단계의 정상 소�
   python live.py live --port COM3 [--model ../outputs/model/detector_own.pkl]
                                                    실시간 판정
 
+판정 파이프라인 (sim, live): 1) k-NN 이상 -> 2) 생활 소음 판별(딥러닝) -> 3) 카운트 -> 4) 반복 시 알림
+  2) 는 outputs/model/noise_crnn.pt 가 있으면 켜짐 (python noise_gate.py prepare / train). --no-gate 로 끔
+  4) 는 세탁 기록 파일(--history)에 쌓아, 최근 3번 중 2번 같은 단계에서 경보가 나면 '고장 의심 (반복)'
+  자세한 규칙: pipeline.py
+
 실행 중 단계 바꾸기 (record, live): 키보드 숫자
   1 급수  2 가열  3 세탁  4 헹굼  5 배수  6 탈수  0 정지(판정 안 함)   q 끝내기
   (나중에 팀의 '운전 단계 추정' 결과가 나오면 키보드 대신 그 값을 넣으면 된다)
@@ -34,7 +39,8 @@ import numpy as np
 import pandas as pd
 
 from common import FEAT_DIR, OUT, PHASES, SR, abs_path
-from realtime import MODEL_DIR, Judge, LiveJudge, fit_larco, fit_recordings, larco_model_path, summarize_wash
+from pipeline import LivePipeline, WashHistory
+from realtime import MODEL_DIR, Judge, fit_larco, fit_recordings, larco_model_path
 
 BAUD = 1_000_000
 START, STOP = 0xF0, 0xF1
@@ -90,17 +96,36 @@ def read_key():
 
 
 def show(r):
-    mark = "!! 경보 시작" if r["alarm_start"] else ("!! 경보 중" if r["alarm"] else
-                                                   ("기준 초과" if r["exceed"] else "정상"))
+    mark = "!! 경보 시작" if r["alarm_start"] else ("!! 경보 중" if r["alarm"] else r.get("stage", ""))
+    if r.get("held"):
+        mark += f" (소음 확률 {r['noise_prob']:.2f})"
     m, s = divmod(int(r["t_sec"]), 60)
     bar = "#" * min(40, int(r["ratio"] * 20))
     beep = "  (861Hz 삐)" if r.get("tone_flag") else ""
     print(f"[{m:3d}:{s:02d}] {r['phase']:<2}  기준 대비 {r['ratio']:5.2f}배 {bar:<40} {mark}{beep}", flush=True)
 
 
-def show_summary(results, path=None):
+def make_pipeline(a, judge):
+    """1) k-NN -> 2) 생활 소음 판별 -> 3) 카운트 -> 4) 반복 알림. 소음 판별기 파일이 없거나 --no-gate 면 2) 생략."""
+    from noise_gate import MODEL_PATH
+    gate = None
+    if not getattr(a, "no_gate", False):
+        if MODEL_PATH.exists():
+            from noise_gate import NoiseGate
+            gate = NoiseGate()
+        else:
+            print(f"주의: 생활 소음 판별기({MODEL_PATH.name})가 없어 2) 단계를 건너뜁니다. python noise_gate.py train")
+    hist = WashHistory(a.history) if getattr(a, "history", None) else None
+    if not judge.model.get("shape_phases"):
+        print("주의: 이 판정기에는 (가) 크기 변화 검사가 없어요. fit-larco / fit-own 으로 다시 만들면 들어갑니다.")
+    print(f"파이프라인: 1) k-NN{' + (가)' if judge.model.get('shape_phases') else ''}"
+          f" -> 2) 소음 판별 {'켜짐' if gate else '꺼짐'} -> 3) 카운트 -> 4) 반복 알림 "
+          f"{'(기록: ' + str(hist.path) + ')' if hist else '(기록 없음: --history 로 켜기)'}")
+    return LivePipeline(judge, gate, hist)
+
+
+def show_summary(summ, path=None):
     """세탁 1회 요약 (결과 통합으로 넘길 형식). path 가 있으면 JSON 으로 저장."""
-    summ = summarize_wash(results)
     print()
     print("=== 세탁 요약:", summ["level"])
     print(json.dumps(summ, ensure_ascii=False, indent=2))
@@ -146,7 +171,7 @@ def cmd_sim(a):
         print(f"10비트 모의: 증폭 x{g:.1f}")
     judge = Judge(a.model)
     print(f"판정기: {judge.model['source']}  /  소리: {path.name}" + ("  (10비트)" if a.bit10 else ""))
-    live = LiveJudge(judge)
+    live = make_pipeline(a, judge)
     rows = []
     for s in range(0, len(y) // SR):
         ph = phase_sec[min(s, len(phase_sec) - 1)] if phase_sec is not None else a.phase
@@ -162,8 +187,10 @@ def cmd_sim(a):
     print(f"\n10초 판정 {len(df)}개, 기준 초과 {int(df.exceed.sum())}개, 경보 {len(starts)}번", end="")
     print(f", 첫 경보 {starts.t_sec.iloc[0] / 60:.1f}분 ({starts.phase.iloc[0]})" if len(starts) else "")
     print("단계별 기준 초과 비율:", (df.groupby("phase").exceed.mean() * 100).round(1).to_dict())
+    if "held" in df:
+        print("단계별 결과 개수:", df.stage.value_counts().to_dict())
     print(f"저장: {out}")
-    show_summary(rows, out.with_suffix(".json"))
+    show_summary(live.end_wash(wash_id=path.stem), out.with_suffix(".json"))
 
 
 def _stream(a, on_samples, on_event, on_key=None):
@@ -213,7 +240,7 @@ def cmd_live(a):
         print("주의: LARCO 판정기는 LARCO 녹음 장비 기준이에요. 우리 아두이노 소리는 크기·음색이 달라서\n"
               "      정상인데도 '기준 초과'가 많이 나올 수 있어요. 실제 세탁기 시험은 record -> fit-own 으로\n"
               "      만든 판정기를 쓰세요. (LARCO 판정기로는 연결·흐름 확인만)")
-    live = LiveJudge(judge)
+    live = make_pipeline(a, judge)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     log_path = LOG_DIR / f"live_{time.strftime('%Y%m%d_%H%M%S')}.csv"
     rows, wash = [], []
@@ -231,12 +258,13 @@ def cmd_live(a):
             print("=== 버튼: 세탁 시작 (판정 초기화)")
         else:
             print("=== 버튼: 세탁 끝")
-            show_summary(wash, LOG_DIR / f"wash_{time.strftime('%Y%m%d_%H%M%S')}.json")
+            show_summary(live.end_wash(), LOG_DIR / f"wash_{time.strftime('%Y%m%d_%H%M%S')}.json")
+            live.reset()
             wash.clear()
 
     _stream(a, on_samples, on_event)
     if wash:
-        show_summary(wash, LOG_DIR / f"wash_{time.strftime('%Y%m%d_%H%M%S')}.json")
+        show_summary(live.end_wash(), LOG_DIR / f"wash_{time.strftime('%Y%m%d_%H%M%S')}.json")
     if rows:
         pd.DataFrame(rows).to_csv(log_path, index=False, encoding="utf-8-sig")
         print(f"판정 기록 저장: {log_path}")
@@ -307,6 +335,9 @@ def main():
     p.add_argument("--gain", type=float, help="--bit10 증폭 배수 (없으면 자동: 큰 소리가 범위의 90%%)")
     p.add_argument("--phase", default="탈수", choices=list(KEYS.values()), help="파일에 단계 기록이 없을 때 쓸 단계")
     p.add_argument("-v", "--verbose", action="store_true", help="10초 판정을 모두 출력")
+    p.add_argument("--no-gate", action="store_true", help="2) 생활 소음 판별 끄기")
+    p.add_argument("--history", default=str(LOG_DIR / "history_sim.json"),
+                   help="4) 반복 알림용 세탁 기록 파일 (여러 번 sim 하면 쌓임)")
     for name in ("live", "record"):
         p = sub.add_parser(name)
         p.add_argument("--port", required=True, help="예: COM3 (python live.py ports 로 확인)")
@@ -314,6 +345,8 @@ def main():
         if name == "live":
             p.add_argument("--model", help="판정기 파일 (없으면 LARCO 판정기)")
             p.add_argument("--groups", default="6", choices=["6", "3"])
+            p.add_argument("--no-gate", action="store_true", help="2) 생활 소음 판별 끄기")
+            p.add_argument("--history", default=str(LOG_DIR / "history.json"), help="4) 반복 알림용 세탁 기록 파일")
         else:
             p.add_argument("--out", default=str(OUT.parent / "recordings" / "normal"))
             p.add_argument("--no-button", action="store_true", help="버튼 없이 바로 녹음 시작")

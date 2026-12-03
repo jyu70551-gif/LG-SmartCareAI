@@ -45,6 +45,9 @@
 | 5 | `python confound_check.py`, `python compare_norms.py` | 녹음 설정 대조 시험, 보정 방법 비교 |
 | 6 | `python make_figures.py`, `python make_evidence.py`, `python detector_figures.py` | 그림 → `outputs/figures/` |
 | 7 | `python unsupervised_test.py [3\|6]` | 비지도 시험: 정상 80%로 정상 분포(거리·확률)를 만들고 남은 정상 20%와 고장이 얼마나 벗어나는지 비교, 히스토그램 → `outputs/results/unsupervised/`, `outputs/figures/unsupervised/` |
+| 8 | `python test_cases.py` | 시험 케이스: 정상 변화(크기·생활 소음·온도·단계 어긋남), 실제 고장, 고장 소리를 섞어 만든 케이스(베어링·순음·충격음·배수 펌프·속도 저하·끊김·짧은 딸깍)에서 경보가 나는지 → `outputs/results/test_cases/`, `outputs/figures/test_cases/` (약 5분) |
+| 9 | `python noise_gate.py prepare` → `python noise_gate.py train` | 생활 소음 판별기(딥러닝 CRNN) 학습·평가. `data/noise/`에 ESC-50과 Mini LibriSpeech dev-clean-2 필요 → `outputs/model/noise_crnn.pt`, `outputs/results/noise_gate/` (약 10분) |
+| 10 | `python pipeline_test.py` | 파이프라인 시험: 1) k-NN → 2) 생활 소음 판별 → 3) 카운트 → 4) 반복 알림을 진짜 생활 소음(판별기가 처음 듣는 클립)·센서 크기 변화·고장 흉내·실제 고장에 적용 → `outputs/results/pipeline_test/`, `outputs/figures/pipeline_test/` |
 | (부수) | `python tone_extract.py` → `python tone_figures.py` | 고장기 861Hz 봉우리 분석 (출처 미확인, 판정에는 쓰지 않음) |
 
 ## 실시간 판정기 (아두이노 + 노트북)
@@ -57,6 +60,8 @@
 | `src/realtime.py` | 판정기 학습·저장, 10초 판정(`Judge`, `LiveJudge`), 861Hz 보조 신호, 세탁 요약(`summarize_wash`) |
 | `src/live.py` | 실행 도구 (아래) |
 | `src/realtime_check.py` | 3단계 묶음, 861Hz, 10비트 모의 시험 → `outputs/results/realtime_check/summary.txt` |
+| `src/pipeline.py` | 판정 파이프라인: 1) k-NN 이상 (+ (가) 크기 변화 검사) → 2) 생활 소음 판별 → 3) 소음 아니면 카운트 (2번 연속 = 세탁 경보) → 4) 최근 세탁 3번 중 2번 같은 단계 경보 = '고장 의심 (반복)' |
+| `src/noise_gate.py` | 2) 생활 소음 판별기 (CRNN, 10초 프레임 멜 입력) |
 
 `pip install pyserial` 후 `src/`에서:
 
@@ -68,6 +73,8 @@ python live.py record --port COM3            # 우리 장치로 정상 세탁 �
 python live.py fit-own --rec ../recordings/normal [--groups 3]
 python live.py live --port COM3 --model ../outputs/model/detector_own.pkl
 ```
+
+`sim`과 `live`는 파이프라인 4단계를 모두 거친다. 세탁 기록은 `--history` 파일에 쌓여 반복 알림에 쓰인다(`sim` 기본 `outputs/live/history_sim.json`). 소음 판별기를 끄려면 `--no-gate`.
 
 실행 중 키보드로 단계를 알려 준다: 1 급수, 2 가열, 3 세탁, 4 헹굼, 5 배수, 6 탈수, 0 정지, q 끝내기. 팀 단계 추정이 붙으면 그 값을 넣는다. **실제 세탁기 시험에는 `fit-own` 판정기를 쓴다.** LARCO 판정기는 녹음 장비가 달라서 연결 확인용이다.
 

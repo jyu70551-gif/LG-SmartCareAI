@@ -70,10 +70,12 @@ class SecondFeaturizer:
     마지막 프레임이 끝나려면 N_FFT 샘플이 더 필요하므로 약 0.19초 늦게 나온다.
     """
 
-    def __init__(self):
+    def __init__(self, keep_frames=False):
         self.buf = np.zeros(0, np.float32)
         self.base = 0        # buf[0] 의 절대 샘플 위치
         self.sec = 0         # 다음에 낼 초
+        self.keep_frames = keep_frames
+        self.frames = {}     # keep_frames: 초 -> 그 초의 프레임별 멜 파워 (약 21, 128). 생활 소음 판별기 입력
 
     def push(self, y):
         """y: float32 샘플 (-1~1). 완성된 초의 목록 [(초, mel128, 861Hz dB), ...] 반환."""
@@ -84,9 +86,15 @@ class SecondFeaturizer:
             k0, k1 = -(-a // HOP), -(-b // HOP)          # 시작 위치가 [a, b) 인 프레임 번호
             starts = np.arange(k0, k1) * HOP - self.base
             frames = np.lib.stride_tricks.sliding_window_view(self.buf, N_FFT)[starts] * WIN
-            P = (np.abs(np.fft.rfft(frames, axis=1)) ** 2).mean(0)
             tone = tone_db(self.buf[a - self.base:b - self.base])
-            out.append((self.sec, 10 * np.log10(P @ MEL_FB.T + 1e-10), tone))
+            if self.keep_frames:                         # 프레임별 멜을 남김 (평균은 아래와 같은 값)
+                Fm = (np.abs(np.fft.rfft(frames, axis=1)) ** 2) @ MEL_FB.T
+                self.frames[self.sec] = Fm.astype(np.float32)
+                mel = 10 * np.log10(Fm.mean(0) + 1e-10)
+            else:
+                P = (np.abs(np.fft.rfft(frames, axis=1)) ** 2).mean(0)
+                mel = 10 * np.log10(P @ MEL_FB.T + 1e-10)
+            out.append((self.sec, mel, tone))
             self.sec += 1
             cut = b - self.base                          # 다음 초 시작 앞은 버림
             self.buf, self.base = self.buf[cut:], self.base + cut
@@ -97,6 +105,13 @@ def window_feature(mel_10s):
     """1초 멜 10개 (10,128) -> 판정 특징 134차원."""
     f = np.median(np.asarray(mel_10s, np.float32), axis=0)
     return np.hstack([f, band_energy(f[None])[0]]).astype(np.float32)
+
+
+def shape_feature(X):
+    """(가) 크기 변화 검사용 '모양' 특징: 전체 크기(멜 128칸 평균 dB)를 뺀다.
+    모든 주파수가 같은 만큼 커지거나 작아지면(센서 증폭·부착 변화) 값이 그대로다 (test_cases.py 와 같음)."""
+    X = np.asarray(X, np.float32)
+    return X - X[..., :N_MELS].mean(-1, keepdims=True)
 
 
 def seconds_feats(y):
@@ -137,11 +152,15 @@ def segments(mel, phase, groups="6"):
 
 
 # ---------------------------------------------------------------- 학습해서 저장
-def _save(knn, info, path, groups, tone_thr=None):
+def _save(knn, info, path, groups, tone_thr=None, shape_knn=None):
     model = {
         "tone_thr": tone_thr,      # 861Hz 10초 창 중앙값의 정상 99.5% 지점 (dB)
         "phases": {p: {"scaler": sc, "nn": nn, "thr": knn.thr[p][PCT]}
                    for p, (sc, nn) in knn.m.items() if p in knn.thr},
+        # (가) 크기 변화 검사: 전체 크기를 뺀 '모양' 특징의 정상 bank 와 기준값
+        "shape_phases": None if shape_knn is None else
+        {p: {"scaler": sc, "nn": nn, "thr": shape_knn.thr[p][PCT]}
+         for p, (sc, nn) in shape_knn.m.items() if p in shape_knn.thr},
         "groups": groups, "phase_map": PHASE_GROUPS[groups],
         "pct": PCT, "rule": (RULE_M, RULE_N), "sr": SR, "seg_sec": SEG_SEC,
         "made": datetime.now().isoformat(timespec="seconds"), **info,
@@ -181,6 +200,7 @@ def fit_larco(groups="6", path=None):
     idx, X, win = larco_windows(groups)
     m = (win.label == 0).values
     knn = PhaseKNN().fit(X[m], win.phase.values[m], win.cycle_id.values[m])
+    shape_knn = PhaseKNN().fit(shape_feature(X[m]), win.phase.values[m], win.cycle_id.values[m])
     tone_thr = None
     tone_dir = OUT / "tone"                       # tone_extract.py 결과 (1초 1Hz 스펙트럼 750~1000Hz)
     if tone_dir.exists():
@@ -192,7 +212,8 @@ def fit_larco(groups="6", path=None):
             tw.append(tone_windows(10 * np.log10(P[:, cen].mean(1)) - 10 * np.log10(P[:, flank].mean(1))))
         tone_thr = float(np.percentile(np.concatenate(tw), PCT))
     return _save(knn, {"source": f"LARCO becken 정상 30회 (증명 1, raw, {groups}단계)",
-                       "n_cycles": int((idx.label == 0).sum())}, path or larco_model_path(groups), groups, tone_thr)
+                       "n_cycles": int((idx.label == 0).sum())}, path or larco_model_path(groups), groups, tone_thr,
+                 shape_knn)
 
 
 def load_recording(wav_path):
@@ -228,11 +249,12 @@ def fit_recordings(folder, path=MODEL_DIR / "detector_own.pkl", groups="6"):
         print(f"  {w.name}: 10초 창 {len(p)}개")
     X, P, C = np.vstack(X), np.concatenate(P), np.concatenate(C)
     knn = PhaseKNN().fit(X, P, C)
+    shape_knn = PhaseKNN().fit(shape_feature(X), P, C)
     missing = [p for p in sorted(set(PHASE_GROUPS[groups].values())) if p not in knn.thr]
     if missing:
         print(f"주의: {missing} 단계는 10초 창이 30개 미만이라 판정하지 않아요.")
     return _save(knn, {"source": f"우리 장치 정상 녹음 {len(wavs)}회 ({folder}, {groups}단계)",
-                       "n_cycles": len(wavs)}, path, groups, float(np.percentile(np.concatenate(T), PCT)))
+                       "n_cycles": len(wavs)}, path, groups, float(np.percentile(np.concatenate(T), PCT)), shape_knn)
 
 
 # ---------------------------------------------------------------- 판정
@@ -257,16 +279,29 @@ class Judge:
         """6단계 이름 -> 이 판정기의 단계 이름 (3단계 판정기면 헹굼 -> 세탁 등). 모르면 '정지'."""
         return self.model.get("phase_map", PHASE_GROUPS["6"]).get(phase, phase if phase in self.model["phases"] else "정지")
 
-    def judge_window(self, feat, phase, t_sec=None, tone=None):
-        """feat: 134차원 특징, phase: 단계 이름, tone: 10초 861Hz 세기 중앙값(dB, 없어도 됨).
-        판정할 수 없는 단계면 None."""
+    def score(self, feat, phase):
+        """1) k-NN 거리만 계산 (지속 규칙 없음). -> (단계, 거리, 기준 대비 배수, 모양 기준 대비 배수 또는 None)
+        판정할 수 없는 단계면 None. 모양 배수는 (가) 크기 변화 검사가 들어 있는 판정기에서만 나온다."""
         phase = self.group(phase)
         m = self.model["phases"].get(phase)
         if m is None:
             return None
-        z = m["scaler"].transform(np.asarray(feat, np.float32)[None])
-        dist = float(m["nn"].kneighbors(z)[0].mean())
-        ratio = dist / m["thr"]
+        feat = np.asarray(feat, np.float32)[None]
+        dist = float(m["nn"].kneighbors(m["scaler"].transform(feat))[0].mean())
+        shape_ratio = None
+        ms = (self.model.get("shape_phases") or {}).get(phase)
+        if ms is not None:
+            d2 = float(ms["nn"].kneighbors(ms["scaler"].transform(shape_feature(feat)))[0].mean())
+            shape_ratio = d2 / ms["thr"]
+        return phase, dist, dist / m["thr"], shape_ratio
+
+    def judge_window(self, feat, phase, t_sec=None, tone=None):
+        """feat: 134차원 특징, phase: 단계 이름, tone: 10초 861Hz 세기 중앙값(dB, 없어도 됨).
+        판정할 수 없는 단계면 None."""
+        s = self.score(feat, phase)
+        if s is None:
+            return None
+        phase, dist, ratio, _ = s
         exceed = ratio > 1
         self.recent.append(exceed)
         M, N = self.model["rule"]
