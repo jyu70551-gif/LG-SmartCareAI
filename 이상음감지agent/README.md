@@ -66,7 +66,7 @@
 `pip install pyserial` 후 `src/`에서:
 
 ```
-python live.py fit-larco [--groups 3]        # LARCO 정상 30회로 판정기 만들기 → outputs/model/
+python live.py fit-larco [--groups 3|1]      # LARCO 정상 30회로 판정기 만들기 → outputs/model/ (서버용은 --groups 1)
 python live.py sim <cycle_id> [--groups 3]   # 아두이노 없이 녹음을 흘려 넣어 시험
 python live.py ports                         # 아두이노 포트 찾기
 python live.py record --port COM3            # 우리 장치로 정상 세탁 녹음 (5회 이상) → recordings/normal/
@@ -75,6 +75,12 @@ python live.py live --port COM3 --model ../outputs/model/detector_own.pkl
 ```
 
 `sim`과 `live`는 파이프라인 4단계를 모두 거친다. 세탁 기록은 `--history` 파일에 쌓여 반복 알림에 쓰인다(`sim` 기본 `outputs/live/history_sim.json`). 소음 판별기를 끄려면 `--no-gate`.
+
+`--groups 1`은 단계를 구분하지 않는 판정기다(운전 중 모든 단계의 정상 조각을 한 모음에). 단계 정보가 없거나 믿기 어려운 곳에 쓴다. 정상 30회 교차검증(크기 검사 포함, 2번 연속 경보)에서 오탐 1.1%(3단계 3.3%), 고장 A 경보 100%, 첫 경보 1.0분(3단계 1.7분)이었다. 학습에 안 쓴 25℃ 정상은 오탐 0%(3단계 8.7%), 고장 B·25℃·32℃는 모두 100%였다. 이때 반복 알림의 '같은 단계'는 단계 하나('전체')로 본다.
+
+정상에서 가장 조용한 10초 조각(하위 0.1%)보다 6dB 더 조용한 조각은 '무음'으로 두고 판정하지 않는다(마이크 끊김·빈 녹음은 정상과 멀어 이상으로 나오기 때문). 모두 무음이면 세탁 결과는 '판정 없음 (소리 없음)'.
+
+팀 실시간 서버(`../smartcare_server/`)는 `anomaly.py`로 이 파이프라인을 `--groups 1` 판정기로 불러 쓴다. 서버의 소리 단계 CNN은 becken 녹음에서 센서 단계와 54%만 맞아 단계 정보를 쓰지 않는다.
 
 실행 중 키보드로 단계를 알려 준다: 1 급수, 2 가열, 3 세탁, 4 헹굼, 5 배수, 6 탈수, 0 정지, q 끝내기. 팀 단계 추정이 붙으면 그 값을 넣는다. **실제 세탁기 시험에는 `fit-own` 판정기를 쓴다.** LARCO 판정기는 녹음 장비가 달라서 연결 확인용이다.
 

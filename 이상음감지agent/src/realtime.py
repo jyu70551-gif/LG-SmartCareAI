@@ -31,18 +31,23 @@ import pandas as pd
 
 from common import HOP, N_FFT, N_MELS, OUT, SR
 from dataset import MODEL_PHASES, SEG_SEC
-from detector import PhaseKNN, band_energy
+from detector import MEL_F, PhaseKNN, band_energy  # noqa: F401  (MEL_F: noise_gate 가 realtime 을 거쳐 씀)
 
 MODEL_DIR = OUT / "model"
 LARCO_MODEL = MODEL_DIR / "detector_동일설정_raw.pkl"
 PCT = 99.5                 # 기준값: 정상 거리 분포의 99.5% 지점
 RULE_M, RULE_N = 2, 2      # 최근 2창 중 2창 초과 -> 경보 (= 2창 연속)
+SILENCE_MARGIN_DB = 6.0    # 무음 기준: 정상에서 가장 조용한 조각(하위 0.1%)보다 6dB 더 조용하면 판정하지 않음
 
 # 단계 묶기. "6": 센서 라벨로 나눈 6단계 그대로 (보고서 결과).
 # "3": 팀 통합용 급수 / 세탁 / 탈수. 팀원 단계 모델(급수 / 세탁 / 배수·탈수)에 맞춰 배수는 탈수에 넣는다.
 PHASE_GROUPS = {
     "6": {p: p for p in MODEL_PHASES},
     "3": {"급수": "급수", "가열": "세탁", "세탁": "세탁", "헹굼": "세탁", "배수": "탈수", "탈수": "탈수"},
+    # 단계 구분 없음: 운전 중 모든 단계의 정상 조각을 한 모음에 넣는다. 단계 정보가 없거나 믿기 어려운 곳
+    # (SmartCare 서버: 소리 단계 CNN이 becken 녹음에서 54%만 맞음)에서 쓴다.
+    # 정상 30회 교차검증 오탐 1.1% (3단계 3.3%), 고장 A 경보 100%, 25℃ 정상 오탐 0% (3단계 8.7%).
+    "1": {p: "전체" for p in MODEL_PHASES},
 }
 
 MEL_FB = librosa.filters.mel(sr=SR, n_fft=N_FFT, n_mels=N_MELS, fmin=0, fmax=SR / 2)
@@ -266,6 +271,16 @@ class Judge:
             self.model = pickle.load(f)
         self.recent = deque(maxlen=self.model["rule"][1])
         self.alarm_on = False
+        self.level_floor = self._level_floor()
+
+    def _level_floor(self):
+        """무음 기준 (dB): 정상 모음 10초 조각 크기(멜 128칸 평균)의 하위 0.1% 보다 SILENCE_MARGIN_DB 더 조용한 값.
+        마이크가 끊기거나 녹음이 비어 있으면 정상과 거리가 멀어 '이상'으로 나오므로, 이보다 조용한 조각은 판정하지 않는다."""
+        lv = [m["scaler"].inverse_transform(m["nn"]._fit_X)[:, :N_MELS].mean(1) for m in self.model["phases"].values()]
+        return float(np.percentile(np.concatenate(lv), 0.1)) - SILENCE_MARGIN_DB
+
+    def is_silent(self, feat):
+        return float(np.mean(np.asarray(feat)[:N_MELS])) < self.level_floor
 
     @property
     def phases(self):

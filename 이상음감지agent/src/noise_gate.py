@@ -73,7 +73,7 @@ def pool64(P):
 
 
 def mel64_freqs():
-    from detector import MEL_F
+    from realtime import MEL_F   # SmartCare 서버 안에서는 이름이 같은 다른 detector.py 가 있어 realtime 을 거친다
     return MEL_F.reshape(N_IN, 2).mean(1)
 
 
@@ -366,7 +366,7 @@ def evaluate(test_clips, test_meta):
     lines.append(f"[소음 없음] 16℃ 정상 조각 {len(Wn)}개: 소음으로 잘못 본 비율 {np.mean(p_clean >= gate.thr) * 100:.1f}%")
     lines.append(f"[소음 없음] 고장 A 조각 {len(Wf)}개 (학습에 안 씀): 소음으로 잘못 본 비율 {np.mean(p_fault >= gate.thr) * 100:.1f}%")
     # 세탁기 소리를 시험 케이스 방식으로 바꾼 것 (학습 때의 변화와 다른 모양)
-    from detector import MEL_F
+    from realtime import MEL_F   # SmartCare 서버 안에서는 이름이 같은 다른 detector.py 가 있어 realtime 을 거친다
     f64 = mel64_freqs()
     for name, lo, hi, db in [("베어링 흉내 200~2000Hz +6dB", 200, 2000, 6), ("충격음 흉내 1000~5500Hz +6dB", 1000, 5500, 6),
                              ("배수 펌프 흉내 100~300Hz +6dB", 100, 300, 6)]:

@@ -13,7 +13,10 @@
   "평소와 다름 (이번 세탁)"  이번 세탁에 경보가 있지만 아직 반복은 아님
   "센서 점검"            경보는 없고 '크기만 변함'이 2번 연속 이상 (센서 부착·증폭 확인)
   "주의"                 경보 없음, 원인 미상 861Hz 소리 반복
+  "판정 없음 (소리 없음)"  모든 조각이 무음 (마이크 끊김·빈 녹음)
   "정상 범위"            그 밖
+
+무음: 정상에서 가장 조용한 조각(하위 0.1%)보다 6dB 더 조용한 조각은 판정하지 않고 연속을 끊는다 (realtime.Judge.is_silent).
 """
 import json
 import time
@@ -100,7 +103,17 @@ class LivePipeline:
             self.fz.frames.pop(s, None)
 
     def step(self, feat, phase, t_sec, tone, frames):
-        """10초 조각 하나: 1) k-NN -> (가) 크기 검사 -> 2) 소음 판별 -> 3) 카운트·연속."""
+        """10초 조각 하나: 1) k-NN -> (가) 크기 검사 -> 2) 소음 판별 -> 3) 카운트·연속.
+        정상에서 가장 조용한 소리보다도 훨씬 조용한 조각(마이크 끊김·빈 녹음)은 '무음'으로 두고 판정하지 않는다."""
+        if self.judge.group(phase) in self.judge.model["phases"] and self.judge.is_silent(feat):
+            self.recent.append(False)
+            self.recent_size.append(False)
+            self.alarm_on = False
+            return {"t_sec": t_sec, "phase": self.judge.group(phase), "dist": None, "ratio": None, "shape_ratio": None,
+                    "exceed": False, "size_only": False, "noise_prob": None, "held": False, "counted": False,
+                    "stage": "무음", "alarm": False, "alarm_start": False, "size_alarm": False,
+                    "tone_db": round(float(tone), 2), "tone_flag": False,
+                    "level_db": round(float(np.mean(feat[:128])), 1)}
         s = self.judge.score(feat, phase)
         if s is None:
             return None
@@ -127,7 +140,8 @@ class LivePipeline:
                 "alarm": bool(alarm), "alarm_start": bool(started),
                 "size_alarm": bool(sum(self.recent_size) >= self.rule_m),
                 "tone_db": round(float(tone), 2),
-                "tone_flag": bool(thr_t is not None and tone > thr_t)}
+                "tone_flag": bool(thr_t is not None and tone > thr_t),
+                "level_db": round(float(np.mean(feat[:128])), 1)}
 
     def end_wash(self, wash_id=None):
         """세탁 1회 요약 + 4) 반복 알림. history 가 있으면 기록을 남긴다."""
@@ -155,6 +169,8 @@ def summarize_pipeline(results, history=None):
         level = "센서 점검"
     elif beep:
         level = "주의"
+    elif (df.stage == "무음").all():
+        level = "판정 없음 (소리 없음)"
     else:
         level = "정상 범위"
     ex = df[df.exceed]
@@ -165,7 +181,7 @@ def summarize_pipeline(results, history=None):
         "alarms": [{"phase": r.phase, "start_sec": int(r.t_sec), "ratio": float(r.ratio)}
                    for r in df[df.alarm_start].itertuples()],
         "windows": int(len(df)),
-        "stage_counts": df.stage.value_counts().to_dict(),    # 정상 / 이상 카운트 / 생활 소음 보류 / 크기만 변함
+        "stage_counts": df.stage.value_counts().to_dict(),    # 정상 / 이상 카운트 / 생활 소음 보류 / 크기만 변함 / 무음
         "noise_held_rate": round(float(df.held.mean()), 3),
         "exceed_rate_by_phase": df.groupby("phase").exceed.mean().round(3).to_dict(),
         "counted_rate_by_phase": df.groupby("phase").counted.mean().round(3).to_dict(),

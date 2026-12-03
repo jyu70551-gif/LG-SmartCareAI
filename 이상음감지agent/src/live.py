@@ -5,7 +5,7 @@ USB 시리얼로 보내면, 노트북이 10초마다 '이 단계의 정상 소�
 
 사용법 (src/ 폴더에서)
   python live.py fit-larco [--groups 3]            LARCO 정상 30회로 판정기 만들기 (처음 한 번)
-                                                   --groups 3: 급수/세탁/탈수 3단계 (팀 통합용)
+                                                   --groups 3: 급수/세탁/탈수 3단계, --groups 1: 단계 구분 없음 (SmartCare 서버용)
   python live.py sim <cycle_id 또는 wav/flac> [--bit10]
                                                    아두이노 없이 녹음 파일을 아두이노처럼 흘려 넣어 시험
   python live.py ports                             연결된 시리얼 포트 목록
@@ -100,6 +100,9 @@ def show(r):
     if r.get("held"):
         mark += f" (소음 확률 {r['noise_prob']:.2f})"
     m, s = divmod(int(r["t_sec"]), 60)
+    if r["ratio"] is None:                       # 무음: 판정하지 않음
+        print(f"[{m:3d}:{s:02d}] {r['phase']:<2}  무음 (크기 {r.get('level_db')} dB, 판정 안 함)", flush=True)
+        return
     bar = "#" * min(40, int(r["ratio"] * 20))
     beep = "  (861Hz 삐)" if r.get("tone_flag") else ""
     print(f"[{m:3d}:{s:02d}] {r['phase']:<2}  기준 대비 {r['ratio']:5.2f}배 {bar:<40} {mark}{beep}", flush=True)
@@ -321,16 +324,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("fit-larco")
-    p.add_argument("--groups", default="6", choices=["6", "3"], help="6단계 또는 3단계(급수/세탁/탈수)")
+    p.add_argument("--groups", default="6", choices=["6", "3", "1"], help="6단계, 3단계(급수/세탁/탈수), 1(단계 구분 없음)")
     p = sub.add_parser("fit-own")
-    p.add_argument("--groups", default="6", choices=["6", "3"])
+    p.add_argument("--groups", default="6", choices=["6", "3", "1"])
     p.add_argument("--rec", required=True, help="record 로 저장한 정상 녹음 폴더")
     p.add_argument("--out", default=str(MODEL_DIR / "detector_own.pkl"))
     sub.add_parser("ports")
     p = sub.add_parser("sim")
     p.add_argument("source", help="LARCO cycle_id 또는 11,025Hz wav/flac 파일")
     p.add_argument("--model", help="판정기 파일 (없으면 LARCO 판정기)")
-    p.add_argument("--groups", default="6", choices=["6", "3"], help="--model 이 없을 때 쓸 LARCO 판정기 단계 수")
+    p.add_argument("--groups", default="6", choices=["6", "3", "1"], help="--model 이 없을 때 쓸 LARCO 판정기 단계 수")
     p.add_argument("--bit10", action="store_true", help="아두이노 10비트 ADC처럼 바꿔서 시험")
     p.add_argument("--gain", type=float, help="--bit10 증폭 배수 (없으면 자동: 큰 소리가 범위의 90%%)")
     p.add_argument("--phase", default="탈수", choices=list(KEYS.values()), help="파일에 단계 기록이 없을 때 쓸 단계")
@@ -344,7 +347,7 @@ def main():
         p.add_argument("--phase", default="급수", choices=list(KEYS.values()), help="시작 단계")
         if name == "live":
             p.add_argument("--model", help="판정기 파일 (없으면 LARCO 판정기)")
-            p.add_argument("--groups", default="6", choices=["6", "3"])
+            p.add_argument("--groups", default="6", choices=["6", "3", "1"])
             p.add_argument("--no-gate", action="store_true", help="2) 생활 소음 판별 끄기")
             p.add_argument("--history", default=str(LOG_DIR / "history.json"), help="4) 반복 알림용 세탁 기록 파일")
         else:
