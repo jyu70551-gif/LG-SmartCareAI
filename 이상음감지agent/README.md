@@ -46,6 +46,30 @@
 | 6 | `python make_figures.py`, `python make_evidence.py`, `python detector_figures.py` | 그림 → `outputs/figures/` |
 | (부수) | `python tone_extract.py` → `python tone_figures.py` | 고장기 861Hz 봉우리 분석 (출처 미확인, 판정에는 쓰지 않음) |
 
+## 실시간 판정기 (아두이노 + 노트북)
+
+증명 1(raw) 방식 판정기를 실제로 쓰는 코드. 결과 통합 형식과 근거는 [통합_안내.md](통합_안내.md).
+
+| 파일 | 내용 |
+| --- | --- |
+| `arduino/piezo_stream/piezo_stream.ino` | 피에조 A0를 11,025Hz 10비트로 읽어 USB 시리얼(1,000,000 baud)로 보냄. D2 버튼 = 세탁 시작/끝 |
+| `src/realtime.py` | 판정기 학습·저장, 10초 판정(`Judge`, `LiveJudge`), 861Hz 보조 신호, 세탁 요약(`summarize_wash`) |
+| `src/live.py` | 실행 도구 (아래) |
+| `src/realtime_check.py` | 3단계 묶음, 861Hz, 10비트 모의 시험 → `outputs/results/realtime_check/summary.txt` |
+
+`pip install pyserial` 후 `src/`에서:
+
+```
+python live.py fit-larco [--groups 3]        # LARCO 정상 30회로 판정기 만들기 → outputs/model/
+python live.py sim <cycle_id> [--groups 3]   # 아두이노 없이 녹음을 흘려 넣어 시험
+python live.py ports                         # 아두이노 포트 찾기
+python live.py record --port COM3            # 우리 장치로 정상 세탁 녹음 (5회 이상) → recordings/normal/
+python live.py fit-own --rec ../recordings/normal [--groups 3]
+python live.py live --port COM3 --model ../outputs/model/detector_own.pkl
+```
+
+실행 중 키보드로 단계를 알려 준다: 1 급수, 2 가열, 3 세탁, 4 헹굼, 5 배수, 6 탈수, 0 정지, q 끝내기. 팀 단계 추정이 붙으면 그 값을 넣는다. **실제 세탁기 시험에는 `fit-own` 판정기를 쓴다.** LARCO 판정기는 녹음 장비가 달라서 연결 확인용이다.
+
 ## 데이터 받기
 
 `data/`는 용량(약 24GB) 때문에 올리지 않았다. LARCO 데이터셋을 받아 아래처럼 둔다.
