@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "C:\Users\aicam\Desktop\3차 프로젝트\step10_spin_rpm_audio.py", line 119, in <module>
-    df["rpm_raw"] = df.f0 * 60
-                    ^^^^^
-  File "C:\Users\aicam\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\generic.py", line 6434, in __getattr__
-    return object.__getattribute__(self, name)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AttributeError: 'DataFrame' object has no attribute 'f0'
