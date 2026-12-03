@@ -12,3 +12,7 @@ python-dotenv
 SQLAlchemy[asyncio]>=2.0,<3
 psycopg[binary]>=3.2,<4
 alembic>=1.14,<2
+# 정상 범위 이탈 판정 (이상음감지agent/src)
+scikit-learn
+pandas
+librosa

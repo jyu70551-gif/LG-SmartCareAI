@@ -1,6 +1,6 @@
 """Replay four held-out archive clips through the actual phase CNN and local DB.
 
-SED is disabled here to isolate phase persistence; no LLM or phone requests occur.
+SED and the normal-range check are disabled here to isolate phase persistence; no LLM or phone requests occur.
 """
 import argparse
 import io
@@ -31,7 +31,7 @@ def main():
     manifest = json.loads(Path('data/stage_cnn/manifest.json').read_text(encoding='utf-8'))
     chosen = [next(s for s in manifest['samples'] if s['split'] == 'test' and s['label'] == k) for k in range(4)]
     report = []
-    with zipfile.ZipFile(archive) as z, patch('server.Detector') as sed, patch('server.Adviser') as adviser:
+    with zipfile.ZipFile(archive) as z, patch('server.Detector') as sed, patch('server.Adviser') as adviser,             patch.dict('os.environ', {'ANOMALY_ENABLED': '0'}):
         members = {Path(decode_name(i.filename)).name: i for i in z.infolist()
                    if not i.is_dir() and '/10초_클립/신뢰도_높음/' in decode_name(i.filename)}
         sed.return_value.detect.return_value = []

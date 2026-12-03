@@ -22,6 +22,8 @@ class WashSession(Identity, Base):
     processed_seconds: Mapped[int] = mapped_column(Integer, default=0)
     received_bytes: Mapped[int] = mapped_column(BigInteger, default=0)
     discarded_bytes: Mapped[int] = mapped_column(Integer, default=0)
+    # 정상 범위 이탈 판정(becken k-NN) 세탁 1회 요약: level, alarms, stage_counts ... (anomaly.AnomalySession.end)
+    anomaly_summary: Mapped[dict | None] = mapped_column(JSONB)
     __table_args__ = (CheckConstraint("status IN ('streaming','disconnected','invalid_audio','failed')"),)
 
 class AudioWindow(Identity, Base):
@@ -70,9 +72,32 @@ class SoundEvent(Identity, Base):
         CheckConstraint('onset_s >= 0 AND offset_s > onset_s AND offset_s <= 10'),
         CheckConstraint("alert_decision IN ('normal','cooldown','notify')"))
 
+class AnomalyWindow(Identity, Base):
+    """10초 조각 하나의 정상 범위 이탈 판정 (k-NN -> 크기 검사 -> 생활 소음 판별 -> 카운트)."""
+    __tablename__ = 'anomaly_windows'
+    window_id: Mapped[str] = mapped_column(ForeignKey('audio_windows.id'), unique=True)
+    session_id: Mapped[str] = mapped_column(ForeignKey('wash_sessions.id'), index=True)
+    start_s: Mapped[int] = mapped_column(Integer)
+    model_version: Mapped[str] = mapped_column(String(100))
+    stage: Mapped[str] = mapped_column(String(20))
+    ratio: Mapped[float | None] = mapped_column(Float)
+    shape_ratio: Mapped[float | None] = mapped_column(Float)
+    noise_prob: Mapped[float | None] = mapped_column(Float)
+    level_db: Mapped[float | None] = mapped_column(Float)
+    counted: Mapped[bool] = mapped_column(Boolean)
+    alarm: Mapped[bool] = mapped_column(Boolean)
+    alarm_start: Mapped[bool] = mapped_column(Boolean)
+    tone_flag: Mapped[bool] = mapped_column(Boolean, default=False)
+    __table_args__ = (CheckConstraint("stage IN ('정상','크기만 변함','생활 소음 보류','이상 카운트','무음')", name='ck_anomaly_stage'),)
+
 class Notification(Identity, Base):
     __tablename__ = 'notifications'
-    event_id: Mapped[str] = mapped_column(ForeignKey('sound_events.id'), unique=True)
+    # kind: event = 이벤트음 1개, anomaly = 정상 범위 이탈, combined = 이벤트음 + 정상 범위 이탈, repeat = 세탁 반복
+    kind: Mapped[str] = mapped_column(String(20), default='event', server_default='event')
+    session_id: Mapped[str | None] = mapped_column(ForeignKey('wash_sessions.id', name='fk_notifications_session'), index=True)
+    event_id: Mapped[str | None] = mapped_column(ForeignKey('sound_events.id'), unique=True)
+    anomaly_window_id: Mapped[str | None] = mapped_column(ForeignKey('anomaly_windows.id', name='fk_notifications_anomaly_window'), index=True)
+    related_event_ids: Mapped[list] = mapped_column(JSONB, default=list, server_default='[]')
     status: Mapped[str] = mapped_column(String(20), default='generating')
     title: Mapped[str | None] = mapped_column(String(200))
     message: Mapped[str | None] = mapped_column(Text)
@@ -84,7 +109,11 @@ class Notification(Identity, Base):
     reference_coverage: Mapped[str | None] = mapped_column(String(40))
     guide_sha256: Mapped[str] = mapped_column(String(64))
     prompt_version: Mapped[str] = mapped_column(String(40), default='mobile-advice-v2')
-    __table_args__ = (CheckConstraint("status IN ('generating','ready','failed')"),)
+    __table_args__ = (CheckConstraint("status IN ('generating','ready','failed')"),
+        CheckConstraint("kind IN ('event','anomaly','combined','repeat')", name='ck_notification_kind'),
+        CheckConstraint("kind <> 'event' OR event_id IS NOT NULL", name='ck_notification_event'),
+        CheckConstraint("kind = 'event' OR session_id IS NOT NULL", name='ck_notification_session'),
+        CheckConstraint("kind NOT IN ('anomaly','combined') OR anomaly_window_id IS NOT NULL", name='ck_notification_anomaly'))
 
 class PushAttempt(Identity, Base):
     __tablename__ = 'push_attempts'

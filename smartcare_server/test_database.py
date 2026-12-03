@@ -125,6 +125,46 @@ class DatabaseTests(unittest.TestCase):
                 self.assertEqual(summary['notification_count'], 1)
                 self.assertTrue(summary['is_test'])
 
+    def test_normal_range_check_records_and_notifications(self):
+        """정상 범위 이탈 판정: 조각 기록, 합친 알림(이벤트 id 연결), 반복 알림, 목록·상세·상담 자료."""
+        from test_anomaly import FakeSession, fake_detector
+        session = FakeSession({1: {'counted': True}, 2: {'counted': True, 'alarm_start': True}}, level='고장 의심 (반복)')
+        with patch.dict('os.environ', {'OPENAI_API_KEY': ''}):
+            guide = server.Adviser()
+        with patch('server.Detector') as detector, patch('server.Adviser') as adviser, \
+                patch('server.AnomalyDetector', return_value=fake_detector(session)), patch('server.push_notification') as push:
+            detector.return_value.detect.side_effect = [[], [event()], [], []]
+            adviser.return_value.client = None
+            adviser.return_value.knowledge, adviser.return_value.guide = guide.knowledge, guide.guide
+            adviser.return_value.explain = AsyncMock(return_value={'title': 'DB 검증 알림', 'message': 'test',
+                'source': 'rule', 'reason': 'integration_test'})
+            push.return_value = {'status': 'not_configured'}
+            with TestClient(server.app, backend_options={'loop_factory': loop_factory}) as client:
+                server.app.state.stage_detector = None
+                with client.websocket_connect('/ws/audio') as ws:
+                    sid = ws.receive_json()['session_id']
+                    for k in range(4):
+                        ws.send_bytes(bytes(320000)); ws.receive_json()
+                        if k in (1, 2): ws.receive_json()                       # event notification / combined
+                client.post(f'/api/sessions/{sid}/notes', json={'author': 'DB integration test', 'content': '정상 범위 판정 저장 검증'})
+                detail = client.get(f'/api/sessions/{sid}').json()
+                self.assertEqual(sorted(w['start_s'] for w in detail['anomaly_windows']), [10, 20])
+                self.assertEqual(detail['anomaly_stage_counts'], {'정상': 2, '이상 카운트': 2})
+                self.assertEqual(sorted(n['kind'] for n in detail['notifications']), ['combined', 'event', 'repeat'])
+                combined = next(n for n in detail['notifications'] if n['kind'] == 'combined')
+                coin_event = next(e for e in detail['events'] if e['label'] == 'coin_hits')
+                self.assertEqual(combined['related_event_ids'], [coin_event['id']])
+                self.assertEqual(combined['anomaly_window_id'],
+                                 next(w['id'] for w in detail['anomaly_windows'] if w['start_s'] == 10))
+                self.assertEqual(len(detail['push_attempts']), 3)
+                self.assertEqual(detail['session']['anomaly_summary']['level'], '고장 의심 (반복)')
+                self.assertEqual(detail['support_summary']['facts']['anomaly']['level'], '고장 의심 (반복)')
+                listed = next(s for s in client.get('/api/sessions?limit=100').json() if s['id'] == sid)
+                self.assertEqual(listed['notification_count'], 3)
+                self.assertEqual(listed['anomaly_level'], '고장 의심 (반복)')
+                self.assertEqual(listed['anomaly_counted'], 2)
+                self.assertTrue(listed['is_test'])
+
     def test_transaction_rolls_back_invalid_event(self):
         async def run():
             db = Database(os.environ['DATABASE_URL'])

@@ -8,7 +8,7 @@ from sqlalchemy import func, inspect, select, text, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.dialects.postgresql import insert
 
-from models import AudioClip, AudioWindow, ConsultationNote, CustomerCheck, Notification, PushAttempt, SoundEvent, SupportSummary, WashSession, now, uid
+from models import AnomalyWindow, AudioClip, AudioWindow, ConsultationNote, CustomerCheck, Notification, PushAttempt, SoundEvent, SupportSummary, WashSession, now, uid
 from audio_evidence import save_clips, remove_clips
 from support_summary import build_facts, facts_hash, rule_summary
 
@@ -26,6 +26,8 @@ class Database:
             await s.execute(select(WashSession.id).limit(0))
             await s.execute(select(AudioWindow.stage_estimate).limit(0))
             await s.execute(select(AudioClip.id).limit(0))
+            await s.execute(select(AnomalyWindow.id).limit(0))
+            await s.execute(select(Notification.kind).limit(0))
 
     async def close(self): await self.engine.dispose()
 
@@ -80,11 +82,29 @@ class Database:
             raise
         return ids
 
-    async def start_notification(self, event_id, notification_id, model):
+    async def start_notification(self, event_id, notification_id, model, session_id=None, kind='event',
+                                 anomaly_window_id=None, related_event_ids=None):
         guide_hash = hashlib.sha256((Path(__file__).parent / 'docs/lg_noise_guidance.json').read_bytes()).hexdigest()
         async with self.sessions.begin() as s:
-            s.add(Notification(id=notification_id, event_id=event_id,
+            if session_id is None and event_id is not None:
+                session_id = await s.scalar(select(AudioWindow.session_id).join(SoundEvent).where(SoundEvent.id == event_id))
+            s.add(Notification(id=notification_id, event_id=event_id, kind=kind, session_id=session_id,
+                               anomaly_window_id=anomaly_window_id, related_event_ids=related_event_ids or [],
                                requested_model=model, guide_sha256=guide_hash))
+
+    async def save_anomaly_window(self, session_id, window_id, result, model_version):
+        """정상 범위 이탈 판정 한 조각. window_id 는 같은 시작 시각의 audio_windows 행."""
+        anomaly_id = uid()
+        async with self.sessions.begin() as s:
+            s.add(AnomalyWindow(id=anomaly_id, window_id=window_id, session_id=session_id, start_s=int(result['t_sec']),
+                model_version=model_version, stage=result['stage'], ratio=result['ratio'], shape_ratio=result['shape_ratio'],
+                noise_prob=result['noise_prob'], level_db=result.get('level_db'), counted=result['counted'],
+                alarm=result['alarm'], alarm_start=result['alarm_start'], tone_flag=result['tone_flag']))
+        return anomaly_id
+
+    async def save_anomaly_summary(self, session_id, summary):
+        async with self.sessions.begin() as s:
+            await s.execute(update(WashSession).where(WashSession.id == session_id).values(anomaly_summary=summary))
 
     async def finish_notification(self, notification_id, advice=None):
         values = {'status': 'failed'} if advice is None else {
@@ -117,12 +137,14 @@ class Database:
                 .order_by(SoundEvent.is_normal, SoundEvent.created_at.desc()))).all()
             latest_labels = {}
             for sid, label in event_labels: latest_labels.setdefault(sid, label)
-            notifications = (await s.execute(select(AudioWindow.session_id, Notification.source, Notification.reason,
-                Notification.title, Notification.message).select_from(Notification).join(SoundEvent).join(AudioWindow)
-                .where(AudioWindow.session_id.in_(ids)).order_by(Notification.created_at.desc()))).all()
-            pushes = (await s.execute(select(AudioWindow.session_id, PushAttempt.status)
-                .select_from(PushAttempt).join(Notification).join(SoundEvent).join(AudioWindow)
-                .where(AudioWindow.session_id.in_(ids)).order_by(PushAttempt.created_at.desc()))).all()
+            notifications = (await s.execute(select(Notification.session_id, Notification.source, Notification.reason,
+                Notification.title, Notification.message).where(Notification.session_id.in_(ids))
+                .order_by(Notification.created_at.desc()))).all()
+            pushes = (await s.execute(select(Notification.session_id, PushAttempt.status)
+                .select_from(PushAttempt).join(Notification)
+                .where(Notification.session_id.in_(ids)).order_by(PushAttempt.created_at.desc()))).all()
+            anomaly = dict((await s.execute(select(AnomalyWindow.session_id, func.count(AnomalyWindow.id))
+                .where(AnomalyWindow.session_id.in_(ids), AnomalyWindow.counted).group_by(AnomalyWindow.session_id))).all())
             test_sessions = set((await s.scalars(select(ConsultationNote.session_id)
                 .where(ConsultationNote.session_id.in_(ids), ConsultationNote.author == 'DB integration test'))).all())
             by_session = {}
@@ -139,6 +161,8 @@ class Database:
                     latest_label=latest_labels.get(item['id']),
                     latest_message=notices[0][3] if notices else None,
                     push_counts=push_by_session.get(item['id'], {}),
+                    anomaly_counted=anomaly.get(item['id'], 0),
+                    anomaly_level=(item.pop('anomaly_summary') or {}).get('level'),
                     is_test=item['id'] in test_sessions or any(n[1] == 'integration_test' for n in notices))
             return items
 
@@ -149,8 +173,10 @@ class Database:
             windows = select(AudioWindow).where(AudioWindow.session_id == session_id)
             events = select(SoundEvent).join(AudioWindow).where(AudioWindow.session_id == session_id)
             notes = select(ConsultationNote).where(ConsultationNote.session_id == session_id)
-            notifications = select(Notification).join(SoundEvent).join(AudioWindow).where(AudioWindow.session_id == session_id)
-            pushes = select(PushAttempt).join(Notification).join(SoundEvent).join(AudioWindow).where(AudioWindow.session_id == session_id)
+            notifications = select(Notification).where(Notification.session_id == session_id)
+            pushes = select(PushAttempt).join(Notification).where(Notification.session_id == session_id)
+            # 정상 범위 이탈: '정상' 이 아닌 조각만 (정상 조각은 단계별 개수로 요약)
+            anomalies = select(AnomalyWindow).where(AnomalyWindow.session_id == session_id, AnomalyWindow.stage != '정상')
             result = {'session': row(item), 'limit_per_collection': 100, 'order': 'newest_first'}
             clip_query = select(AudioClip).join(AudioWindow).where(AudioWindow.session_id == session_id)
             checks = select(CustomerCheck).where(CustomerCheck.session_id == session_id)
@@ -158,7 +184,7 @@ class Database:
             for name, cls, query in [('windows', AudioWindow, windows), ('events', SoundEvent, events),
                     ('notifications', Notification, notifications), ('push_attempts', PushAttempt, pushes),
                     ('consultation_notes', ConsultationNote, notes), ('audio_clips', AudioClip, clip_query),
-                    ('customer_checks', CustomerCheck, checks)]:
+                    ('customer_checks', CustomerCheck, checks), ('anomaly_windows', AnomalyWindow, anomalies)]:
                 result[name] = [row(x) for x in (await s.scalars(query.order_by(cls.created_at.desc(), cls.id).limit(100))).all()]
             for clip in result['audio_clips']:
                 clip.pop('storage_key')
@@ -182,6 +208,8 @@ class Database:
                 window = window_map[clip['window_id']]
                 clip['audio_start_s'] = window['start_s'] + clip['start_s']
                 clip['audio_end_s'] = window['start_s'] + clip['end_s']
+            result['anomaly_stage_counts'] = dict((await s.execute(select(AnomalyWindow.stage, func.count(AnomalyWindow.id))
+                .where(AnomalyWindow.session_id == session_id).group_by(AnomalyWindow.stage))).all())
             latest = await s.scalar(summaries.order_by(SupportSummary.created_at.desc(), SupportSummary.id).limit(1))
             result['support_summary'] = row(latest) if latest else None
             return result
@@ -210,7 +238,8 @@ class Database:
             events = [row(e) for e in (await s.scalars(select(SoundEvent).join(AudioWindow).where(AudioWindow.session_id == session_id))).all()]
             clips = [row(c) for c in (await s.scalars(select(AudioClip).join(AudioWindow).where(AudioWindow.session_id == session_id))).all()]
             checks = [row(c) for c in (await s.scalars(select(CustomerCheck).where(CustomerCheck.session_id == session_id))).all()]
-            return build_facts(session_id, events, windows, clips, checks)
+            session = await s.get(WashSession, session_id)
+            return build_facts(session_id, events, windows, clips, checks, session.anomaly_summary)
 
     async def save_support_summary(self, session_id, facts, generated=None):
         input_hash = facts_hash(facts)

@@ -52,6 +52,7 @@ function render() {
     const tr = node('tr', `record-row${row.id === state.expanded ? ' open' : ''}`);
     const sound = node('td', 'sound', (row.latest_title || names[row.latest_label] || row.latest_label || '감지 기록 없음').replace(/ 감지$/, ''));
     if (row.is_test) sound.append(node('span', 'test-label', '검증용'));
+    if (row.anomaly_level) sound.append(node('span', `anomaly-label ${levelClass(row.anomaly_level)}`, `정상 범위 판정: ${row.anomaly_level}`));
     const advice = node('td', 'advice'); advice.append(node('span', '', shortAdvice(row)));
     const [text, kind] = pushStatus(row);
     const toggle = node('button', 'row-toggle', state.expanded === row.id ? '접기' : '상세');
@@ -85,6 +86,36 @@ async function toggleDetail(id) {
     if (state.expanded === id && cell) renderDetail(cell, data);
   } catch (e) { error(e.message); }
 }
+const kindNames = {event: '', anomaly: '정상 범위 이탈 · ', combined: '이벤트음 + 정상 범위 이탈 · ', repeat: '반복 · '};
+function levelClass(level) {
+  return level.startsWith('고장') ? 'warn' : level.startsWith('평소와 다름') || level.startsWith('센서') || level.startsWith('주의') ? 'notice' : '';
+}
+function anomalyRecord(data) {
+  const s = data.session.anomaly_summary, counts = data.anomaly_stage_counts || {};
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const area = section(`정상 범위 판정 ${s ? s.level : (total ? '세탁 진행 중' : '기록 없음')}`);
+  area.append(node('p', 'message-meta', '세탁기 소리 전체가 평소 정상 소리(becken 정상 세탁 30회)와 얼마나 다른지 10초마다 판정합니다. 생활 소음이 섞인 조각은 보류하고, 이상 조각이 2번 연속이면 경보, 최근 세탁 3번 중 2번 경보면 반복으로 봅니다.'));
+  const table = node('table', 'event-table');
+  const rows = [['판정 조각', `${total}개`], ...['이상 카운트', '생활 소음 보류', '크기만 변함', '무음'].map(k => [k, `${counts[k] || 0}개`])];
+  if (s) rows.push(['경보', s.alarms.length ? s.alarms.map(a => `${number(a.start_sec)}초 (정상 허용선의 ${number(a.ratio)}배)`).join(', ') : '없음'],
+    ['반복 판단 기록', s.recorded_in_history ? '세탁 기록에 포함' : `짧은 세션이라 제외 (${s.min_windows}조각 미만)`]);
+  for (const [key, value] of rows) { const tr = node('tr'); tr.append(node('th', '', key), node('td', '', value)); table.append(tr); }
+  area.append(table);
+  const windows = [...(data.anomaly_windows || [])].sort((a, b) => a.start_s - b.start_s);
+  if (windows.length) {
+    const detail = node('table', 'event-table'), head = node('tr');
+    for (const text of ['구간', '판정', '정상 허용선 대비', '생활 소음 확률']) head.append(node('th', '', text));
+    detail.append(head);
+    for (const w of windows) {
+      const tr = node('tr');
+      for (const text of [`${number(w.start_s)}–${number(w.start_s + 10)}초`, w.alarm_start ? `${w.stage} · 경보 시작` : w.stage,
+        w.ratio == null ? '—' : `${number(w.ratio)}배`, w.noise_prob == null ? '—' : number(w.noise_prob)]) tr.append(node('td', '', text));
+      detail.append(tr);
+    }
+    area.append(detail);
+  }
+  return area;
+}
 function section(title) {
   const el = node('details'); el.append(node('summary', '', title)); return el;
 }
@@ -94,7 +125,7 @@ function renderDetail(cell, data) {
   top.append(node('span', '', `분석 ${number(data.session.processed_seconds)}초 · 안내 ${data.notifications.length}건 · 기록 ${sid.slice(0, 8)}`));
   const raw = node('a', '', '원본 기록'); raw.href = `/api/sessions/${encodeURIComponent(sid)}`;
   raw.target = '_blank'; raw.rel = 'noopener'; top.append(raw); cell.append(top);
-  cell.append(supportRecord(data), customerChecks(data));
+  cell.append(supportRecord(data), anomalyRecord(data), customerChecks(data));
   const eventSection = section(`감지 구간 ${data.events.length}개`), table = node('table', 'event-table');
   const head = node('thead'), headRow = node('tr');
   for (const text of ['구간', '소리', '모델 점수', '판단']) headRow.append(node('th', '', text));
@@ -112,7 +143,7 @@ function renderDetail(cell, data) {
   table.append(tbody); eventSection.append(table); cell.append(eventSection);
   const notices = section('안내 원문');
   if (!data.notifications.length) notices.append(node('p', 'message-meta', '안내 기록이 없습니다.'));
-  for (const n of data.notifications) notices.append(node('p', 'message-title', n.title || '안내 생성 중 또는 실패'),
+  for (const n of data.notifications) notices.append(node('p', 'message-title', (kindNames[n.kind] || '') + (n.title || '안내 생성 중 또는 실패')),
     node('p', 'message', n.message || '저장된 안내문이 없습니다.'),
     node('p', 'message-meta', `${n.source === 'llm' ? n.model : '기본 안내'} · ${date(n.created_at)}`));
   cell.append(notices);

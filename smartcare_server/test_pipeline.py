@@ -10,7 +10,7 @@ def event(label='coin_hits', normal=False):
 
 class PipelineTests(unittest.TestCase):
     def setUp(self):
-        isolation = patch.dict('os.environ', {'DATABASE_URL': ''})
+        isolation = patch.dict('os.environ', {'DATABASE_URL': '', 'ANOMALY_ENABLED': '0'})
         isolation.start()
         self.addCleanup(isolation.stop)
 

@@ -8,7 +8,7 @@ NAMES = {'coin_hits': '금속 충돌음', 'unbalance_knock': '쏠림 충격음',
 STAGES = {'unknown': '미확인', 'soak': '불림', 'inlet': '급수', 'wash': '세탁', 'spin': '탈수', 'ended': '종료'}
 EPISODE_GAP = .12
 
-def build_facts(session_id, events, windows, clips, checks):
+def build_facts(session_id, events, windows, clips, checks, anomaly_summary=None):
     window_map = {w['id']: w for w in windows}
     clip_map = {c['id']: c for c in clips}
     labels = {}
@@ -49,17 +49,32 @@ def build_facts(session_id, events, windows, clips, checks):
     return {'session_id': session_id, 'version': 'support-v1', 'repeat_scope': 'within_session',
         'episode_merge_gap_s': EPISODE_GAP, 'groups': groups, 'customer_check_count': len(checks),
         'customer_checks': [{k: c[k] for k in ['id', 'event_id', 'observation', 'action_taken', 'result']} for c in latest_checks],
-        'omitted_customer_checks': max(0, len(checks)-10)}
+        'omitted_customer_checks': max(0, len(checks)-10), 'anomaly': anomaly_facts(anomaly_summary)}
+
+def anomaly_facts(summary):
+    """정상 범위 이탈 판정(becken k-NN) 세탁 요약 중 상담에 필요한 것만. 세탁이 끝나기 전에는 None."""
+    if not summary: return None
+    counts = summary.get('stage_counts') or {}
+    return {'level': summary.get('level'), 'alarm_count': len(summary.get('alarms') or []),
+            'first_alarm_audio_s': (summary.get('alarms') or [{}])[0].get('start_sec'),
+            'counted_windows': counts.get('이상 카운트', 0), 'noise_held_windows': counts.get('생활 소음 보류', 0),
+            'size_only_windows': counts.get('크기만 변함', 0), 'judged_windows': summary.get('windows', 0) - counts.get('무음', 0),
+            'repeat_scope': 'last_3_washes', 'recorded_in_history': summary.get('recorded_in_history')}
 
 def facts_hash(facts):
     return hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
 
 def rule_summary(facts):
-    if not facts['groups']: return '상담 대상 소음이 아직 기록되지 않았습니다.'
+    anomaly = facts.get('anomaly')
+    if not facts['groups'] and not (anomaly and anomaly['counted_windows']):
+        return '상담 대상 소음이 아직 기록되지 않았습니다.'
     lines = []
     for group in facts['groups']:
         stages = ', '.join(STAGES.get(s['stage'], s['stage']) for s in group['stages'])
         lines.append(f"{group['sound']}: 한 세탁 내 {group['repeat_count']}회, "
                      f"음성 {group['first_audio_s']:.2f}–{group['last_audio_s']:.2f}초. 동작 단계: {stages}.")
+    if anomaly:
+        lines.append(f"정상 범위 이탈 판정: {anomaly['level']} (판정 {anomaly['judged_windows']}조각 중 이상 카운트 "
+                     f"{anomaly['counted_windows']}조각, 생활 소음 보류 {anomaly['noise_held_windows']}조각, 경보 {anomaly['alarm_count']}번).")
     lines.append(f"고객 확인 {facts['customer_check_count']}건. 기록되지 않은 발생 조건과 원인은 미확인입니다.")
     return '\n'.join(lines)

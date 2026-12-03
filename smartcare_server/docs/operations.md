@@ -27,7 +27,7 @@ docker compose up -d --wait db
 
 `/ws/audio`에 16kHz mono signed PCM16 little-endian 바이너리를 전송합니다. WAV 헤더나 MP3 바이트를 직접 보내면 안 됩니다. 패킷은 최대 10초, 권장 1초입니다. 연결 하나가 세탁 세션 하나입니다. 마지막 10초 미만은 분석하지 않으며 재연결 시 버퍼와 알림 제한이 초기화됩니다.
 
-응답은 `session`, `detection`, `notification` JSON입니다. `push.status=accepted_by_provider`는 전송 서비스 접수이며 휴대폰 도착 확인은 아닙니다. 원본 음성은 LLM이나 푸시 서비스에 보내지 않습니다. 정상음만 있는 입력은 음원으로 보관하지 않으며, 새 입력의 이상 소음 구간은 상담용 짧은 WAV로 자동 저장합니다.
+응답은 `session`, `detection`, `notification` JSON입니다. 정상 범위 이탈 판정이 켜져 있으면 `detection`에 직전 10초의 판정이 `anomaly` 목록으로 들어갑니다. `push.status=accepted_by_provider`는 전송 서비스 접수이며 휴대폰 도착 확인은 아닙니다. 원본 음성은 LLM이나 푸시 서비스에 보내지 않습니다. 정상음만 있는 입력은 음원으로 보관하지 않으며, 새 입력의 이상 소음 구간은 상담용 짧은 WAV로 자동 저장합니다.
 
 ## 현재 정책과 범위
 
@@ -84,10 +84,11 @@ Windows에서는 psycopg 비동기 연결이 SelectorEventLoop를 요구하므�
 
 | 테이블 | 저장 내용 |
 |---|---|
-| `wash_sessions` | WebSocket 연결별 세탁 세션, 연결/종료 시각, 분석 시간 |
+| `wash_sessions` | WebSocket 연결별 세탁 세션, 연결/종료 시각, 분석 시간, 정상 범위 이탈 세탁 요약(`anomaly_summary`) |
 | `audio_windows` | 10초 입력 구간, PCM 해시, SED 모델 버전, 분석 상태 |
 | `sound_events` | 정상음 포함 전체 감지, 구간 내 시각, 점수, 정상/중복 억제/알림 결정 |
-| `notifications` | 실제 안내문, LLM/고정문구 구분, 요청·실사용 모델, LG 근거, 안내 버전 |
+| `anomaly_windows` | 10초 조각별 정상 범위 이탈 판정: 판정(정상·이상 카운트·생활 소음 보류·크기만 변함·무음), 정상 허용선 대비 배수, 생활 소음 확률, 경보 |
+| `notifications` | 실제 안내문, LLM/고정문구 구분, 요청·실사용 모델, LG 근거, 안내 버전. `kind`: event(이벤트음) / anomaly(정상 범위 이탈) / combined(같은 10초의 이벤트음 + 정상 범위 이탈, `related_event_ids`) / repeat(세탁 반복) |
 | `push_attempts` | 전송 시도와 접수·실패 결과, ntfy 메시지 ID |
 | `consultation_notes` | 작성자, 상담 메모, 사람이 확인한 원인(선택) |
 
