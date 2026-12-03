@@ -1,0 +1,7 @@
+type,notify_rate,wrong_type_rate,escalate_rate,false_escalation_rate
+bearing_wear,1.0,0.923,1.0,0.0
+coin_hits,1.0,0.937,1.0,0.147
+inlet_hiss,1.0,0.9,1.0,0.0
+rattle_buzz,1.0,0.94,1.0,0.177
+snag_squeal,1.0,0.333,1.0,0.89
+unbalance_knock,1.0,0.953,1.0,0.0

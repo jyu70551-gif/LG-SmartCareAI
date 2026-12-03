@@ -1,0 +1,8 @@
+{
+ "event_macro_F1": 0.838,
+ "segment_macro_F1": 0.964,
+ "no_event_clips": 314,
+ "no_event_clips_with_any_detection": 25,
+ "unknown_clips": 92,
+ "unknown_misattributed_to_known": 12
+}

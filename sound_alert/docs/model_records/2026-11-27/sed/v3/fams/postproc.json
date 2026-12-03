@@ -1,0 +1,47 @@
+{
+ "inlet_hiss": {
+  "thr": 0.7,
+  "med": 1,
+  "val_segF1": 0.929
+ },
+ "unbalance_knock": {
+  "thr": 0.7,
+  "med": 9,
+  "val_segF1": 0.959
+ },
+ "rattle_buzz": {
+  "thr": 0.7,
+  "med": 9,
+  "val_segF1": 0.981
+ },
+ "coin_hits": {
+  "thr": 0.7,
+  "med": 5,
+  "val_segF1": 0.975
+ },
+ "snag_squeal": {
+  "thr": 0.7,
+  "med": 5,
+  "val_segF1": 0.917
+ },
+ "bearing_wear": {
+  "thr": 0.5,
+  "med": 1,
+  "val_segF1": 0.987
+ },
+ "door_lock": {
+  "thr": 0.2,
+  "med": 9,
+  "val_segF1": 1.0
+ },
+ "door_unlock": {
+  "thr": 0.7,
+  "med": 5,
+  "val_segF1": 0.99
+ },
+ "gear_click": {
+  "thr": 0.5,
+  "med": 9,
+  "val_segF1": 0.99
+ }
+}

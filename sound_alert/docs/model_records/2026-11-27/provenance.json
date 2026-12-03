@@ -1,0 +1,44 @@
+{
+  "saved_at": "2026-11-27T10:55:52.718228+09:00",
+  "source_archive": "C:\\Users\\aicam\\Desktop\\3rd Project\\세탁기_오디오_데이터셋_r9984s6rxd-1\\10초_라벨링_결과.zip",
+  "source_archive_bytes": 20643593702,
+  "source_archive_code_executed": false,
+  "sed_metrics_origin": "Existing ZIP evaluation outputs, not a new evaluation",
+  "stage_metrics_origin": "2026-11-27 local CPU experiment",
+  "active_sed": "CRNN v3 FA; byte-identical to ZIP fa/best.pt",
+  "active_stage": "logmel-cnn-v1-b2487000fc",
+  "sed_summaries": {
+    "v1/summary.json": {
+      "event_macro_F1": 0.838,
+      "segment_macro_F1": 0.964,
+      "no_event_clips": 314,
+      "no_event_clips_with_any_detection": 25,
+      "unknown_clips": 92,
+      "unknown_misattributed_to_known": 12
+    },
+    "v2/summary.json": {
+      "event_macro_F1": 0.774,
+      "segment_macro_F1": 0.969,
+      "no_event_clips": 311,
+      "no_event_clips_with_any_detection": 16,
+      "unknown_clips": 91,
+      "unknown_misattributed_to_known": 12
+    },
+    "v3/fa/summary.json": {
+      "event_macro_F1": 0.844,
+      "segment_macro_F1": 0.969,
+      "no_event_clips": 617,
+      "no_event_clips_with_any_detection": 34,
+      "unknown_clips": 103,
+      "unknown_misattributed_to_known": 5
+    },
+    "v3/fams/summary.json": {
+      "event_macro_F1": 0.801,
+      "segment_macro_F1": 0.963,
+      "no_event_clips": 617,
+      "no_event_clips_with_any_detection": 30,
+      "unknown_clips": 103,
+      "unknown_misattributed_to_known": 6
+    }
+  }
+}
