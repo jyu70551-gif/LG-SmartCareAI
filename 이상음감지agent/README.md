@@ -44,7 +44,32 @@
 | 4 | `python train_models.py 동일설정 raw` / `python train_models.py 주평가 drain` | 회차 단위 이상 탐지(정상만 학습)와 분류(정상+고장) 비교 |
 | 5 | `python confound_check.py`, `python compare_norms.py` | 녹음 설정 대조 시험, 보정 방법 비교 |
 | 6 | `python make_figures.py`, `python make_evidence.py`, `python detector_figures.py` | 그림 → `outputs/figures/` |
+| 7 | `python unsupervised_test.py [3\|6]` | 비지도 시험: 정상 80%로 정상 분포(거리·확률)를 만들고 남은 정상 20%와 고장이 얼마나 벗어나는지 비교, 히스토그램 → `outputs/results/unsupervised/`, `outputs/figures/unsupervised/` |
 | (부수) | `python tone_extract.py` → `python tone_figures.py` | 고장기 861Hz 봉우리 분석 (출처 미확인, 판정에는 쓰지 않음) |
+
+## 실시간 판정기 (아두이노 + 노트북)
+
+증명 1(raw) 방식 판정기를 실제로 쓰는 코드. 결과 통합 형식과 근거는 [통합_안내.md](통합_안내.md).
+
+| 파일 | 내용 |
+| --- | --- |
+| `arduino/piezo_stream/piezo_stream.ino` | 피에조 A0를 11,025Hz 10비트로 읽어 USB 시리얼(1,000,000 baud)로 보냄. D2 버튼 = 세탁 시작/끝 |
+| `src/realtime.py` | 판정기 학습·저장, 10초 판정(`Judge`, `LiveJudge`), 861Hz 보조 신호, 세탁 요약(`summarize_wash`) |
+| `src/live.py` | 실행 도구 (아래) |
+| `src/realtime_check.py` | 3단계 묶음, 861Hz, 10비트 모의 시험 → `outputs/results/realtime_check/summary.txt` |
+
+`pip install pyserial` 후 `src/`에서:
+
+```
+python live.py fit-larco [--groups 3]        # LARCO 정상 30회로 판정기 만들기 → outputs/model/
+python live.py sim <cycle_id> [--groups 3]   # 아두이노 없이 녹음을 흘려 넣어 시험
+python live.py ports                         # 아두이노 포트 찾기
+python live.py record --port COM3            # 우리 장치로 정상 세탁 녹음 (5회 이상) → recordings/normal/
+python live.py fit-own --rec ../recordings/normal [--groups 3]
+python live.py live --port COM3 --model ../outputs/model/detector_own.pkl
+```
+
+실행 중 키보드로 단계를 알려 준다: 1 급수, 2 가열, 3 세탁, 4 헹굼, 5 배수, 6 탈수, 0 정지, q 끝내기. 팀 단계 추정이 붙으면 그 값을 넣는다. **실제 세탁기 시험에는 `fit-own` 판정기를 쓴다.** LARCO 판정기는 녹음 장비가 달라서 연결 확인용이다.
 
 ## 데이터 받기
 
@@ -65,5 +90,5 @@ data/general/laboratory/washing_machine/<기기>/<코스>/<회차>.csv   (1초 �
 | --- | --- |
 | `src/` | 전체 코드. 경로와 단계 정의는 `common.py`, 10초 조각과 녹음 설정 보정은 `dataset.py` |
 | `outputs/index/` | 회차 목록 (경로는 이 폴더 기준 상대경로) |
-| `outputs/results/` | 결과표: `detector_*/rule_table.csv`(판정 기준 후보별 성능), `rule_cycles.csv`(회차별 경보), `동일설정_raw/`, `주평가_drain/`(회차 단위 모델), `compare_norms.csv`, `confound_check.csv` |
-| `outputs/figures/` | 그림: `detector/`(판정기), `evidence/`(녹음 설정 근거, 같은 조건 짝 비교), `waveforms/`(같은 조건 정상/고장 파형), `tone/`(861Hz), 단계별 AUC와 평균 스펙트럼 |
+| `outputs/results/` | 결과표: `detector_*/rule_table.csv`(판정 기준 후보별 성능), `rule_cycles.csv`(회차별 경보), `동일설정_raw/`, `주평가_drain/`(회차 단위 모델), `compare_norms.csv`, `confound_check.csv`, `unsupervised/`(비지도 시험 요약·회차별 점수) |
+| `outputs/figures/` | 그림: `detector/`(판정기), `evidence/`(녹음 설정 근거, 같은 조건 짝 비교), `waveforms/`(같은 조건 정상/고장 파형), `tone/`(861Hz), `unsupervised/`(비지도 시험 히스토그램), 단계별 AUC와 평균 스펙트럼 |
