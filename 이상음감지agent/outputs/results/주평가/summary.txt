@@ -1,0 +1,52 @@
+{
+ "subset": "주평가",
+ "cycles": {
+  "고장": 35,
+  "정상": 30
+ },
+ "segments": 41797,
+ "segments_per_phase": {
+  "세탁": 21779,
+  "가열": 7173,
+  "탈수": 6090,
+  "급수": 2962,
+  "헹굼": 2407,
+  "배수": 1386
+ }
+}
+## 이상 탐지 (정상만 학습, 5x5-fold)
+  cycle_auc_maha                   0.524 ± 0.143
+  seg_auc_maha                     0.483 ± 0.029
+  phase_auc_maha_급수                0.343 ± 0.082
+  phase_auc_maha_가열                0.198 ± 0.039
+  phase_auc_maha_세탁                0.456 ± 0.047
+  phase_auc_maha_헹굼                0.314 ± 0.120
+  phase_auc_maha_배수                0.277 ± 0.144
+  phase_auc_maha_탈수                0.882 ± 0.009
+  cycle_auc_knn                    1.000 ± 0.000
+  seg_auc_knn                      0.775 ± 0.039
+  phase_auc_knn_급수                 1.000 ± 0.000
+  phase_auc_knn_가열                 0.877 ± 0.089
+  phase_auc_knn_세탁                 0.877 ± 0.072
+  phase_auc_knn_헹굼                 0.955 ± 0.064
+  phase_auc_knn_배수                 0.982 ± 0.016
+  phase_auc_knn_탈수                 0.992 ± 0.015
+## 분류 (정상+고장, 5x5-fold)
+  seg_auc_logreg                   1.000 ± 0.000
+  cycle_auc_logreg                 1.000 ± 0.000
+  cycle_acc_logreg                 1.000 ± 0.000
+  phase_auc_logreg_급수              1.000 ± 0.000
+  phase_auc_logreg_가열              1.000 ± 0.000
+  phase_auc_logreg_세탁              1.000 ± 0.000
+  phase_auc_logreg_헹굼              1.000 ± 0.000
+  phase_auc_logreg_배수              1.000 ± 0.000
+  phase_auc_logreg_탈수              1.000 ± 0.000
+  seg_auc_hgb                      1.000 ± 0.000
+  cycle_auc_hgb                    1.000 ± 0.000
+  cycle_acc_hgb                    1.000 ± 0.000
+  phase_auc_hgb_급수                 1.000 ± 0.000
+  phase_auc_hgb_가열                 1.000 ± 0.000
+  phase_auc_hgb_세탁                 1.000 ± 0.000
+  phase_auc_hgb_헹굼                 1.000 ± 0.000
+  phase_auc_hgb_배수                 1.000 ± 0.000
+  phase_auc_hgb_탈수                 1.000 ± 0.000

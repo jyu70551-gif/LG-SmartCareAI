@@ -1,12 +1,7 @@
 # 용량이 커서 올리지 않는 것 (README '데이터 받기' 참고)
-data/audio/
-data/general/
-data/blind_quiz/
-data/listening_test/
-data/samples_10s/
-data/synthetic_faults/
-outputs/cache/
-outputs/demo/
+data/
+outputs/features/
+outputs/tone/
+outputs/results/**/window_scores.csv
 __pycache__/
 *.log
-!outputs/experiments/*.log
