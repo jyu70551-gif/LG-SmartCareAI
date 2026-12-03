@@ -9,3 +9,4 @@ __pycache__/
 recordings/
 outputs/model/
 outputs/realtime_check_log.txt
+outputs/results/unsupervised/window_scores_*.csv.gz

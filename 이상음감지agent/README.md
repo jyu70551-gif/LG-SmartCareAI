@@ -44,6 +44,7 @@
 | 4 | `python train_models.py 동일설정 raw` / `python train_models.py 주평가 drain` | 회차 단위 이상 탐지(정상만 학습)와 분류(정상+고장) 비교 |
 | 5 | `python confound_check.py`, `python compare_norms.py` | 녹음 설정 대조 시험, 보정 방법 비교 |
 | 6 | `python make_figures.py`, `python make_evidence.py`, `python detector_figures.py` | 그림 → `outputs/figures/` |
+| 7 | `python unsupervised_test.py [3\|6]` | 비지도 시험: 정상 80%로 정상 분포(거리·확률)를 만들고 남은 정상 20%와 고장이 얼마나 벗어나는지 비교, 히스토그램 → `outputs/results/unsupervised/`, `outputs/figures/unsupervised/` |
 | (부수) | `python tone_extract.py` → `python tone_figures.py` | 고장기 861Hz 봉우리 분석 (출처 미확인, 판정에는 쓰지 않음) |
 
 ## 실시간 판정기 (아두이노 + 노트북)
@@ -89,5 +90,5 @@ data/general/laboratory/washing_machine/<기기>/<코스>/<회차>.csv   (1초 �
 | --- | --- |
 | `src/` | 전체 코드. 경로와 단계 정의는 `common.py`, 10초 조각과 녹음 설정 보정은 `dataset.py` |
 | `outputs/index/` | 회차 목록 (경로는 이 폴더 기준 상대경로) |
-| `outputs/results/` | 결과표: `detector_*/rule_table.csv`(판정 기준 후보별 성능), `rule_cycles.csv`(회차별 경보), `동일설정_raw/`, `주평가_drain/`(회차 단위 모델), `compare_norms.csv`, `confound_check.csv` |
-| `outputs/figures/` | 그림: `detector/`(판정기), `evidence/`(녹음 설정 근거, 같은 조건 짝 비교), `waveforms/`(같은 조건 정상/고장 파형), `tone/`(861Hz), 단계별 AUC와 평균 스펙트럼 |
+| `outputs/results/` | 결과표: `detector_*/rule_table.csv`(판정 기준 후보별 성능), `rule_cycles.csv`(회차별 경보), `동일설정_raw/`, `주평가_drain/`(회차 단위 모델), `compare_norms.csv`, `confound_check.csv`, `unsupervised/`(비지도 시험 요약·회차별 점수) |
+| `outputs/figures/` | 그림: `detector/`(판정기), `evidence/`(녹음 설정 근거, 같은 조건 짝 비교), `waveforms/`(같은 조건 정상/고장 파형), `tone/`(861Hz), `unsupervised/`(비지도 시험 히스토그램), 단계별 AUC와 평균 스펙트럼 |
