@@ -44,6 +44,7 @@ class Case:
     checks: list[dict] = field(default_factory=list)
     actions: list[dict] = field(default_factory=list)
     messages: list[dict] = field(default_factory=list)
+    sound_alert: dict | None = None  # 소리 감지 알림으로 시작한 상담: 세션 ID·ThinQ 기기 ID·교차 확인 판정
 
     def add_message(self, role: str, text: str) -> None:
         self.messages.append({"role": role, "text": text, "at": now()})

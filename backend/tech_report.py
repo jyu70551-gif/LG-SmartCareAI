@@ -51,6 +51,24 @@ def _agent():
     return module
 
 
+@lru_cache(maxsize=1)
+def _uc2():
+    """as_agent의 소리 감지 리포트 모듈(sound_report, crosscheck).
+    두 모듈은 `agent`라는 이름으로 as_agent/agent.py를 불러오므로, 불러오는 동안만 그 이름을 as_agent 쪽으로 돌려 둔다."""
+    agent = _agent()
+    saved = sys.modules.get("agent")
+    sys.modules["agent"] = agent
+    try:
+        import crosscheck
+        import sound_report
+    finally:
+        if saved is not None:
+            sys.modules["agent"] = saved
+        else:
+            sys.modules.pop("agent", None)
+    return sound_report, crosscheck
+
+
 # ---------------------------------------------------------------- 공식 매뉴얼 근거
 
 def _items(text: str, ref: str) -> list[dict]:
@@ -218,7 +236,33 @@ def to_agent_case(case: Case, store_dir: Path | None = None) -> dict:
     }
 
 
+def _sound_report(case: Case, store_dir: Path | None = None) -> dict:
+    """소리 감지 알림 → 챗봇 → 방문 예약 요청으로 접수된 상담 (backend/sound_service.py)."""
+    sound_report, crosscheck = _uc2()
+    sa = case.sound_alert or {}
+    scenario = sa.get("demo_scenario")
+    # 시연: 시나리오로 소리 기록을 다시 읽는다(시뮬레이터 실시간 진단은 상담 기록에 남긴 sessions).
+    # 실서비스는 smartcare_server API로 sa["session_ids"]를 조회한다.
+    if sa.get("sessions") and sa.get("device_id"):
+        sessions, device = sa["sessions"], sound_report._device(sa["device_id"])
+    elif scenario in sound_report.SCENARIOS:
+        sessions, device = sound_report.SCENARIOS[scenario]()
+    else:
+        raise ValueError("소리 감지 기록을 찾을 수 없어요.")
+    cross = crosscheck.check(sessions, device)
+    req = case.service_request or {}
+    report = sound_report.build(sessions, device, cross=cross, request={
+        "preferred_visit_at": (req.get("preferred_visit_at") or "")[:16].replace("T", " ") or None,
+        "callback_phone": req.get("callback_phone")})
+    report["case_id"] = f"상담 {case.case_id[:8]} · 소리 알림 예약"
+    if store_dir:
+        report["visit_form"] = {"endpoint": f"/tech/{case.case_id}/result", "saved": load_visit(store_dir, case.case_id)}
+    return report
+
+
 def _report(case: Case, store_dir: Path | None = None) -> dict:
+    if case.sound_alert:
+        return _sound_report(case, store_dir)
     agent = _agent()
     data = to_agent_case(case, store_dir)
     if store_dir:
@@ -237,7 +281,7 @@ def technician_html(case: Case, store_dir: Path | None = None) -> str:
 
 
 def clip_bytes(name: str) -> bytes | None:
-    if not re.fullmatch(r"[\w-]{1,80}\.mp3", name):
+    if not re.fullmatch(r"[\w-]{1,80}\.(?:mp3|wav)", name):
         return None
     path = (CLIPS / name).resolve()
     if path.parent != CLIPS.resolve() or not path.exists():

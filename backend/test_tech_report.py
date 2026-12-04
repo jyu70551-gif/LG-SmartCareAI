@@ -108,6 +108,28 @@ class VisitResult(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("100.0%", page)
 
+    def test_sound_alert_booking_opens_uc2_report(self):
+        # 소리 알림 챗봇의 방문 예약 요청이 상담 앱 A/S 접수로 들어오면 같은 /tech/ 주소에서 UC2 리포트가 열린다.
+        sound_report, crosscheck = tech_report._uc2()
+        import sound_service
+        sessions, device = sound_report.SCENARIOS["unbalance"]()
+        cross = crosscheck.check(sessions, device)
+        ctx = {"entry": "sound_alert", "model": device["model"], "sound_session_ids": [s["session"]["id"] for s in sessions],
+               "device_id": device["device_id"], "symptoms": ["자동 소리 감지: 쏠림 충격음 9회 (탈수 단계)"],
+               "report_details": {"symptom_category": "소음·진동"}, "opening": "쏠림 충격음이 감지됐어요.",
+               "triage": {"level": cross["level"], "reason": cross["reason"], "thinq": ["UE 에러"]}}
+        visit_at = (datetime.now(KST) + timedelta(days=2)).strftime("%Y-%m-%dT14:00")
+        case = sound_service.create_case(self.store, ctx, {"preferred_visit_at": visit_at, "callback_phone": "010-1234-5678"}, "unbalance")
+        status, page = self.get(f"/tech/{case.case_id}")
+        self.assertEqual(status, 200)
+        for text in ("소리 + ThinQ 교차 확인", "소리 감지 기록", "010-1234-5678", "id='visit'"):
+            self.assertIn(text, page)
+        status, body = self.post(f"/tech/{case.case_id}/result", {"cause_id": "damper", "parts_replaced": ["DAMPER"],
+                                                                  "reproduced": "yes", "outcome": "fixed"})
+        self.assertEqual(status, 200)
+        with self.assertRaises(ValueError):
+            sound_service.create_case(self.store, {**ctx, "entry": "chat"}, {"preferred_visit_at": visit_at}, "unbalance")
+
     def test_only_submitted_cases_and_valid_ids(self):
         draft = self.case(status="collecting_report")
         status, body = self.post(f"/tech/{draft.case_id}/result", {"cause_id": "other", "cause_text": "x",
