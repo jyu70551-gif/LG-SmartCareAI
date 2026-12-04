@@ -71,6 +71,19 @@ python -m unittest test_agent  # 테스트
 cd ../backend && python -m unittest test_tech_report   # 상담 앱 연결부·방문 결과 테스트
 ```
 
+## UC2 소리 감지 → 기사 리포트·챗봇 연결 (시안)
+
+`smartcare_server`(통합 전 조용민 님 `sound_alert`)의 세션 기록(`GET /api/sessions/{id}`)으로 같은 형식의 기사 리포트를 만들고(`sound_report.py`), 이벤트음이 없는 정상 범위 이탈 경보는 "평소와 다른 세탁기 소리"로, 서버 반복 판정은 "계속됨"으로 다루며, 알림을 누른 고객이 챗봇에 들어왔을 때의 상담 문맥과 추천 질문을 만듭니다(`sound_chat.py`). 같은 기기·같은 세탁의 ThinQ 더미 로그와 교차 확인해(`crosscheck.py`) 소리만 감지면 셀프 점검을, 소리와 ThinQ가 함께 이상이면 방문 예약을 먼저 제안합니다. 원인 후보·추천 질문은 시연용 가정값입니다. 교차 확인 기준값과 소리-ThinQ 대응표는 `data/uc2/crosscheck_rules.json`에 있고, 항목마다 근거(매뉴얼 에러코드 표 / 시연용 가정값)를 적었습니다. 자세한 내용은 `docs/geonwoong-lee/05_uc2_sound_report.md`.
+
+```powershell
+cd as_agent
+python crosscheck.py                 # 시나리오별 판정 (sound_only / corroborated ...)
+python sound_report.py               # out/report_uc2_<coin|bearing|unbalance|inlet|unbalance_once|anomaly_repeat>.html
+python sound_chat.py                 # out/chat_uc2_<시나리오>.html (알림 → 챗봇 첫 화면, 규칙 답변)
+python sound_chat.py --serve         # http://127.0.0.1:8770/uc2_index.html (OpenAI 답변·방문 예약 요청, 최상위 .env의 OPENAI_API_KEY)
+python -m unittest test_sound_report
+```
+
 ## 세탁 단계 소리 분류기 (`sound_model.py`)
 
 - **데이터:** 신뢰도 '높음' 녹음 15개의 10초 클립 5,662개입니다. 단계가 바뀌는 클립은 뺐습니다.

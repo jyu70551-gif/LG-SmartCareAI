@@ -291,7 +291,8 @@ audio,.vbar,.foot details{display:none}.layout{grid-template-columns:1fr 300px}.
 
 STAGE_CLASS = {"급수": "fill", "세탁": "wash", "불림": "soak", "헹굼": "rinse", "배수": "drain", "탈수": "spin"}
 LEVEL = {"긴급": "hi", "높음": "hi", "보통": "mid", "중간": "mid", "낮음": "lo"}
-RESULT = {"unresolved": "해결 안 됨", "tried_failed": "해결 안 됨", "resolved": "해결", "skipped": "건너뜀", "not_done": "안 함"}
+RESULT = {"unresolved": "해결 안 됨", "tried_failed": "해결 안 됨", "resolved": "해결", "skipped": "건너뜀", "not_done": "안 함",
+          "notified": "알림으로 안내함 · 결과 미확인", "unknown": "결과 미확인"}
 
 
 def prob(c):
@@ -467,9 +468,10 @@ def to_html(r):
 
     # 상단 띠: 결론
     top_score = max(min(float(top.get("score") or 0), 1), 0)
+    sound_fact = "<br>".join(f"{e(g['sound'])} {g['repeat_count']}회" for g in r.get("sound_groups") or [])
     part_lines = "<br>".join(e(p["name"]) + (f" × {p['qty']}" if p["qty"] > 1 else "") for p in parts) or "없음"
     hero = (f"<header class='hero'><div class='hero-top'><span class='eb'>기사 방문 전 리포트</span><span class='dot'></span>"
-            f"<span>상담 {e(r['case_id'])}</span>"
+            f"<span>{'' if r.get('source') == 'uc2_sound' else '상담 '}{e(r['case_id'])}</span>"
             + (f"<span class='dot'></span><span>연락처 <b style='color:#fff'>{e(s['callback_phone'])}</b></span>" if s.get("callback_phone") else "")
             + f"<span class='visit'>희망 방문 <b>{e((s['preferred_visit_at'] or '-').replace('T', ' ')[:16])}</b></span></div>"
             "<div class='hero-main'><div>"
@@ -482,7 +484,9 @@ def to_html(r):
             f"<div><span>지참 부품</span><b>{part_lines}</b>"
             + (f"<small class='warn-t'>재고 부족 {len(lack)}건 · 사전 발주</small>" if lack else ("" if parts else "<small>현장 점검 우선</small>")) + "</div>"
             f"<div><span>예상 비용</span><b>{e(cost)}</b><small>보증 {e(w['status'])}</small></div>"
-            f"<div><span>정지 시점</span><b>{e(t['stopped_at'] or '정지 기록 없음')}</b></div>"
+            + (f"<div><span>감지된 소리</span><b>{sound_fact}</b>"
+               f"<small>세탁 {len(r.get('sound_session_ids') or [])}회 기록</small></div>" if r.get("sound_groups")
+               else f"<div><span>정지 시점</span><b>{e(t['stopped_at'] or '정지 기록 없음')}</b></div>")
             + (f"<div><span>사용 기간</span><b>{w['months']}개월</b><small>구매 {e(s.get('purchase_date'))}</small></div>"
                if w["months"] is not None else "<div><span>사용 기간</span><b>구매일 미확인</b><small>현장에서 확인</small></div>")
             + "</div></header>")
@@ -532,15 +536,25 @@ def to_html(r):
                     + (f"<div class='hp'>관련 부품 · {e(hp)}</div>" if hp else "") + "</div>")
     left.append(panel("추정 원인", "".join(hyps), "규칙 기반 · 점수 높은 순", len(hyps)))
 
+    # 왼쪽: 소리 감지 기록 (UC2)
+    if r.get("sound_groups"):
+        st_ko = {"soak": "불림", "inlet": "급수", "wash": "세탁", "spin": "탈수", "unknown": "미확인"}
+        left.append(panel("소리 감지 기록", "<div class='wrap'><table><tr><th>소리</th><th class='num'>감지 횟수</th><th class='num'>세탁 회차</th><th>단계</th></tr>"
+                          + "".join(f"<tr><td><b>{e(g['sound'])}</b></td><td class='num'>{g['repeat_count']}회</td><td class='num'>{g['sessions']}회</td>"
+                                    f"<td>{e(', '.join(st_ko.get(k, k) for k in g['stage_keys']))}</td></tr>" for g in r["sound_groups"])
+                          + "</table></div>", "자동 소리 감지 · 세탁 기록 " + str(len(r.get("sound_session_ids") or [])) + "건"))
+
     # 왼쪽: ThinQ 로그
-    stats = [f"<div>최대 회전<b>{t['max_rpm']:,}rpm</b></div>", f"<div>최대 진동<b>{t['max_vibration_g']:.2f}g</b></div>"]
+    if t.get("max_rpm") is None:
+        left.append(panel("ThinQ 로그", f"<p class='muted' style='margin:0'>아직 연결되지 않음 · {e(t.get('note') or '로그 없음')}</p>"))
+    stats = [] if t.get("max_rpm") is None else [f"<div>최대 회전<b>{t['max_rpm']:,}rpm</b></div>", f"<div>최대 진동<b>{t['max_vibration_g']:.2f}g</b></div>"]
     if t["stopped_at"]:
         stats.append(f"<div class='t-hi'>정지 시점<b>{e(t['stopped_at'])}</b></div>")
-    left.append(panel("ThinQ 로그", "<div class='stats'>" + "".join(stats) + "</div>"
+    if stats: left.append(panel("ThinQ 로그", "<div class='stats'>" + "".join(stats) + "</div>"
                       + _timeline_html(t, r["sound_clips"], e) + _sparkline(t["spin_vibration_trend"])
                       + ("<ul class='evlog'>" + "".join(f"<li><span class='tm'>{int(x['t']) // 60:02d}:{int(x['t']) % 60:02d}</span>"
                                                        f"<span class='st'>{e(x['stage'])}</span><span>{e(x['event'])}</span></li>" for x in t["events"]) + "</ul>"
-                         if t.get("events") else ""), "세탁 코스 · 정지·녹음 위치"))
+                         if t.get("events") else ""), "세탁 코스 · 정지·녹음 위치" + (f" · 소리 감지와 같은 세탁 ({e(t['course_id'])})" if t.get("course_id") else "")))
 
     # 왼쪽: 비용
     money = (f"<div class='kv'><span>보증 <b>{e(w['status'])}</b></span>"
@@ -556,6 +570,13 @@ def to_html(r):
     alerts = []
     if code_c and code_t and code_c != code_t:
         alerts.append(f"<li><b>고객이 말한 코드 {e(code_c)} ≠ ThinQ 기록 {e(code_t)}</b> — ThinQ 기준으로 판단</li>")
+    tri = r.get("triage") or {}
+    if tri.get("level") == "corroborated":
+        basis = {"manual": "대응 근거: 매뉴얼 에러코드 표", "assumption": "대응 근거: 시연용 가정값"}.get(tri.get("basis"))
+        alerts.append(f"<li><b>소리 + ThinQ 교차 확인</b> — {e(tri['reason'].split(': ', 1)[-1])}"
+                      + (f" <small>({basis})</small>" if basis else "") + "</li>")
+    elif tri.get("level") == "sound_only":
+        alerts.append(f"<li><b>소리만 감지</b> — {e(tri['reason'])}. 녹음을 먼저 들어 오탐인지 확인</li>")
     for f in r["revisit"]["flags"]:
         head, _, tail = f.partition(" → ")
         alerts.append(f"<li><b>{e(head)}</b>" + (f" — {e(tail)}" if tail else "") + "</li>")
@@ -578,6 +599,8 @@ def to_html(r):
     right.append(panel("고객 증상", sym, "고객 표현 그대로"))
     if r["sound_clips"]:
         def match(c):
+            if c.get("stage_text"):
+                return f"<span class='hold'>{e(c['stage_text'])}</span>"
             if c["stage_match"] is None:
                 return "<span class='hold'>판정 보류</span>"
             return "<span class='ok'>단계 일치</span>" if c["stage_match"] else "<span class='bad'>단계 불일치</span>"
@@ -585,7 +608,7 @@ def to_html(r):
                         f"<div class='meta'>{e(c['pattern'])}</div>{player(c['clip'])}</div>" for c in r["sound_clips"])
     else:
         clips = "<p class='muted'>녹음 없음 (트리거 없음 또는 고객 미동의)</p>"
-    right.append(panel("녹음", clips, "시연용 공개 녹음" if r["sound_clips"] else "", len(r["sound_clips"])))
+    right.append(panel("녹음", clips, ("소리 감지 녹음 구간" if r.get("source") == "uc2_sound" else "시연용 공개 녹음") if r["sound_clips"] else "", len(r["sound_clips"])))
     hist = r["revisit"]["history"]
     right.append(panel("같은 기기 이전 상담", "<ul class='hist'>" + "".join(
         f"<li><span class='d'>{e(x['date'])}</span> · {e(x['code']) if x.get('code') not in (None, '', '-') else '코드 없음'} · {e(' / '.join(x['symptoms']))}<span class='r'>{e(x['visit_result'])}</span></li>"
