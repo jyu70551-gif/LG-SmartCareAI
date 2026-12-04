@@ -1,0 +1,294 @@
+{
+  "architecture": "baseline",
+  "version": "logmel-cnn-v1-b2487000fc",
+  "weights_sha256": "b2487000fc6f6e5136d656b2eb196adec3307b6e344c21650cb4ffa7da047425",
+  "classes": [
+    "inlet",
+    "wash",
+    "soak",
+    "spin"
+  ],
+  "feature_config": {
+    "sample_rate": 16000,
+    "n_fft": 1024,
+    "hop_length": 320,
+    "n_mels": 64,
+    "f_min": 20,
+    "f_max": 8000,
+    "log_eps": 1e-06,
+    "time_pool": 2
+  },
+  "temperature": 1.353010160301253,
+  "threshold": 0.5,
+  "target_validation_precision": 0.98,
+  "validation_coverage": 0.998533724340176,
+  "validation_accepted_accuracy": 0.9823788546255506,
+  "validation_nll_before": 0.12862528860569,
+  "validation_nll_after": 0.11604797840118408,
+  "note": "Validation-based threshold; not a guarantee of deployment accuracy.",
+  "test_metrics": {
+    "accuracy": 0.9753787878787878,
+    "macro_f1": 0.9705939975763715,
+    "confusion": [
+      [
+        207,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        425,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        240,
+        3
+      ],
+      [
+        0,
+        1,
+        14,
+        158
+      ]
+    ],
+    "n": 1056,
+    "per_class": {
+      "inlet": {
+        "precision": 1.0,
+        "recall": 0.971830985915493,
+        "f1": 0.9857142857142858,
+        "support": 213
+      },
+      "wash": {
+        "precision": 0.9815242494226328,
+        "recall": 0.9976525821596244,
+        "f1": 0.9895227008149011,
+        "support": 426
+      },
+      "soak": {
+        "precision": 0.9448818897637795,
+        "recall": 0.9836065573770492,
+        "f1": 0.9638554216867471,
+        "support": 244
+      },
+      "spin": {
+        "precision": 0.9753086419753086,
+        "recall": 0.9132947976878613,
+        "f1": 0.9432835820895523,
+        "support": 173
+      }
+    },
+    "selective_coverage": 0.9895833333333334,
+    "selective_accuracy": 0.9789473684210527,
+    "per_recording": {
+      "180304_underwear1.8kg.mp3": {
+        "accuracy": 0.9802955665024631,
+        "macro_f1": 0.9729686242960579,
+        "confusion": [
+          [
+            71,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            167,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            109,
+            3
+          ],
+          [
+            0,
+            0,
+            5,
+            51
+          ]
+        ],
+        "n": 406,
+        "per_class": {
+          "inlet": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 71
+          },
+          "wash": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 167
+          },
+          "soak": {
+            "precision": 0.956140350877193,
+            "recall": 0.9732142857142857,
+            "f1": 0.9646017699115044,
+            "support": 112
+          },
+          "spin": {
+            "precision": 0.9444444444444444,
+            "recall": 0.9107142857142857,
+            "f1": 0.9272727272727271,
+            "support": 56
+          }
+        }
+      },
+      "180316towel quilt2.4KG.mp3": {
+        "accuracy": 0.9669211195928753,
+        "macro_f1": 0.9604390231977393,
+        "confusion": [
+          [
+            64,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            165,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            98,
+            0
+          ],
+          [
+            0,
+            1,
+            6,
+            53
+          ]
+        ],
+        "n": 393,
+        "per_class": {
+          "inlet": {
+            "precision": 1.0,
+            "recall": 0.927536231884058,
+            "f1": 0.9624060150375939,
+            "support": 69
+          },
+          "wash": {
+            "precision": 0.9649122807017544,
+            "recall": 0.9939759036144579,
+            "f1": 0.9792284866468842,
+            "support": 166
+          },
+          "soak": {
+            "precision": 0.9423076923076923,
+            "recall": 1.0,
+            "f1": 0.9702970297029703,
+            "support": 98
+          },
+          "spin": {
+            "precision": 0.9814814814814815,
+            "recall": 0.8833333333333333,
+            "f1": 0.9298245614035088,
+            "support": 60
+          }
+        }
+      },
+      "ordinary clothes-75X37t.mp3": {
+        "accuracy": 0.980544747081712,
+        "macro_f1": 0.9745738165584092,
+        "confusion": [
+          [
+            72,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            93,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            33,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            54
+          ]
+        ],
+        "n": 257,
+        "per_class": {
+          "inlet": {
+            "precision": 1.0,
+            "recall": 0.9863013698630136,
+            "f1": 0.993103448275862,
+            "support": 73
+          },
+          "wash": {
+            "precision": 0.9789473684210527,
+            "recall": 1.0,
+            "f1": 0.9893617021276596,
+            "support": 93
+          },
+          "soak": {
+            "precision": 0.9166666666666666,
+            "recall": 0.9705882352941176,
+            "f1": 0.9428571428571428,
+            "support": 34
+          },
+          "spin": {
+            "precision": 1.0,
+            "recall": 0.9473684210526315,
+            "f1": 0.972972972972973,
+            "support": 57
+          }
+        }
+      }
+    }
+  },
+  "training_recordings": [
+    "180227_1821.mp3",
+    "180303_Thick coat2.3kg.mp3",
+    "180305_quilt cover2.65kg.mp3",
+    "180306_quilt cover1.3kg.mp3",
+    "180311cotton sweater pants2KG.mp3",
+    "180313_quilt cover2KG.mp3",
+    "180318_cotton sweater pants1.5KG.mp3",
+    "ordinary clothes-53NLo3.mp3",
+    "ordinary clothes-Pd3iIb.mp3",
+    "ordinary clothes.mp3"
+  ],
+  "validation_recordings": [
+    "180309 sheet1kg.mp3",
+    "ordinary clothes-sOjhQ5.mp3"
+  ],
+  "test_recordings": [
+    "180304_underwear1.8kg.mp3",
+    "180316towel quilt2.4KG.mp3",
+    "ordinary clothes-75X37t.mp3"
+  ],
+  "training_config": {
+    "epochs": 24,
+    "batch": 48,
+    "threads": 4,
+    "seed": 20261127
+  },
+  "unsupported": [
+    "transition",
+    "ended",
+    "unseen_machine_domain"
+  ],
+  "label_limitations": "Dataset stage labels include pseudo-labels; agreement is not independently measured real-device accuracy."
+}

@@ -1,0 +1,63 @@
+{
+  "source_url": "https://www.lge.co.kr/support/solutions-20153555369746",
+  "source_title": "LG 일반세탁기 작동 중 소음 종류와 해결 방법",
+  "checked_date": "2026-11-26",
+  "scope": "LG 일반세탁기 안내. 다른 구조의 세탁기에 그대로 적용한다고 단정하지 않는다.",
+  "general": "목록에 없거나 지나치게 큰 소리는 LG전자 상담센터에 점검을 문의한다. 소리 분류만으로 고장을 확정하지 않는다.",
+  "events": {
+    "inlet_hiss": {
+      "sound": "급수 물소리",
+      "coverage": "direct",
+      "possible_causes": "급수 수압, 호스 굽힘이나 이물, 필터 오염",
+      "actions": "평소보다 크게 느껴지면 수압을 낮추고 급수호스와 필터 상태를 확인한다."
+    },
+    "unbalance_knock": {
+      "sound": "쏠림 충격음",
+      "coverage": "direct",
+      "possible_causes": "세탁물 편중",
+      "actions": "일시정지하고 통이 멈추면 세탁물을 고르게 정리한다. 이불은 한 장씩 이불 코스를 사용한다."
+    },
+    "rattle_buzz": {
+      "sound": "덜덜 떨림음",
+      "coverage": "direct",
+      "possible_causes": "호스나 전원선, 주변 물건의 본체 접촉 또는 수평 불량",
+      "actions": "본체에 닿는 호스와 주변 물건을 정리하고 수평 상태를 확인한다."
+    },
+    "coin_hits": {
+      "sound": "금속 충돌음",
+      "coverage": "direct",
+      "possible_causes": "지퍼나 단추, 동전의 세탁통 접촉",
+      "actions": "일시정지하고 통이 멈추면 세탁물을 꺼내 통 안의 이물을 확인한다."
+    },
+    "snag_squeal": {
+      "sound": "끽끽 마찰음",
+      "coverage": "direct",
+      "possible_causes": "세탁통 구멍이나 세탁판에 걸린 이물",
+      "actions": "일시정지하고 통이 멈추면 세탁물을 꺼내 이물을 확인한다."
+    },
+    "bearing_wear": {
+      "sound": "평소와 다른 회전음",
+      "coverage": "general_only",
+      "possible_causes": "이 페이지에 베어링 고장 진단 근거 없음",
+      "actions": "원인을 단정하지 않고 소리가 지나치게 크거나 안내에 해당하지 않으면 LG전자에 점검을 문의한다."
+    },
+    "door_lock": {
+      "sound": "도어 잠금음",
+      "coverage": "direct",
+      "possible_causes": "도어 잠금장치 동작",
+      "actions": "정상 동작음으로 설명한다."
+    },
+    "door_unlock": {
+      "sound": "도어 해제음",
+      "coverage": "direct",
+      "possible_causes": "도어 잠금장치 해제",
+      "actions": "정상 동작음으로 설명한다."
+    },
+    "gear_click": {
+      "sound": "기어 작동음",
+      "coverage": "direct",
+      "possible_causes": "무게 감지를 위한 기어 동작",
+      "actions": "일반적으로 정상음이다. 소리가 매우 크거나 회전하지 않고 오류가 발생하면 점검을 문의한다."
+    }
+  }
+}
