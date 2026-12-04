@@ -7,6 +7,7 @@
 ThinQ 로그·이상음 특징·재고는 더미 (thinq_log.py, sound.py, diagnose.py 참고).
 """
 import html
+import re
 import json
 import os
 
@@ -96,6 +97,7 @@ def build_report(case, log, snd, dx, sim, hist):
             "urgency": dx["urgency"], "urgency_reason": dx["urgency_reason"],
             "top_cause": dx["hypotheses"][0]["cause"], "top_confidence": dx["hypotheses"][0]["confidence"],
             "preferred_visit_at": req.get("preferred_visit_at"),
+            "callback_phone": req.get("callback_phone"), "purchase_date": case.get("purchase_date"),
         },
         "self_fix_tried": tried,
         "thinq": {
@@ -121,106 +123,170 @@ def build_report(case, log, snd, dx, sim, hist):
 
 
 # ---------------------------------------------------------------- HTML
-# 정비 작업지시서처럼 읽히도록: 결론 → 주의 → 원인 근거 → 현장 순서 → 로그·소리 → 비용.
-# 색은 긴급도·경고에만 쓰고, 나머지는 선과 굵기로 위계를 만든다.
+# 작업지시서형: 상단 띠에 결론(원인·긴급도·부품·비용), 왼쪽은 할 일(현장 순서·원인·로그·비용), 오른쪽은 참고(경고·고객·녹음·이력).
+# 색은 긴급도·경고에만 쓴다. 매뉴얼 출처·가정 표시는 화면에서 빼고 JSON과 맨 아래 한 줄에만 남긴다.
 CSS = """
-:root{--ink:#16181b;--ink2:#3b3f45;--sub:#6b7078;--line:#e4e5e8;--line2:#c9ccd1;--bg:#fff;--soft:#f6f6f7;
---hi:#b3261e;--hi-bg:#fbeceb;--mid:#a15c00;--mid-bg:#fdf3e4;--lo:#2f6b3f;--lo-bg:#ebf4ed;
---s-fill:#b9cde0;--s-wash:#8fa9c4;--s-soak:#d5dbe2;--s-rinse:#a9c3b4;--s-drain:#c9b79b;--s-spin:#4f6378;--s-etc:#dfe1e4}
-@media (prefers-color-scheme:dark){:root{--ink:#eceef1;--ink2:#c8ccd2;--sub:#9aa0a8;--line:#2e3136;--line2:#454a52;--bg:#141619;--soft:#1c1f23;
---hi:#ff8a80;--hi-bg:#3a1f1d;--mid:#f0b45c;--mid-bg:#382a14;--lo:#86c99a;--lo-bg:#1b2e21;
---s-fill:#3c5168;--s-wash:#4f6a86;--s-soak:#2c333b;--s-rinse:#3e5a4a;--s-drain:#5b4e3a;--s-spin:#9db3c9;--s-etc:#2a2d31}}
+:root{--ink:#111827;--ink2:#374151;--sub:#6b7280;--line:#e5e7eb;--line2:#d1d5db;--page:#eef1f5;--card:#fff;--soft:#f5f7fa;
+--navy:#0f2742;--navy2:#1b3a5c;--on-navy:#e8eef6;--on-navy2:#9fb3c8;--accent:#2f6fed;
+--hi:#d92d20;--hi-bg:#fef3f2;--hi-line:#fecdca;--mid:#b54708;--mid-bg:#fffaeb;--mid-line:#fedf89;--lo:#067647;--lo-bg:#ecfdf3;--lo-line:#abefc6;
+--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+--s-fill:#bfd3ea;--s-wash:#8eaed3;--s-soak:#dbe3ec;--s-rinse:#a8cbb8;--s-drain:#d4c09f;--s-spin:#34557a;--s-etc:#e3e7ec}
+@media (prefers-color-scheme:dark){:root{--ink:#f3f4f6;--ink2:#d1d5db;--sub:#9ca3af;--line:#2a3039;--line2:#3b4350;--page:#0b0e12;--card:#151a21;--soft:#1b2129;
+--navy:#0c1e33;--navy2:#16304d;--accent:#7aa7ff;--hi:#ff7b72;--hi-bg:#2d1615;--hi-line:#5c2421;--mid:#f5b54a;--mid-bg:#2b2112;--mid-line:#5a4318;
+--lo:#5fd38d;--lo-bg:#10261a;--lo-line:#1e4a31;--shadow:none;
+--s-fill:#2f4a68;--s-wash:#456a92;--s-soak:#26303b;--s-rinse:#355a47;--s-drain:#5b4b33;--s-spin:#9db8d6;--s-etc:#222831}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif;
--webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-main{max-width:920px;margin:0 auto;padding:28px 20px 56px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--sub);
-border-bottom:2px solid var(--ink);padding-bottom:8px}
-.top strong{color:var(--ink);font-size:14px;letter-spacing:.02em}
-h1{font-size:26px;line-height:1.3;margin:18px 0 2px;letter-spacing:-.01em}
-.lead{color:var(--ink2);margin:0}
-.verdict{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;margin-top:20px;border:1px solid var(--line2);border-left-width:6px}
-.verdict.u-hi{border-left-color:var(--hi)}.verdict.u-mid{border-left-color:var(--mid)}.verdict.u-lo{border-left-color:var(--lo)}
-.verdict>div{padding:14px 16px;border-left:1px solid var(--line)}.verdict>div:first-child{border-left:0}
-.lbl{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
-.big{font-size:20px;font-weight:700;line-height:1.35}.mid-t{font-size:16px;font-weight:700}
-.u-text{font-weight:700}.u-hi .u-text,.t-hi{color:var(--hi)}.u-mid .u-text,.t-mid{color:var(--mid)}.u-lo .u-text,.t-lo{color:var(--lo)}
-.small{font-size:13px;color:var(--ink2)}.muted{color:var(--sub);font-size:13px}
-.tag{display:inline-block;font-size:11px;line-height:1;padding:3px 5px;border:1px solid var(--line2);color:var(--sub);border-radius:3px;
-vertical-align:2px;margin-left:4px;font-weight:500;white-space:nowrap}
-.tag.src{min-width:34px;text-align:center;margin:0 8px 0 0}
-.alert{margin-top:16px;border:1px solid var(--hi);background:var(--hi-bg);padding:12px 16px}
-.alert h3{margin:0 0 6px;font-size:14px;color:var(--hi)}
-.alert ul{margin:0;padding-left:18px}.alert li{margin:3px 0}.alert li b{color:var(--ink)}
-.dont{margin-top:16px;border:1px solid var(--mid);background:var(--mid-bg);padding:12px 16px}
-.dont h3{margin:0 0 6px;font-size:14px;color:var(--mid)}
-.dont ul{margin:0;padding-left:18px}
-h2{display:flex;align-items:baseline;gap:10px;font-size:17px;margin:36px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
-h2 .no{font-size:13px;color:var(--sub);font-weight:600;min-width:20px}
-h2 .aside{margin-left:auto;font-size:12px;font-weight:400;color:var(--sub)}
-.hyp{display:grid;grid-template-columns:28px 1fr 150px;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
-.hyp:last-child{border-bottom:0}
-.rank{font-size:20px;font-weight:700;color:var(--sub);line-height:1.3}.hyp.first .rank{color:var(--ink)}
-.hyp h3{margin:0;font-size:16px}.hyp.first h3{font-size:18px}
-.hyp ul{list-style:none;margin:8px 0 6px;padding:0}.hyp li{display:flex;align-items:baseline;margin:4px 0;font-size:14px}
-.score{align-self:start;text-align:right}
-.bar{height:6px;background:var(--line);margin-top:6px}.bar i{display:block;height:100%;background:var(--ink2)}
-.hyp.first .bar i{background:var(--ink)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;font-weight:600;color:var(--sub);border-bottom:1px solid var(--line2);white-space:nowrap}
-td.num,th.num{text-align:right}tr.total td{border-top:2px solid var(--ink);font-weight:700}
-.wrap{overflow-x:auto}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif;
+-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+/* 상단 띠 */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#13314f 100%);color:var(--on-navy);margin:16px 0 0;border-radius:18px;overflow:hidden;
+box-shadow:0 8px 24px rgba(15,39,66,.18)}
+.hero-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:14px 28px;font-size:12px;color:var(--on-navy2);
+border-bottom:1px solid rgba(255,255,255,.07)}
+.hero-top .eb{font-weight:800;letter-spacing:.06em;color:#fff}
+.hero-top .dot{width:3px;height:3px;border-radius:50%;background:var(--on-navy2)}
+.hero-top .visit{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px}
+.hero-top .visit b{color:#fff;font-size:14px}
+.hero-main{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:center;padding:22px 28px 24px}
+.model{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--on-navy2)}
+.model b{color:#fff;font-size:15px;font-weight:700;letter-spacing:.02em}
+.code{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;background:#fff;color:var(--navy);font-weight:900;font-size:13px}
+.cl{margin-top:16px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--on-navy2)}
+.cause{font-size:30px;line-height:1.22;font-weight:900;color:#fff;margin-top:4px;letter-spacing:-.01em}
+.conf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--on-navy2)}
+.conf .cp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:12px}
+.conf .cp i{display:inline-block;width:56px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.conf .cp i s{display:block;height:100%;background:#7fb0ff;border-radius:3px}
+.urg{border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.urg span{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--on-navy2)}
+.urg span::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.urg b{display:block;font-size:28px;line-height:1.2;font-weight:900;margin:6px 0 4px;color:#fff}
+.urg small{display:block;font-size:12px;line-height:1.5;color:var(--on-navy2)}
+.urg.u-hi{background:rgba(240,68,56,.16);border-color:rgba(253,162,155,.45)}.urg.u-hi span,.urg.u-hi b{color:#ffb4ab}
+.urg.u-mid{background:rgba(247,144,9,.14);border-color:rgba(254,200,75,.4)}.urg.u-mid span,.urg.u-mid b{color:#fec84b}
+.urg.u-lo{background:rgba(23,178,106,.14);border-color:rgba(117,224,167,.4)}.urg.u-lo span,.urg.u-lo b{color:#75e0a7}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:rgba(0,0,0,.18)}
+.facts>div{padding:14px 28px 16px}.facts>div+div{border-left:1px solid rgba(255,255,255,.07)}
+.facts span{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--on-navy2)}
+.facts b{display:block;color:#fff;font-size:15px;font-weight:700;margin-top:4px;line-height:1.4}
+.facts small{display:block;font-size:12px;color:var(--on-navy2);margin-top:2px}.facts .warn-t{color:#ffb4ab;font-weight:600}
+/* 본문 2단 */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:18px;align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+.panel{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;min-width:0;border:1px solid var(--line)}
+.ph{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.ph h2{margin:0;font-size:15px;font-weight:800}
+.ph .n{font-size:12px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:1px 8px}
+.ph .aside{margin-left:auto;font-size:12px;color:var(--sub)}
+.notice{border-radius:14px;padding:14px 16px;border:1px solid}
+.notice h3{margin:0 0 6px;font-size:13px;font-weight:800}
+.notice ul{margin:0;padding-left:18px}.notice li{margin:4px 0;font-size:13px}
+.n-hi{background:var(--hi-bg);border-color:var(--hi-line)}.n-hi h3{color:var(--hi)}
+.n-mid{background:var(--mid-bg);border-color:var(--mid-line)}.n-mid h3{color:var(--mid)}
+/* 현장 점검: 선으로 이은 단계 */
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
-.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
-.steps li::before{content:counter(s);flex:0 0 26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;
-display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
-.steps input{margin:5px 0 0 auto;width:18px;height:18px;flex:0 0 auto}
-.repro{margin-top:14px;padding:12px 16px;background:var(--soft);border-left:3px solid var(--ink2)}
-.repro b{display:block;font-size:13px;margin-bottom:4px}.repro ul{margin:0;padding-left:18px}
-.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:4px 0 14px}
-.stats div{font-size:13px;color:var(--sub)}.stats b{display:block;font-size:18px;color:var(--ink)}
-.stats .t-hi b{color:var(--hi)}
-.tl{position:relative;margin:58px 0 6px}
-.track{position:relative;height:30px;background:var(--s-etc)}
-.seg{position:absolute;top:0;bottom:0;border-right:1px solid var(--bg);font-size:11px;color:var(--ink);
+.steps>li{counter-increment:s;position:relative;display:grid;grid-template-columns:1fr 22px;gap:12px;padding:0 0 18px 44px}
+.steps>li:last-child{padding-bottom:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;
+display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.steps>li::after{content:'';position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.basic::before{background:var(--accent)}
+.steps b.q{font-size:15px;font-weight:700}
+.steps>li>input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--navy)}
+.br{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline;margin-top:6px;font-size:14px;color:var(--ink2);line-height:1.5}
+.br .k{font-size:11px;font-weight:800;padding:2px 0;border-radius:5px;text-align:center}
+.br.y .k{background:var(--lo-bg);color:var(--lo)}.br.n .k{background:var(--soft);color:var(--sub)}
+.br.y b{color:var(--ink);font-weight:700}.br .to{color:var(--sub);margin:0 4px}
+.steps details{margin-top:6px}.steps details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600}
+.evlog{margin:12px 0 0;padding:0;list-style:none;font-size:13px}.evlog li{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+.evlog .tm{font-weight:800;min-width:44px;font-variant-numeric:tabular-nums}.evlog .st{color:var(--sub);min-width:36px}
+.hyp.low h3{font-size:14px;font-weight:600;color:var(--ink2)}.hyp.low{padding:8px 0}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--sub);margin-left:6px;vertical-align:2px}
+.sub{margin:6px 0 0;padding:10px 12px 10px 28px;background:var(--soft);border-radius:10px;font-size:13px;color:var(--ink2)}.sub li{margin:2px 0}
+.repro{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:13px}
+.repro b{display:block;margin-bottom:2px}.repro ul{margin:0;padding-left:18px}
+/* 원인 순위 */
+.hyp{display:grid;grid-template-columns:32px 1fr auto;gap:2px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ph+.hyp{border-top:0;padding-top:0}
+.rk{grid-row:1/span 3;align-self:start;width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--sub);font-weight:800;
+display:flex;align-items:center;justify-content:center}
+.hyp.first .rk{background:var(--navy);color:#fff}
+.hyp h3{margin:0;font-size:15px}.hyp.first h3{font-size:16px}
+.meter{grid-column:2/4;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--line2);border-radius:4px}
+.hyp.first .bar i{background:var(--accent)}
+.meter em{font-style:normal;font-size:12px;color:var(--sub);min-width:30px;text-align:right}
+.ev{grid-column:2/4;margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink2)}.ev li{margin:2px 0;padding-left:12px;position:relative}
+.ev li::before{content:'';position:absolute;left:0;top:.65em;width:5px;height:5px;border-radius:50%;background:var(--line2)}
+.ev li.con{color:var(--sub)}.ev li.con::before{background:transparent;border:1px solid var(--sub)}
+.hp{grid-column:2/4;font-size:12px;color:var(--sub);margin-top:4px}
+details.more{grid-column:2/4;margin-top:2px}details.more summary{cursor:pointer;font-size:12px;color:var(--accent);font-weight:600}details.more .ev{margin-top:2px}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--ink2)}
+.p-hi{background:var(--hi-bg);color:var(--hi)}.p-mid{background:var(--mid-bg);color:var(--mid)}.p-lo{background:var(--lo-bg);color:var(--lo)}
+.t-hi{color:var(--hi)}.t-mid{color:var(--mid)}.t-lo{color:var(--lo)}
+/* 오른쪽 칸 */
+.quote{margin:0;padding:0;list-style:none}.quote li{background:var(--soft);border-radius:12px 12px 12px 4px;padding:9px 12px;margin:0 0 8px;font-size:14px}
+.clip{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.ph+.clip{border-top:0;padding-top:0}
+.clip .tm{font-weight:900;font-size:16px;color:var(--navy)}@media (prefers-color-scheme:dark){.clip .tm{color:var(--accent)}}
+.clip .why{font-weight:700;font-size:13px;align-self:center}
+.clip .meta,.clip audio,.clip .file{grid-column:1/-1}
+.clip .meta{font-size:12px;color:var(--sub)}
+audio{width:100%;height:32px;display:block;margin-top:4px}
+.file{font-size:11px;color:var(--sub)}
+.hist{margin:0;padding:0;list-style:none}.hist li{padding:8px 0;border-top:1px solid var(--line);font-size:13px}.hist li:first-child{border-top:0;padding-top:0}
+.hist .d{font-weight:700}.hist .r{display:block;font-weight:600;color:var(--ink)}
+.ok{color:var(--lo);font-weight:700}.bad{color:var(--hi);font-weight:800}.hold{color:var(--sub)}
+.muted{color:var(--sub);font-size:13px}.small{font-size:13px;color:var(--ink2)}
+/* ThinQ 로그 */
+.stats{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0 0 4px}
+.stats div{font-size:12px;color:var(--sub)}.stats b{display:block;font-size:18px;color:var(--ink);font-weight:800}.stats .t-hi b{color:var(--hi)}
+.tl{position:relative;margin:54px 0 4px}
+.track{position:relative;height:28px;background:var(--s-etc);border-radius:6px;overflow:visible}
+.seg{position:absolute;top:0;bottom:0;border-right:2px solid var(--card);font-size:11px;font-weight:600;color:var(--ink);
 display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
-.st-spin{color:#fff}@media (prefers-color-scheme:dark){.st-spin{color:#141619}}
+.st-spin{color:#fff}@media (prefers-color-scheme:dark){.st-spin{color:#0b0e12}}
 .st-fill{background:var(--s-fill)}.st-wash{background:var(--s-wash)}.st-soak{background:var(--s-soak)}
 .st-rinse{background:var(--s-rinse)}.st-drain{background:var(--s-drain)}.st-spin{background:var(--s-spin)}
-.mk{position:absolute;top:-24px;bottom:-4px;width:0;border-left:2px solid var(--ink)}
-.mk span{position:absolute;top:0;left:3px;font-size:11px;white-space:nowrap;color:var(--ink);font-weight:600}
-.mk.stop{border-left-color:var(--hi)}.mk.stop span{color:var(--hi)}
-.mk.end span{left:auto;right:3px}
-td.nw{white-space:nowrap}
-.tag.off{border-color:var(--lo);color:var(--lo)}
-.against{margin:4px 0 6px;padding:6px 10px;border-left:2px solid var(--line2)}
-.against b{font-size:12px;color:var(--sub);font-weight:600}.against ul{margin:2px 0 0}.against li{color:var(--sub)}
-.stp{flex:1}.stp b{font-weight:600}.br{font-size:13px;color:var(--ink2);margin-top:3px}
-.br .yes{font-weight:600;color:var(--ink)}.br .no2{color:var(--sub)}
-.vform{border:1px solid var(--line2);padding:6px 16px 14px}
-.vform fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:10px 0}
-.vform legend{font-size:12px;color:var(--sub);font-weight:600;padding:0;margin-bottom:6px;float:left;width:100%}
-.opt{display:inline-flex;align-items:center;gap:6px;margin:3px 16px 3px 0;font-size:14px}
-.vform input[type=text],.vform textarea{width:100%;margin-top:6px;padding:7px 9px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
-.vbar{display:flex;align-items:center;gap:14px;padding-top:12px}
-.vbar button{font:inherit;font-weight:700;padding:9px 18px;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
-.vmsg{font-size:13px;color:var(--sub)}.vmsg.ok{color:var(--lo)}.vmsg.bad{color:var(--hi)}
+.mk{position:absolute;top:-24px;bottom:-4px;width:0;border-left:2px dashed var(--ink2)}
+.mk span{position:absolute;top:0;left:4px;font-size:11px;white-space:nowrap;color:var(--ink2);font-weight:700}
+.mk.stop{border-left:2px solid var(--hi)}.mk.stop span{color:var(--hi)}.mk.end span{left:auto;right:4px}
 .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:4px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--sub);margin-top:8px}
-.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
-.trend{display:flex;align-items:center;gap:16px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.trend svg{flex:0 0 auto}.trend .val{font-size:13px;color:var(--ink2)}
-.ok{color:var(--lo);font-weight:600}.bad{color:var(--hi);font-weight:700}.hold{color:var(--sub)}
-audio{width:200px;height:32px;display:block}
-.file{font-size:11px;color:var(--sub);margin-top:2px}
-.brief{margin-top:16px;padding:10px 14px;background:var(--soft);font-size:13px;color:var(--ink2)}
-.brief summary{cursor:pointer;color:var(--sub);font-size:12px}.brief div{margin-top:4px}
-.note{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
-@media (max-width:720px){.verdict{grid-template-columns:1fr 1fr}.verdict>div{border-left:0;border-top:1px solid var(--line)}
-.verdict>div:first-child{grid-column:1/-1;border-top:0}.hyp{grid-template-columns:24px 1fr}.score{grid-column:2;text-align:left}}
-@media print{:root{--bg:#fff}body{font-size:12px}main{max-width:none;padding:0}audio{display:none}.brief{display:none}.vbar{display:none}
-h2{break-after:avoid}.hyp,.steps li,tr{break-inside:avoid}.alert,.dont,.verdict{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11px;color:var(--sub);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.trend{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.trend svg{flex:0 0 auto;color:var(--accent)}.trend .val{font-size:13px;color:var(--ink2)}.trend .lbl{display:block;font-size:12px;color:var(--sub)}
+/* 표 */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}
+td.num,th.num{text-align:right}td.nw{white-space:nowrap}tr.total td{font-weight:800}
+.wrap{overflow-x:auto}
+.kv{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:0 0 10px;color:var(--sub)}.kv b{color:var(--ink)}
+/* 방문 결과 */
+.full{margin-top:16px}
+.vform fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:10px 0}
+.vform legend{font-size:12px;color:var(--sub);font-weight:700;padding:0;margin-bottom:6px;float:left;width:100%}
+.opt{display:inline-flex;align-items:center;gap:6px;margin:3px 8px 3px 0;font-size:14px;padding:5px 10px;border:1px solid var(--line2);border-radius:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--navy);background:var(--soft);font-weight:700}
+.opt input{accent-color:var(--navy);margin:0}
+.vform input[type=text],.vform textarea{width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.vbar{display:flex;align-items:center;gap:14px;padding-top:14px}
+.vbar button{font:inherit;font-weight:800;padding:10px 20px;background:var(--navy);color:#fff;border:0;border-radius:10px;cursor:pointer}
+.vmsg{font-size:13px;color:var(--sub)}.vmsg.ok{color:var(--lo)}.vmsg.bad{color:var(--hi)}
+.foot{margin-top:16px;font-size:12px;color:var(--sub)}.foot summary{cursor:pointer}.foot div{margin-top:3px}
+/* KPI 페이지 등 다른 페이지가 쓰는 기본 요소 */
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--sub);padding:20px 0 8px;border-bottom:2px solid var(--ink)}
+.top strong{color:var(--ink)}h1{font-size:22px;margin:14px 0 0}
+@media (max-width:960px){.layout{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.facts>div:nth-child(3){border-left:0}.facts>div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.07)}}
+@media (max-width:640px){.hero-top,.hero-main{padding-left:18px;padding-right:18px}.facts>div{padding-left:18px;padding-right:18px}
+.hero-main{grid-template-columns:1fr;gap:16px}.cause{font-size:24px}.hero-top .visit{margin-left:0}}
+@media print{:root{--page:#fff;--shadow:none}body{font-size:12px}main{max-width:none;padding:0}.hero{margin:0;border-radius:0}
+audio,.vbar,.foot details{display:none}.layout{grid-template-columns:1fr 300px}.panel,.notice{break-inside:avoid}
+.hero,.urg,.notice,.pill,.steps>li::before,.rk,.bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
 
 STAGE_CLASS = {"급수": "fill", "세탁": "wash", "불림": "soak", "헹굼": "rinse", "배수": "drain", "탈수": "spin"}
@@ -236,8 +302,8 @@ def player(name):
     """out/clips 에 원본 클립이 있으면 재생 버튼, 없으면 파일명."""
     if os.path.exists(os.path.join(OUT, "clips", name)):
         src = html.escape("clips/" + name, quote=True)
-        return f"<audio controls preload='none' src='{src}'></audio><div class='file'>{html.escape(name)}</div>"
-    return f"<div class='file'>{html.escape(name)}</div>"
+        return f"<audio controls preload='none' src='{src}' title='{html.escape(name, quote=True)}'></audio>"
+    return "<div class='file'>재생 파일 없음</div>"
 
 
 def _sec(mmss):
@@ -267,6 +333,11 @@ def _source(text):
     return "로그", text
 
 
+def _plain(text):
+    """화면용: 매뉴얼 문서번호·쪽수 표기를 뺀다 (JSON에는 그대로 남는다)."""
+    return re.sub(r"\s*\([^()]*PDF[^()]*\)", "", text).strip()
+
+
 def _timeline_html(t, clips, e):
     segs = _segments(t["course_stages"])
     if not segs:
@@ -288,7 +359,7 @@ def _timeline_html(t, clips, e):
     # 가까운 표시끼리는 라벨을 한 줄씩 위로 올려 겹치지 않게 한다.
     marks, last, tier = [], None, 0
     for at, label, cls in sorted(pins, key=lambda p: (p[0], p[2] == " stop")):
-        tier = tier + 1 if last is not None and at - last < end * 0.06 else 0
+        tier = tier + 1 if last is not None and at - last < end * 0.12 else 0
         edge = " end" if at / end > 0.88 else ""
         marks.append(f"<div class='mk{cls}{edge}' style='left:{pct(at)};top:{-24 - tier * 15}px'><span>{e(label)}</span></div>")
         last = at
@@ -361,7 +432,7 @@ def _visit_form(r, e):
         f"<label class='opt'><input type='radio' name='{name}' value='{e(v)}'{chk(cur == v)} required> {e(t)}</label>" for v, t in opts)
     note = (f"<span class='vmsg ok'>저장된 기록 · {e((saved.get('recorded_at') or '')[:16].replace('T', ' '))}</span>"
             if saved else "<span class='vmsg'></span>")
-    return (f"<h2><span class='no'>기록</span>방문 결과<span class='aside'>저장하면 같은 기기의 다음 리포트에 반영</span></h2>"
+    return ("<section class='panel'><div class='ph'><h2>방문 결과 기록</h2><span class='aside'>저장하면 같은 기기의 다음 리포트에 반영</span></div>"
             f"<form id='visit' class='vform' data-endpoint='{e(vf['endpoint'])}'>"
             f"<fieldset><legend>확인한 원인</legend>{radio('cause_id', causes, saved.get('cause_id'))}"
             f"<input type='text' name='cause_text' maxlength='100' placeholder='기타일 때 원인' value='{e(saved.get('cause_text') or '')}'></fieldset>"
@@ -371,192 +442,166 @@ def _visit_form(r, e):
             f"<fieldset><legend>현장 재현</legend>{radio('reproduced', REPRO, saved.get('reproduced'))}</fieldset>"
             f"<fieldset><legend>결과</legend>{radio('outcome', OUTCOMES, saved.get('outcome'))}</fieldset>"
             f"<fieldset><legend>메모</legend><textarea name='note' maxlength='500' rows='3' placeholder='고객 설명 내용, 다음 방문 시 참고할 점'>{e(saved.get('note') or '')}</textarea></fieldset>"
-            f"<div class='vbar'><button type='submit'>방문 결과 저장</button><span id='visit-msg'>{note}</span></div></form>" + FORM_JS)
+            f"<div class='vbar'><button type='submit'>방문 결과 저장</button><span id='visit-msg'>{note}</span></div></form></section>" + FORM_JS)
 
 
 def to_html(r):
+    """작업지시서형: 상단 띠(결론) → 왼쪽(현장 순서·원인·로그·비용) / 오른쪽(경고·고객·녹음·이력) → 방문 결과."""
     e = lambda x: html.escape(str(x if x is not None else "-"))
     s, sv, t = r["summary"], r["service"], r["thinq"]
     w, est = sv["warranty"], sv["estimate"]
     u = LEVEL.get(s["urgency"], "mid")
     code_c, code_t = s["error_code_customer"], s["error_code_thinq"]
     code = code_t or code_c
-    rows = []
-
-    # 머리말
-    rows.append(f"<div class='top'><strong>기사 방문 전 리포트</strong><span>상담 {e(r['case_id'])}</span>"
-                f"<span>희망 방문 <b style='color:var(--ink)'>{e(s['preferred_visit_at'])}</b></span></div>")
-    rows.append(f"<h1>{e(s['model'] or '모델 미확인')} · {('에러코드 ' + e(code)) if code else '에러코드 없음'}</h1>")
-    if code_c and code_t and code_c != code_t:
-        rows.append(f"<p class='lead'>고객이 말한 코드 <b>{e(code_c)}</b>와 ThinQ 기록 <b>{e(code_t)}</b>가 다릅니다.</p>")
-
-    # 결론
+    panel = lambda title, body, aside="", n=None: (
+        "<section class='panel'><div class='ph'><h2>" + title + "</h2>" + (f"<span class='n'>{n}</span>" if n is not None else "")
+        + (f"<span class='aside'>{aside}</span>" if aside else "") + "</div>" + body + "</section>")
     parts = r["parts_to_bring"]
-    parts_html = ("<br>".join(f"{e(p['name'])} × {p['qty']}" + ("" if p["stock_ok"] else " <span class='bad'>재고 부족</span>") for p in parts)
-                  if parts else "<span class='muted'>없음 · 현장 점검 우선</span>")
     if est["range"]:
         lo_, hi_ = est["range"]
         cost = "무상" if est.get("free") else (f"{lo_:,}원" if lo_ == hi_ else f"{lo_:,}~{hi_:,}원")
     else:
         cost = "-"
-    rows.append(f"<section class='verdict u-{u}'>"
-                f"<div><span class='lbl'>1순위 추정 원인</span><div class='big'>{e(s['top_cause'])}</div>"
-                f"<div class='small'>가능성 <b class='t-{LEVEL.get(s['top_confidence'], 'mid')}'>{e(s['top_confidence'])}</b></div></div>"
-                f"<div><span class='lbl'>긴급도</span><div class='mid-t u-text'>{e(s['urgency'])}</div><div class='small'>{e(s['urgency_reason'])}</div></div>"
-                f"<div><span class='lbl'>지참 부품 <span class='tag'>재고 가정</span></span><div class='small'>{parts_html}</div></div>"
-                f"<div><span class='lbl'>예상 비용 <span class='tag'>가정 규칙</span></span><div class='mid-t'>{e(cost)}</div>"
-                f"<div class='small'>{e(w['note'] if cost == w['status'] else w['status'])}</div></div></section>")
+    top = r["hypotheses"][0]
+    lack = [p for p in parts if not p["stock_ok"]]
 
-    # 방문 전 주의
-    alerts = []
-    for f in r["revisit"]["flags"]:
-        head, _, tail = f.partition(" → ")
-        alerts.append(f"<li><b>{e(head)}</b>" + (f" — {e(tail)}" if tail else "") + "</li>")
-    for p in parts:
-        if not p["stock_ok"]:
-            alerts.append(f"<li><b>{e(p['name'])} 센터 재고 {p['stock']}개</b> — 방문 전에 사전 발주하세요.</li>")
-    bad = [c for c in r["sound_clips"] if c["stage_match"] is False]
-    if bad:
-        alerts.append(f"<li><b>로그 단계와 소리 단계가 다른 녹음 {len(bad)}건</b> — 아래 녹음 클립을 먼저 들어 보세요.</li>")
-    if alerts:
-        rows.append("<section class='alert'><h3>방문 전 꼭 확인</h3><ul>" + "".join(alerts) + "</ul></section>")
-    tried = r["self_fix_tried"]
-    if tried:
-        rows.append("<section class='dont'><h3>고객이 이미 해본 조치 — 같은 안내를 반복하지 마세요</h3><ul>"
-                    + "".join(f"<li>{e(a['instruction'])} <span class='muted'>· {e(RESULT.get(a['result'], a['result']))}</span></li>" for a in tried)
-                    + "</ul></section>")
-    rows.append("<details class='brief'><summary>한 줄 브리핑 (배정 알림 문구)</summary>"
-                + "".join(f"<div>{e(x)}</div>" for x in r["brief"]) + "</details>")
+    # 상단 띠: 결론
+    top_score = max(min(float(top.get("score") or 0), 1), 0)
+    part_lines = "<br>".join(e(p["name"]) + (f" × {p['qty']}" if p["qty"] > 1 else "") for p in parts) or "없음"
+    hero = (f"<header class='hero'><div class='hero-top'><span class='eb'>기사 방문 전 리포트</span><span class='dot'></span>"
+            f"<span>상담 {e(r['case_id'])}</span>"
+            + (f"<span class='dot'></span><span>연락처 <b style='color:#fff'>{e(s['callback_phone'])}</b></span>" if s.get("callback_phone") else "")
+            + f"<span class='visit'>희망 방문 <b>{e((s['preferred_visit_at'] or '-').replace('T', ' ')[:16])}</b></span></div>"
+            "<div class='hero-main'><div>"
+            f"<div class='model'><b>{e(s['model'] or '모델 미확인')}</b><span class='code'>{e(code) if code else '코드 없음'}</span></div>"
+            f"<div class='cl'>1순위 추정 원인</div><div class='cause'>{e(s['top_cause'])}</div>"
+            f"<div class='conf'><span class='cp'>가능성 {e(s['top_confidence'])}<i><s style='width:{top_score * 100:.0f}%'></s></i>{top_score:.2f}</span>"
+            "<span>규칙 기반 추정 · 최종 진단은 현장에서</span></div></div>"
+            f"<div class='urg u-{u}'><span>긴급도</span><b>{e(s['urgency'])}</b><small>{e(s['urgency_reason'])}</small></div></div>"
+            "<div class='facts'>"
+            f"<div><span>지참 부품</span><b>{part_lines}</b>"
+            + (f"<small class='warn-t'>재고 부족 {len(lack)}건 · 사전 발주</small>" if lack else ("" if parts else "<small>현장 점검 우선</small>")) + "</div>"
+            f"<div><span>예상 비용</span><b>{e(cost)}</b><small>보증 {e(w['status'])}</small></div>"
+            f"<div><span>정지 시점</span><b>{e(t['stopped_at'] or '정지 기록 없음')}</b></div>"
+            + (f"<div><span>사용 기간</span><b>{w['months']}개월</b><small>구매 {e(s.get('purchase_date'))}</small></div>"
+               if w["months"] is not None else "<div><span>사용 기간</span><b>구매일 미확인</b><small>현장에서 확인</small></div>")
+            + "</div></header>")
 
-    n = 0
-
-    def sec(title, aside=""):
-        nonlocal n
-        n += 1
-        return f"<h2><span class='no'>{n:02d}</span>{title}" + (f"<span class='aside'>{aside}</span>" if aside else "") + "</h2>"
-
-    # 고객 증상
-    rows.append(sec("고객 증상", "고객 표현 그대로"))
-    rows.append("<ul>" + "".join(f"<li>{e(x)}</li>" for x in s["symptom_customer"]) + "</ul>" if s["symptom_customer"]
-                else "<p class='muted'>기록 없음</p>")
-    if not tried:
-        rows.append("<p class='muted'>고객이 해본 자가조치 기록 없음</p>")
-
-    # 추정 원인
-    rows.append(sec("추정 원인", f"{e(r.get('rule_title') or '')} · 규칙 기반 추정 · 최종 진단은 현장에서"))
-    for i, h in enumerate(r["hypotheses"]):
-        detail = h["evidence_detail"] if "evidence_detail" in h else [dict(zip(("src", "text"), _source(x))) for x in h["evidence"]]
-        ev = "".join(f"<li><span class='tag src{' off' if d['src'] == '매뉴얼' else ''}'>{e(d['src'])}</span><span>{e(d['text'])}</span></li>"
-                     for d in detail)
-        con = "".join(f"<li><span class='tag src'>{e(d['src'])}</span><span>{e(d['text'])}</span></li>" for d in h.get("against", []))
-        hp = ", ".join(p["name"] for p in h["parts"]) or "없음"
-        score = max(min(float(h.get("score") or 0), 1), 0)
-        lv = LEVEL.get(h["confidence"], "mid")
-        basis = h.get("basis")
-        btag = (f"<span class='tag {'off' if basis == '공식 매뉴얼' else ''}'>{e(basis)}</span>" if basis else "")
-        rows.append(f"<div class='hyp{' first' if i == 0 else ''}'><div class='rank'>{i + 1}</div>"
-                    f"<div><h3>{e(h['cause'])} {btag}</h3><ul>{ev}</ul>"
-                    + (f"<div class='against'><b>반대 근거</b><ul>{con}</ul></div>" if con else "")
-                    + f"<div class='muted'>관련 부품 · {e(hp)}</div></div>"
-                    f"<div class='score'><span class='lbl'>가능성</span><b class='t-{lv}'>{e(h['confidence'])}</b>"
-                    f"<div class='bar'><i style='width:{score * 100:.0f}%'></i></div><div class='file'>점수 {score:.2f}</div></div></div>")
-
-    # 공식 매뉴얼 점검 항목
-    off = r.get("official") or {}
-    items = off.get("items") or []
-    rows.append(sec("공식 매뉴얼 점검 항목", e(" · ".join(x for x in (off.get("document"), off.get("ref")) if x)) or "고객용 사용설명서"))
-    if off.get("meaning"):
-        rows.append(f"<p class='small'>{e(off['meaning'])}</p>")
-    if items:
-        st = {"tried_failed": "<span class='bad'>해봤지만 안 됨</span>", "resolved": "<span class='ok'>해결됨</span>",
-              "not_done": "<span class='t-mid'>안내했지만 안 함</span>", "not_offered": "<span class='hold'>안내 안 됨</span>"}
-        rows.append("<div class='wrap'><table><tr><th>매뉴얼 점검</th><th>조치</th><th>고객 상태</th><th>출처</th></tr>" + "".join(
-            f"<tr><td>{e(i['question'])}</td><td>{e(i['instruction'])}</td><td class='nw'>{st.get(i['state'], e(i['state']))}</td>"
-            f"<td class='nw muted'>{e(i['ref'])}</td></tr>" for i in items) + "</table></div>")
-        rows.append("<p class='muted'>고객용 매뉴얼에는 고객이 할 수 있는 점검만 있습니다. 내부 부품 원인은 '정비 지식(가정)'으로 표시했습니다.</p>")
-    else:
-        rows.append("<p class='muted'>이 모델·코드의 공식 매뉴얼 항목을 찾지 못했습니다 (매뉴얼 미설치 또는 미등록 모델). 원인 후보는 모두 정비 지식(가정)입니다.</p>")
-
-    # 현장 진단 분기
-    rows.append(sec("현장 점검 순서", "위에서부터 · 해당하면 그 단계에서 종료"))
+    # 왼쪽: 현장 점검 순서
+    todo = [i for i in (r.get("official") or {}).get("items") or [] if i.get("state") in ("not_offered", "not_done")]
     steps = []
     for st in r.get("tree") or [{"check": x, "found": None, "then": None, "else": None} for x in r["onsite_checks"]]:
-        tags = (f"<span class='tag off'>공식 매뉴얼 {e(st['official'])}</span>" if st.get("official") else "") + \
-               (f"<span class='tag'>원인 후보 {st['rank'] + 1} · {e(st['cause'])}</span>" if st.get("cause") and st.get("rank") is not None else "")
-        branch = ""
+        if st.get("official"):
+            items = "".join(f"<li>{e(i['question'])}</li>" for i in todo[:5]) + ("<li>…</li>" if len(todo) > 5 else "")
+            steps.append(f"<li class='basic'><div><b class='q'>고객이 아직 안 해본 기본 점검{(' ' + str(len(todo)) + '개') if todo else ''}</b>"
+                         + (f"<details><summary>항목 보기</summary><ul class='sub'>{items}</ul></details>" if todo else "")
+                         + "<div class='br y'><span class='k'>해결되면</span><span>고객에게 자가조치 안내 후 종료</span></div></div>"
+                         "<input type='checkbox' aria-label='완료'></li>")
+            continue
+        chip = f"<span class='chip'>원인 {st['rank'] + 1}</span>" if st.get("rank") is not None else ""
+        br = ""
         if st.get("found"):
-            branch = (f"<div class='br'><span class='yes'>{e(st['found'])}</span> → {e(st['then'])}</div>"
-                      f"<div class='br'><span class='no2'>아니면</span> → {e(st['else'])}</div>")
-        steps.append(f"<li><div class='stp'><b>{e(st['check'])}</b>{(' ' + tags) if tags else ''}{branch}"
-                     + (f"<div class='file'>{e(st['why'])}</div>" if st.get("why") else "") + "</div>"
-                     "<input type='checkbox' aria-label='완료'></li>")
-    rows.append("<ol class='steps'>" + "".join(steps) + "</ol>")
+            br = (f"<div class='br y'><span class='k'>보이면</span><span><b>{e(st['found'])}</b><span class='to'>→</span>{e(st['then'])}</span></div>"
+                  f"<div class='br n'><span class='k'>아니면</span><span>{e(st['else'])}</span></div>")
+        steps.append(f"<li><div><b class='q'>{e(st['check'])}</b>{chip}{br}</div><input type='checkbox' aria-label='완료'></li>")
+    body = "<ol class='steps'>" + "".join(steps) + "</ol>"
     if r["reproduce"]:
-        rows.append("<div class='repro'><b>현장 재현 방법</b><ul>" + "".join(f"<li>{e(x)}</li>" for x in r["reproduce"]) + "</ul></div>")
-    if parts:
-        rows.append("<div class='wrap' style='margin-top:16px'><table><tr><th>지참 부품</th><th class='num'>수량</th><th>관련 원인 · 이유</th>"
-                    "<th class='num'>센터 재고 <span class='tag'>가정</span></th></tr>" + "".join(
-                        f"<tr><td>{e(p['name'])}</td><td class='num'>{p['qty']}</td>"
-                        f"<td>{e(p.get('for') or '')}<div class='file'>{e(p['why'])}</div></td>"
-                        f"<td class='num'>{p['stock']}" + ("" if p["stock_ok"] else " <span class='bad'>부족 · 사전 발주</span>") + "</td></tr>"
-                        for p in parts) + "</table></div>")
+        body += "<div class='repro'><b>현장 재현 방법</b><ul>" + "".join(f"<li>{e(x)}</li>" for x in r["reproduce"]) + "</ul></div>"
+    left = [panel("현장 점검 순서", body, "위에서부터 · 해당하면 그 단계에서 종료", len(steps))]
 
-    # ThinQ 로그
-    rows.append(sec("ThinQ 로그", "<span class='tag'>시연용 가짜 로그</span>"))
+    # 왼쪽: 추정 원인
+    hyps = []
+    for i, h in enumerate(r["hypotheses"]):
+        detail = h["evidence_detail"] if "evidence_detail" in h else [dict(zip(("src", "text"), _source(x))) for x in h["evidence"]]
+        pos = [d for d in detail if not d["text"].startswith("반대 근거")]
+        texts = [_plain(d["text"]) for d in pos if d.get("src") != "매뉴얼"] or [_plain(d["text"]) for d in pos]
+        con = [_plain(d["text"]) for d in h.get("against", [])]
+        lv = LEVEL.get(h["confidence"], "mid")
+        score = max(min(float(h.get("score") or 0), 1), 0)
+        low = i > 0 and lv == "lo"
+        shown = [] if low else ([(x, "") for x in texts[:2]] or [(x, " class='con'") for x in con[:1]])
+        hidden = ([(x, "") for x in texts] + [(x, " class='con'") for x in con]) if low else \
+            [(x, "") for x in texts[2:]] + [(x, " class='con'") for x in (con if texts else con[1:])]
+        hp = ", ".join(p["name"] for p in h["parts"])
+        hyps.append(f"<div class='hyp{' first' if i == 0 else ''}{' low' if low else ''}'><span class='rk'>{i + 1}</span>"
+                    f"<h3>{e(h['cause'])}</h3><span class='pill p-{lv}'>{e(h['confidence'])}</span>"
+                    f"<div class='meter'><div class='bar'><i style='width:{score * 100:.0f}%'></i></div><em>{score:.2f}</em></div>"
+                    + ("<ul class='ev'>" + "".join(f"<li{c}>{e(x)}</li>" for x, c in shown) + "</ul>" if shown else "")
+                    + (f"<details class='more'><summary>근거 {len(hidden)}개 {'보기' if low else '더 보기'}</summary><ul class='ev'>"
+                       + "".join(f"<li{c}>{e(x)}</li>" for x, c in hidden) + "</ul></details>" if hidden else "")
+                    + (f"<div class='hp'>관련 부품 · {e(hp)}</div>" if hp else "") + "</div>")
+    left.append(panel("추정 원인", "".join(hyps), "규칙 기반 · 점수 높은 순", len(hyps)))
+
+    # 왼쪽: ThinQ 로그
     stats = [f"<div>최대 회전<b>{t['max_rpm']:,}rpm</b></div>", f"<div>최대 진동<b>{t['max_vibration_g']:.2f}g</b></div>"]
     if t["stopped_at"]:
         stats.append(f"<div class='t-hi'>정지 시점<b>{e(t['stopped_at'])}</b></div>")
-    rows.append("<div class='stats'>" + "".join(stats) + "</div>")
-    rows.append(_timeline_html(t, r["sound_clips"], e))
-    if t["events"]:
-        rows.append("<div class='wrap' style='margin-top:16px'><table><tr><th>시각</th><th>단계</th><th>이벤트</th></tr>" + "".join(
-            f"<tr><td>{x['t'] // 60:02d}:{x['t'] % 60:02d}</td><td>{e(x['stage'])}</td><td>{e(x['event'])}</td></tr>" for x in t["events"]) + "</table></div>")
-    rows.append(_sparkline(t["spin_vibration_trend"]))
+    left.append(panel("ThinQ 로그", "<div class='stats'>" + "".join(stats) + "</div>"
+                      + _timeline_html(t, r["sound_clips"], e) + _sparkline(t["spin_vibration_trend"])
+                      + ("<ul class='evlog'>" + "".join(f"<li><span class='tm'>{int(x['t']) // 60:02d}:{int(x['t']) % 60:02d}</span>"
+                                                       f"<span class='st'>{e(x['stage'])}</span><span>{e(x['event'])}</span></li>" for x in t["events"]) + "</ul>"
+                         if t.get("events") else ""), "세탁 코스 · 정지·녹음 위치"))
 
-    # 녹음
-    rows.append(sec("녹음 클립", "소리 단계는 실제 녹음을 분류기로 판별"))
+    # 왼쪽: 비용
+    money = (f"<div class='kv'><span>보증 <b>{e(w['status'])}</b></span>"
+             + (f"<span>구매 후 <b>{w['months']}개월</b></span>" if w["months"] is not None else "") + f"<span>{e(w['note'])}</span></div>")
+    if est["rows"]:
+        money += ("<div class='wrap'><table><tr><th>원인</th><th class='num'>부품</th><th class='num'>기술료</th><th class='num'>출장비</th><th class='num'>합계</th></tr>"
+                  + "".join(f"<tr><td>{e(x['cause'])}</td><td class='num'>{x['parts']:,}</td><td class='num'>{x['labor']:,}</td>"
+                            f"<td class='num'>{x['visit']:,}</td><td class='num'><b>{x['total']:,}원</b></td></tr>" for x in est["rows"]) + "</table></div>")
+    left.append(panel("보증·예상 비용", money, "고객 사전 안내용"))
+
+    # 오른쪽: 경고 · 고객 · 녹음 · 이력
+    right = []
+    alerts = []
+    if code_c and code_t and code_c != code_t:
+        alerts.append(f"<li><b>고객이 말한 코드 {e(code_c)} ≠ ThinQ 기록 {e(code_t)}</b> — ThinQ 기준으로 판단</li>")
+    for f in r["revisit"]["flags"]:
+        head, _, tail = f.partition(" → ")
+        alerts.append(f"<li><b>{e(head)}</b>" + (f" — {e(tail)}" if tail else "") + "</li>")
+    for p in lack:
+        alerts.append(f"<li><b>{e(p['name'])} 센터 재고 {p['stock']}개</b> — 방문 전 사전 발주</li>")
+    bad = [c for c in r["sound_clips"] if c["stage_match"] is False]
+    if bad:
+        alerts.append(f"<li><b>로그와 소리 단계가 다른 녹음 {len(bad)}건</b> — 녹음을 먼저 들어 보세요</li>")
+    if alerts:
+        right.append("<section class='notice n-hi'><h3>방문 전 꼭 확인</h3><ul>" + "".join(alerts) + "</ul></section>")
+    tried = r["self_fix_tried"]
+    if tried:
+        right.append("<section class='notice n-mid'><h3>고객이 이미 해본 조치 · 같은 안내 반복 금지</h3><ul>"
+                     + "".join(f"<li>{e(a['instruction'])} <span class='muted'>· {e(RESULT.get(a['result'], a['result']))}</span></li>" for a in tried)
+                     + "</ul></section>")
+    sym = ("<ul class='quote'>" + "".join(f"<li>{e(x)}</li>" for x in s["symptom_customer"]) + "</ul>"
+           if s["symptom_customer"] else "<p class='muted'>기록 없음</p>")
+    if not tried:
+        sym += "<p class='muted' style='margin:0'>고객이 해본 자가조치 없음</p>"
+    right.append(panel("고객 증상", sym, "고객 표현 그대로"))
     if r["sound_clips"]:
         def match(c):
             if c["stage_match"] is None:
                 return "<span class='hold'>판정 보류</span>"
-            return "<span class='ok'>일치</span>" if c["stage_match"] else "<span class='bad'>불일치</span>"
-        rows.append("<div class='wrap'><table><tr><th>시각</th><th>녹음 이유</th><th>로그 단계</th><th>소리 단계 (확률)</th><th>대조</th>"
-                    "<th>이상음 특징 <span class='tag'>가정</span></th><th>재생</th></tr>" + "".join(
-                        f"<tr><td class='nw'><b>{e(c['mmss'])}</b></td><td>{e(c['reason'])}</td><td class='nw'>{e(c['log_stage'])}</td>"
-                        f"<td class='nw'>{e(c['sound_stage'])}<span class='muted'>{prob(c)}</span></td><td class='nw'>{match(c)}</td>"
-                        f"<td>{e(c['pattern'])}<div class='file'>{e(c['band'])} · {c['db_delta']:+d}dB · 점수 {c['score']:.2f}</div></td>"
-                        f"<td>{player(c['clip'])}</td></tr>" for c in r["sound_clips"]) + "</table></div>")
-        rows.append("<p class='muted'>분류기 확률이 60% 미만이면 판정을 보류합니다. 이상음 특징과 점수는 고장음 데이터가 없어 가정값입니다.</p>")
+            return "<span class='ok'>단계 일치</span>" if c["stage_match"] else "<span class='bad'>단계 불일치</span>"
+        clips = "".join(f"<div class='clip'><span class='tm'>{e(c['mmss'])}</span><span class='why'>{e(c['reason'])} · {match(c)}</span>"
+                        f"<div class='meta'>{e(c['pattern'])}</div>{player(c['clip'])}</div>" for c in r["sound_clips"])
     else:
-        rows.append("<p class='muted'>녹음 없음 (트리거 없음 또는 고객 미동의)</p>")
-
-    # 비용
-    rows.append(sec("보증·예상 비용", "고객 사전 안내용 · <span class='tag'>가정 규칙</span>"))
-    rows.append(f"<p class='small'>보증 <b>{e(w['status'])}</b>" + (f" · 구매 후 {w['months']}개월" if w["months"] is not None else "")
-                + f" <span class='muted'>· {e(w['note'])}</span></p>")
-    if est["rows"]:
-        rows.append("<div class='wrap'><table><tr><th>원인</th><th class='num'>부품</th><th class='num'>기술료</th><th class='num'>출장비</th><th class='num'>합계</th></tr>"
-                    + "".join(f"<tr{' class=total' if i == 0 and len(est['rows']) == 1 else ''}><td>{e(x['cause'])}</td><td class='num'>{x['parts']:,}</td>"
-                              f"<td class='num'>{x['labor']:,}</td><td class='num'>{x['visit']:,}</td><td class='num'><b>{x['total']:,}원</b></td></tr>"
-                              for i, x in enumerate(est["rows"])) + "</table></div>")
-    if r["revisit"]["history"]:
-        rows.append("<h3 style='font-size:14px;margin:22px 0 6px'>같은 기기 이전 상담</h3>"
-                    "<div class='wrap'><table><tr><th>날짜</th><th>코드</th><th>증상</th><th>방문 결과</th></tr>" + "".join(
-                        f"<tr><td>{e(x['date'])}</td><td>{e(x['code'])}</td><td>{e(' / '.join(x['symptoms']))}</td><td><b>{e(x['visit_result'])}</b></td></tr>"
-                        for x in r["revisit"]["history"]) + "</table></div>")
-
+        clips = "<p class='muted'>녹음 없음 (트리거 없음 또는 고객 미동의)</p>"
+    right.append(panel("녹음", clips, "시연용 공개 녹음" if r["sound_clips"] else "", len(r["sound_clips"])))
+    hist = r["revisit"]["history"]
+    right.append(panel("같은 기기 이전 상담", "<ul class='hist'>" + "".join(
+        f"<li><span class='d'>{e(x['date'])}</span> · {e(x['code']) if x.get('code') not in (None, '', '-') else '코드 없음'} · {e(' / '.join(x['symptoms']))}<span class='r'>{e(x['visit_result'])}</span></li>"
+        for x in hist) + "</ul>" if hist else "<p class='muted' style='margin:0'>이전 상담 없음</p>"))
     if r["similar_cases"]:
-        rows.append(sec("비슷한 고객 사례", "팀 DCX 분석 · 세탁기 글"))
-        rows.append("<div class='wrap'><table><tr><th class='num'>유사도</th><th>고객 유형</th><th>출처</th><th>내용</th></tr>" + "".join(
-            f"<tr><td class='num'>{c['similarity']:.2f}</td><td>{e(c['persona'])}</td><td>{e(c.get('platform', ''))}</td>"
-            f"<td>{e(c['snippet'])}…</td></tr>" for c in r["similar_cases"]) + "</table></div>")
+        right.append(panel("비슷한 고객 사례", "<details class='more' style='margin:0'><summary>" + f"{len(r['similar_cases'])}건 보기</summary><ul class='hist'>"
+                           + "".join(f"<li><span class='d'>{e(c.get('platform', ''))}</span> · {e(c['persona'])} · 유사도 {c['similarity']:.2f}"
+                                     f"<span class='muted'>{e(c['snippet'])}…</span></li>" for c in r["similar_cases"]) + "</ul></details>"))
 
+    out = [hero, "<div class='layout'><div class='col'>" + "".join(left) + "</div><aside class='col'>" + "".join(right) + "</aside></div>"]
     if r.get("visit_form"):
-        rows.append(_visit_form(r, e))
-    rows.append(f"<div class='note'>{e(r['data_note'])}</div>")
+        out.append("<div class='full'>" + _visit_form(r, e) + "</div>")
+    out.append("<div class='foot'><details><summary>한 줄 브리핑 (배정 알림 문구)</summary>" + "".join(f"<div>{e(x)}</div>" for x in r["brief"])
+               + f"</details><div>{e(r['data_note'])} 부품 재고·비용·이상음 특징도 시연용 가정값입니다.</div></div>")
     return ("<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>기사 방문 전 리포트 · {e(s['model'])}</title><style>{CSS}</style></head><body><main>" + "".join(rows) + "</main></body></html>")
-
+            f"<title>기사 방문 전 리포트 · {e(s['model'])}</title><style>{CSS}</style></head><body><main>" + "".join(out) + "</main></body></html>")
 
 def save(rep, name):
     os.makedirs(OUT, exist_ok=True)

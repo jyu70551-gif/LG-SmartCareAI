@@ -88,7 +88,7 @@ def _tree(key, s, hyps):
     todo = [o for o in s["official"] if o["state"] in ("not_offered", "not_done")]
     if todo:
         refs = ", ".join(sorted({o["ref"] for o in todo}))
-        steps.append({"check": f"고객이 아직 안 해본 공식 점검 {len(todo)}개 먼저 확인 (공식 매뉴얼 점검 항목 표)",
+        steps.append({"check": f"고객이 아직 안 해본 공식 점검 {len(todo)}개 먼저 확인",
                       "found": "해당 항목 있음", "then": "매뉴얼 조치로 해결되는지 확인 → 해결되면 고객에게 같은 상황의 자가조치를 안내하고 종료",
                       "else": "다음 단계", "hyp": None, "official": refs,
                       "why": " / ".join(o["question"] for o in todo[:4]) + (" 외" if len(todo) > 4 else "")})
