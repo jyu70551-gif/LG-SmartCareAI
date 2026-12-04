@@ -130,7 +130,7 @@ function showReply(data) {
   }
   const reply = data.message ? appendMessage(data.message, false, data.illustration) : ui.transcript.lastElementChild;
   const choices = Array.isArray(data.choices) ? data.choices : [];
-  const expectsReply = ["collecting", "checking_condition", "awaiting_action_result", "service_offered"].includes(data.status);
+  const expectsReply = ["collecting", "checking_condition", "awaiting_action_result", "service_offered", "sound_consult"].includes(data.status);
   // A server started before a frontend update may still use the older response format.
   const modelPicker = data.model_picker === true;
   ui["chat-form"].hidden = !modelPicker && (!expectsReply || choices.length > 0);
@@ -192,93 +192,48 @@ function showReply(data) {
 }
 
 function renderCustomerReport(report) {
+  // 상담이 끝나면 리포트 두 개를 따로 연다: 고객 리포트(쉬운 말, backend/customer_page.py), 기사 리포트(/tech/, 이 PC에서만).
   const list = ui["customer-report-values"];
   list.replaceChildren();
   ui["customer-report"].hidden = !report;
   if (!report) return;
-  const assessment = report.assessment;
-  ui["report-assessment"].hidden = !assessment;
-  if (assessment) {
-    ui["assessment-title"].textContent = assessment.title;
-    ui["assessment-explanation"].textContent = assessment.explanation;
-    const basisLabel = document.createElement("strong");
-    basisLabel.textContent = "판단 근거";
-    ui["assessment-basis"].replaceChildren(basisLabel, document.createTextNode(assessment.basis));
-    ui["assessment-observation"].hidden = !assessment.observation;
-    const observationLabel = document.createElement("strong");
-    observationLabel.textContent = "고객이 직접 입력한 증상";
-    ui["assessment-observation"].replaceChildren(observationLabel, document.createTextNode(assessment.observation || ""));
-    ui["assessment-manual"].hidden = !assessment.manual_note;
-    ui["assessment-manual"].textContent = assessment.manual_note || "";
-    ui["assessment-source"].hidden = !assessment.source_url;
-    if (assessment.source_url) ui["assessment-source"].href = assessment.source_url;
-  }
-  const outcomes = {resolved: "해결", unresolved: "미해결", pending: "결과 미확인",
-    not_attempted: "미시도", skipped: "건너뜀", superseded: "증상 수정으로 중단"};
-  const results = {resolved: "자가조치로 해결", service_submitted: "A/S 접수 신청 저장 · 방문 일정 확정 전",
-    service_declined: "A/S 신청 없이 상담 종료"};
-  const groups = [["제품과 증상", "M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5", [
-    ["제품 모델", report.model || report.washer_type || "미확인"],
-    ["에러코드·표시 문구", report.display_label || report.error_code || (report.display_code_status === "not_displayed" ? "표시 없음" : "미확인")],
-    ["신고한 증상", report.symptom || "기록 없음"],
-    ["처음 발생", report.first_observed],
-    ["발생 상황", [report.cycle_stage, report.frequency].filter(Boolean).join(" · ")],
-  ]], ["점검과 자가조치", "M4 12l5 5L20 6", [
-    ["점검에서 확인한 내용", report.confirmed_checks?.map(question => question + " → 네").join("\n")],
-    ["자가조치", report.actions.map(action => (action.previous ? "[수정 전] " : "") + action.description +
-      " (" + outcomes[action.result] + ")").join("\n") || "기록 없음"],
-    ["참고한 설명서", report.manual_references?.join(", ")],
-  ]], ["상담 결과와 방문", "M4 6h16v14H4z M8 3v6 M16 3v6 M4 10h16 M8 14h3 M8 17h3", [
-    ["상담 결과", results[report.status]],
-    ["희망 방문", report.preferred_visit_at && scheduleTime.format(new Date(report.preferred_visit_at))],
-    ["접수 시각", report.submitted_at && scheduleTime.format(new Date(report.submitted_at))],
-    ["다음 단계", report.status === "service_submitted" ? "담당 기사 배정 및 방문 일정 확인" : null],
-    ["상담 번호", report.case_id],
-  ]]];
-  for (const [heading, path, details] of groups) {
-    const rows = details.filter(([, value]) => value);
-    if (!rows.length) continue;
-    const section = document.createElement("section");
-    section.className = "customer-report-section";
-    const title = document.createElement("h4");
-    const icon = document.createElement("span");
-    icon.className = "report-icon";
-    icon.setAttribute("aria-hidden", "true");
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "1.8");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    shape.setAttribute("d", path);
-    svg.append(shape);
-    icon.append(svg);
-    title.append(icon, document.createTextNode(heading));
-    const fields = document.createElement("dl");
-    for (const [label, value] of rows) {
-      const row = document.createElement("div");
-      row.className = "customer-report-row";
-      const term = document.createElement("dt");
-      term.textContent = label;
-      const description = document.createElement("dd");
-      description.textContent = value;
-      row.append(term, description);
-      fields.append(row);
-    }
-    section.append(title, fields);
-    list.append(section);
-  }
+  const customer = reportButton("고객 리포트", "나를 위한 쉬운 안내", () => openCustomerReport(report.case_id));
+  list.append(customer);
   if (report.status === "service_submitted" && ["127.0.0.1", "localhost"].includes(location.hostname)) {
-    const link = document.createElement("a");
-    link.href = "/tech/" + encodeURIComponent(report.case_id);
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = "기사 방문 전 리포트 열기 (로컬 확인용)";
-    list.append(link);
+    const tech = reportButton("기사 리포트", "방문 기사님이 보는 점검 자료 (이 PC에서만)");
+    tech.href = "/tech/" + encodeURIComponent(report.case_id);
+    tech.target = "_blank";
+    tech.rel = "noopener";
+    list.append(tech);
   }
+}
 
+function reportButton(title, hint, onClick) {
+  const link = document.createElement("a");
+  link.className = "report-button";
+  link.href = "#";
+  const name = document.createElement("strong");
+  name.textContent = title;
+  const small = document.createElement("small");
+  small.textContent = hint;
+  link.append(name, small);
+  if (onClick) link.onclick = event => { event.preventDefault(); onClick(); };
+  return link;
+}
+
+async function openCustomerReport(caseId) {
+  // 고객 리포트는 이 브라우저의 상담에만 열리므로(X-SmartCare-Browser), 받아서 새 탭에 보여 준다.
+  const tab = window.open("", "_blank");
+  try {
+    const response = await fetch("/api/cases/" + encodeURIComponent(caseId) + "/customer-page",
+      {headers: {"X-SmartCare-Browser": browserId}});
+    if (!response.ok) throw new Error("리포트를 불러오지 못했습니다.");
+    const url = URL.createObjectURL(new Blob([await response.text()], {type: "text/html"}));
+    if (tab) tab.location = url; else window.open(url, "_blank");
+  } catch (error) {
+    if (tab) tab.close();
+    ui["chat-status"].textContent = error.message;
+  }
 }
 
 const reportLabels = {purchase_period: "제품 구매 시기", symptom_category: "증상 유형", cycle_stage: "작동 단계",
@@ -393,6 +348,36 @@ function startChat(force = false) {
   resetChat();
   appendMessage("어떤 제품에 문제가 있나요?");
   setStartChoices(Object.entries(categories).map(([category, label]) => [label, () => chooseDevice(category)]));
+}
+
+function startSoundChat(alertId) {
+  // 새로 고침해도 같은 알림으로 상담이 또 만들어지지 않게 주소에서 알림 ID를 지운다.
+  const url = new URL(window.location.href);
+  url.searchParams.delete("sound");
+  history.replaceState(null, "", url.pathname + url.search);
+  show("chat");
+  currentCase = null;
+  resetChat();
+  return run(async () => {
+    const data = await post("/api/cases/sound", {sound: alertId});
+    const notice = appendMessage("LG ThinQ 소리 알림");
+    notice.classList.add("sound-notice");
+    showReply(data);
+    if (data.sound_clip) {
+      const player = document.createElement("audio");
+      player.controls = true;
+      player.preload = "none";
+      player.src = data.sound_clip;
+      const label = document.createElement("small");
+      label.textContent = "감지된 소리 다시 듣기";
+      ui.transcript.lastElementChild.append(label, player);
+    }
+  }).then(() => {
+    if (currentCase) return;
+    const error = ui["chat-status"].textContent;
+    startChat(true);
+    ui["chat-status"].textContent = error;
+  });
 }
 
 function resetChat() {
@@ -648,7 +633,8 @@ ui["device-form"].onsubmit = event => {
 
 const statusNames = {collecting: "상담 중", choosing_washer_type: "제품 유형 확인 중", checking_condition: "점검 중", awaiting_action_result: "조치 결과 확인 중",
   resolved: "해결됨", collecting_report: "증상 기록 중", collecting_attachments: "증상 자료 첨부 중", service_offered: "A/S 의사 확인 중",
-  service_requested: "방문 일정 입력 전", service_submitted: "A/S 신청 저장", service_declined: "상담 종료"};
+  service_requested: "방문 일정 입력 전", service_submitted: "A/S 신청 저장", service_declined: "상담 종료",
+  sound_consult: "소리 알림 상담 중"};
 const formatTime = new Intl.DateTimeFormat("ko-KR", {dateStyle: "medium", timeStyle: "short"});
 const scheduleTime = new Intl.DateTimeFormat("ko-KR", {dateStyle: "long", timeStyle: "short", timeZone: "Asia/Seoul"});
 const todayParts = new Intl.DateTimeFormat("en", {year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Seoul"})
@@ -1070,4 +1056,6 @@ api("/api/models").then(data => {
   if (currentCase?.model_picker) ui["current-model"].textContent = ui.supported.textContent;
 }).catch(() => {});
 renderDevices();
-startChat();
+// 소리 알림(LG ThinQ)을 누르고 들어오면 주소에 ?sound=<알림 ID>가 붙는다 → 같은 챗봇에서 소리 알림 상담으로 시작한다.
+const soundAlert = new URLSearchParams(window.location.search).get("sound");
+if (soundAlert) startSoundChat(soundAlert); else startChat();

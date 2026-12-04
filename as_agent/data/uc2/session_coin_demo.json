@@ -1,0 +1,212 @@
+{
+ "session": {
+  "ended_at": "2026-11-30T07:28:03.034873+00:00",
+  "status": "disconnected",
+  "processed_seconds": 10,
+  "received_bytes": 320000,
+  "discarded_bytes": 0,
+  "id": "2d78f37f-2a07-4402-a9d7-b330a9e1eec8",
+  "created_at": "2026-11-30T07:27:52.417517+00:00"
+ },
+ "windows": [
+  {
+   "session_id": "2d78f37f-2a07-4402-a9d7-b330a9e1eec8",
+   "start_s": 0,
+   "duration_s": 10,
+   "pcm_sha256": "02c5804e834f4c6a9e969774b65633f0239d0ba29189d80afc0812994df379dc",
+   "sed_model": "crnn-v3-fa",
+   "status": "processed",
+   "capture_started_at": null,
+   "stage_estimate": "wash",
+   "stage_source": "model",
+   "stage_confidence": 0.8687613010406494,
+   "stage_model_version": "logmel-cnn-v1-b2487000fc",
+   "conditions": {},
+   "id": "58b8caa8-49a0-4c4b-a94b-4a3ddfedfd99",
+   "created_at": "2026-11-30T07:27:52.539368+00:00"
+  }
+ ],
+ "events": [
+  {
+   "window_id": "58b8caa8-49a0-4c4b-a94b-4a3ddfedfd99",
+   "label": "coin_hits",
+   "onset_s": 8.48,
+   "offset_s": 8.64,
+   "score": 0.9971,
+   "is_normal": false,
+   "alert_decision": "cooldown",
+   "clip_id": "4276cc93-c70f-418a-aa30-f5bda3d03875",
+   "id": "883f3557-2440-4833-8deb-1656b92b9224",
+   "created_at": "2026-11-30T07:27:54.758118+00:00",
+   "occurred_at": null,
+   "detected_at": "2026-11-30T07:27:54.758118+00:00",
+   "time_source": "server_detection_only",
+   "audio_start_s": 8.48,
+   "audio_end_s": 8.64
+  },
+  {
+   "window_id": "58b8caa8-49a0-4c4b-a94b-4a3ddfedfd99",
+   "label": "coin_hits",
+   "onset_s": 6.0,
+   "offset_s": 6.24,
+   "score": 0.9995,
+   "is_normal": false,
+   "alert_decision": "cooldown",
+   "clip_id": "4276cc93-c70f-418a-aa30-f5bda3d03875",
+   "id": "8c4ce2d2-82e0-40b1-a9a1-e8df38734856",
+   "created_at": "2026-11-30T07:27:54.758117+00:00",
+   "occurred_at": null,
+   "detected_at": "2026-11-30T07:27:54.758117+00:00",
+   "time_source": "server_detection_only",
+   "audio_start_s": 6.0,
+   "audio_end_s": 6.24
+  },
+  {
+   "window_id": "58b8caa8-49a0-4c4b-a94b-4a3ddfedfd99",
+   "label": "coin_hits",
+   "onset_s": 7.6,
+   "offset_s": 7.88,
+   "score": 0.9987,
+   "is_normal": false,
+   "alert_decision": "cooldown",
+   "clip_id": "4276cc93-c70f-418a-aa30-f5bda3d03875",
+   "id": "a2cea6e0-16e8-4f97-936b-51817e42ca42",
+   "created_at": "2026-11-30T07:27:54.758117+00:00",
+   "occurred_at": null,
+   "detected_at": "2026-11-30T07:27:54.758117+00:00",
+   "time_source": "server_detection_only",
+   "audio_start_s": 7.6,
+   "audio_end_s": 7.88
+  },
+  {
+   "window_id": "58b8caa8-49a0-4c4b-a94b-4a3ddfedfd99",
+   "label": "coin_hits",
+   "onset_s": 4.16,
+   "offset_s": 4.44,
+   "score": 0.9893,
+   "is_normal": false,
+   "alert_decision": "cooldown",
+   "clip_id": "4276cc93-c70f-418a-aa30-f5bda3d03875",
+   "id": "a1b0c840-c2db-4da5-add8-c8473a823c39",
+   "created_at": "2026-11-30T07:27:54.758116+00:00",
+   "occurred_at": null,
+   "detected_at": "2026-11-30T07:27:54.758116+00:00",
+   "time_source": "server_detection_only",
+   "audio_start_s": 4.16,
+   "audio_end_s": 4.44
+  },
+  {
+   "window_id": "58b8caa8-49a0-4c4b-a94b-4a3ddfedfd99",
+   "label": "coin_hits",
+   "onset_s": 2.88,
+   "offset_s": 3.08,
+   "score": 0.9981,
+   "is_normal": false,
+   "alert_decision": "cooldown",
+   "clip_id": "4276cc93-c70f-418a-aa30-f5bda3d03875",
+   "id": "a3314d92-0f84-4baa-a355-570158325ee6",
+   "created_at": "2026-11-30T07:27:54.758115+00:00",
+   "occurred_at": null,
+   "detected_at": "2026-11-30T07:27:54.758115+00:00",
+   "time_source": "server_detection_only",
+   "audio_start_s": 2.88,
+   "audio_end_s": 3.08
+  },
+  {
+   "window_id": "58b8caa8-49a0-4c4b-a94b-4a3ddfedfd99",
+   "label": "coin_hits",
+   "onset_s": 1.32,
+   "offset_s": 1.64,
+   "score": 0.9992,
+   "is_normal": false,
+   "alert_decision": "notify",
+   "clip_id": "4276cc93-c70f-418a-aa30-f5bda3d03875",
+   "id": "fa303a75-962d-4c9d-af23-2c1c24fa7627",
+   "created_at": "2026-11-30T07:27:54.758105+00:00",
+   "occurred_at": null,
+   "detected_at": "2026-11-30T07:27:54.758105+00:00",
+   "time_source": "server_detection_only",
+   "audio_start_s": 1.32,
+   "audio_end_s": 1.64
+  }
+ ],
+ "audio_clips": [
+  {
+   "window_id": "58b8caa8-49a0-4c4b-a94b-4a3ddfedfd99",
+   "start_s": 0.32000000000000006,
+   "end_s": 9.64,
+   "sha256": "17988fa038bbb54bc3ff2161b2efbc614d7b4d9b04f4946b227c54d733d3f093",
+   "byte_size": 298284,
+   "sample_rate": 16000,
+   "id": "4276cc93-c70f-418a-aa30-f5bda3d03875",
+   "created_at": "2026-11-30T07:27:54.748415+00:00",
+   "audio_url": "/api/audio-clips/4276cc93-c70f-418a-aa30-f5bda3d03875",
+   "audio_start_s": 0.32000000000000006,
+   "audio_end_s": 9.64
+  }
+ ],
+ "customer_checks": [],
+ "notifications": [
+  {
+   "event_id": "fa303a75-962d-4c9d-af23-2c1c24fa7627",
+   "status": "ready",
+   "title": "금속 충돌음 감지",
+   "message": "원인 후보: 지퍼나 단추, 동전이 세탁통에 닿는 소리일 수 있어요.\n\n지금 할 일\n① 일시정지 후 통이 완전히 멈출 때까지 기다려 주세요.\n② 세탁물을 꺼내 통 안에 이물이 있는지 확인해 보세요.",
+   "source": "llm",
+   "model": "gpt-5.6-terra",
+   "reason": null,
+   "reference_url": "https://www.lge.co.kr/support/solutions-20153555369746",
+   "reference_coverage": "direct",
+   "id": "e0979101-1274-4fd9-b840-b08748023f8a",
+   "created_at": "2026-11-30T07:28:00.105188+00:00"
+  }
+ ],
+ "support_summary": {
+  "session_id": "2d78f37f-2a07-4402-a9d7-b330a9e1eec8",
+  "input_hash": "0594782866e7bfbdd340341601ba90b6c33b2491823e4e8b7f0f5e1c4219a88e",
+  "facts": {
+   "groups": [
+    {
+     "label": "coin_hits",
+     "sound": "금속 충돌음",
+     "stages": [
+      {
+       "stage": "wash",
+       "source": "model",
+       "confidence": 0.8687613010406494,
+       "model_version": "logmel-cnn-v1-b2487000fc"
+      }
+     ],
+     "conditions": [],
+     "last_audio_s": 8.64,
+     "repeat_count": 6,
+     "first_audio_s": 1.32,
+     "detected_segments": 6,
+     "first_detected_at": "2026-11-30T07:27:54.758105+00:00",
+     "first_occurred_at": null,
+     "representative_clips": [
+      {
+       "clip_id": "4276cc93-c70f-418a-aa30-f5bda3d03875",
+       "end_audio_s": 9.64,
+       "start_audio_s": 0.32000000000000006
+      }
+     ],
+     "distinct_condition_count": 0
+    }
+   ],
+   "version": "support-v1",
+   "session_id": "2d78f37f-2a07-4402-a9d7-b330a9e1eec8",
+   "repeat_scope": "within_session",
+   "customer_checks": [],
+   "episode_merge_gap_s": 0.12,
+   "customer_check_count": 0,
+   "omitted_customer_checks": 0
+  },
+  "summary_text": "세탁 단계에서 금속 충돌음이 한 세탁 내 6회 감지되었습니다(오디오 1.32~8.64초). 발생 조건과 고객 확인, 조치 결과는 미확인입니다. 대표 음원 클립과 발생 시각이 기록되어 있습니다.",
+  "source": "llm",
+  "model": "gpt-5.6-terra",
+  "id": "ff0a9b47-1ec1-44b2-8453-cbe5be3f5d8e",
+  "created_at": "2026-11-30T07:28:00.091405+00:00"
+ },
+ "_note": "조용민 sound_alert 시연 실행 결과(2026-11-30, 합성 금속 충돌음 10초)를 GET /api/sessions/{id} 응답 형태로 줄인 것"
+}

@@ -4,7 +4,7 @@ export type AnomalyType = 'coin' | 'bearing'
 type SinkAudioContext = AudioContext & { setSinkId?: (id: string) => Promise<void> }
 const files: Record<Course | AnomalyType, string> = {
   wash: '/audio/normal.wav', rinse: '/audio/rinse.wav', spin: '/audio/spin.wav',
-  coin: '/audio/coin.wav', bearing: '/audio/bearing.wav',
+  coin: '/audio/coin_demo.wav'  /* 모델이 동전으로 판정하는 검증 음원 */, bearing: '/audio/bearing.wav',
 }
 const anomalyVolume = 0.25
 let context: SinkAudioContext | undefined

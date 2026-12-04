@@ -91,6 +91,38 @@ select { width: 100%; min-height: 39px; appearance: none; border: 1px solid var(
   progress::-webkit-progress-value { transition: none; }
 }
 
+/* AI 소리 진단 알림 팝업 (services/smartcare.ts): LG ThinQ 앱 알림, iOS 배너 모양 */
+.sc-popup { position: fixed; right: 28px; top: 84px; z-index: 50; width: 380px; animation: sc-in .4s cubic-bezier(.2,.9,.3,1.2);
+  font-family: -apple-system, "SF Pro Text", "Pretendard", "Malgun Gothic", system-ui, sans-serif; }
+.sc-banner { display: flex; gap: 11px; padding: 12px 14px; border-radius: 24px; background: rgba(246,246,248,.82);
+  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 14px 44px rgba(10,12,30,.28); color: #111; }
+.sc-banner.link { cursor: pointer; }
+.sc-banner.link:hover { background: rgba(240,240,243,.9); }
+.sc-icon { flex: none; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(145deg, #c8104f, #8a0031); color: white;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: -.3px; }
+.sc-body { flex: 1; min-width: 0; }
+.sc-app { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #555; }
+.sc-app span:first-child { font-weight: 600; color: #222; }
+.sc-app span:last-child { font-size: 12px; color: #888; margin-right: 18px; }
+.sc-tag { display: block; font-size: 11.5px; font-weight: 700; color: #c8104f; margin-top: 1px; }
+.sc-popup b { display: block; margin: 1px 0; font-size: 15px; letter-spacing: -.02em; }
+.sc-popup p { font-size: 14px; line-height: 1.38; color: #222; }
+.sc-close { position: absolute; top: -8px; left: -8px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(60,60,67,.75);
+  color: white; display: flex; align-items: center; justify-content: center; padding: 0; }
+.sc-meta { margin-top: 8px; padding: 9px 13px; border-radius: 16px; background: rgba(255,255,255,.92); border: 1px solid var(--line);
+  font-size: 12.5px; line-height: 1.55; color: #33343c; }
+.sc-meta span { color: var(--muted); font-size: 11.5px; }
+.sc-hint { margin-top: 4px; color: #c8104f; font-weight: 600; font-size: 12px; }
+@keyframes sc-in { from { transform: translateY(-14px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* 상단 탭: 세탁기 시뮬레이터 / 상담 챗봇 */
+.tabs { display: flex; gap: 4px; background: #f1f3f6; border-radius: 10px; padding: 4px; }
+.tabs button { border: 0; background: transparent; padding: 8px 16px; border-radius: 8px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected='true'] { background: white; color: var(--text, #111827); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+main[hidden] { display: none; }
+.consult-frame { display: block; width: 100%; height: calc(100vh - 220px); min-height: 640px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+.consult-frame[hidden] { display: none; }
+
 .anomaly-warning {
   width: min(460px, calc(100% - 32px));
   margin: auto;
