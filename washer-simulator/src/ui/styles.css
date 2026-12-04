@@ -122,3 +122,20 @@ select { width: 100%; min-height: 39px; appearance: none; border: 1px solid var(
 main[hidden] { display: none; }
 .consult-frame { display: block; width: 100%; height: calc(100vh - 220px); min-height: 640px; border: 1px solid var(--line); border-radius: 16px; background: white; }
 .consult-frame[hidden] { display: none; }
+
+.anomaly-warning {
+  width: min(460px, calc(100% - 32px));
+  margin: auto;
+  padding: clamp(24px, 6vw, 44px);
+  border: 1px solid #f2cc86;
+  border-radius: 20px;
+  background: #fffaf0;
+  color: #30231b;
+  text-align: center;
+  box-shadow: 0 24px 70px #14121d55;
+}
+.anomaly-warning::backdrop { background: rgb(20 18 29 / 72%); }
+.anomaly-warning-icon { display: block; font-size: 3.5rem; line-height: 1; }
+.anomaly-warning h2 { margin: 16px 0 8px; font-size: clamp(1.35rem, 4vw, 1.85rem); }
+.anomaly-warning p { margin: 0 0 24px; }
+.anomaly-warning .board-button { min-width: 112px; }

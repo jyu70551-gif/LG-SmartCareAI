@@ -8,7 +8,9 @@ test('normal and anomaly share the chosen output, and RESET cancels pending anom
   const coin = new Promise(resolve => { completeCoin = resolve })
   const sources = []
   const contexts = []
+  const requests = []
   globalThis.fetch = async url => {
+    requests.push(url)
     if (url.endsWith('coin.wav')) await coin
     return { ok: true, arrayBuffer: async () => new ArrayBuffer(1) }
   }
@@ -19,6 +21,7 @@ test('normal and anomaly share the chosen output, and RESET cancels pending anom
     constructor() { contexts.push(this) }
     async setSinkId(id) { this.sink = id }
     async decodeAudioData() { return {} }
+    createGain() { return { gain: { value: 1 }, connect(destination) { this.destination = destination } } }
     createBufferSource() {
       const source = { loop: false, started: false, stopped: false, connect(destination) { this.destination = destination }, start() { this.started = true }, stop() { this.stopped = true } }
       sources.push(source)
@@ -40,9 +43,34 @@ test('normal and anomaly share the chosen output, and RESET cancels pending anom
   await mixer.playAnomaly('bearing')
   assert.equal(sources.length, 2)
   assert.equal(sources[0].destination, contexts[0].destination)
-  assert.equal(sources[1].destination, contexts[0].destination)
+  assert.equal(sources[1].destination.destination, contexts[0].destination)
+  assert.equal(sources[1].destination.gain.value, 0.25)
   assert.equal(contexts[0].sink, 'bluetooth')
   mixer.stopAnomaly()
   assert.equal(sources[1].stopped, true)
   assert.equal(sources[0].stopped, false)
+
+  await mixer.playAnomaly('bearing')
+  mixer.stopAllAudio()
+  assert.equal(sources[0].stopped, true)
+  assert.equal(sources[2].stopped, true)
+
+  const pendingNormal = mixer.startNormal()
+  const pendingAnomaly = mixer.playAnomaly('coin')
+  mixer.stopAllAudio()
+  await Promise.all([pendingNormal, pendingAnomaly])
+  assert.equal(sources.length, 3, 'stop prevents pending audio from starting')
+  await mixer.startNormal()
+  assert.equal(sources[3].started, true, 'normal audio can resume')
+  await mixer.playAnomaly('coin')
+  mixer.stopNormal()
+  assert.equal(sources[3].stopped, true, 'course completion stops the normal loop')
+  assert.equal(sources[4].stopped, false, 'the anomaly clip can finish playing')
+
+  for (const course of ['rinse', 'spin']) {
+    await mixer.startNormal(course)
+    assert.equal(requests.at(-1), `/audio/${course}.wav`)
+    assert.equal(sources.at(-1).loop, true)
+    mixer.stopNormal()
+  }
 })

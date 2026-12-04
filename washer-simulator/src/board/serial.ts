@@ -6,28 +6,40 @@ type SerialPortLike = {
   readable?: ReadableStream<Uint8Array>
   writable?: WritableStream<Uint8Array>
 }
-type SerialApi = EventTarget & { getPorts(): Promise<SerialPortLike[]>; requestPort(): Promise<SerialPortLike> }
+type SerialApi = EventTarget & { requestPort(): Promise<SerialPortLike> }
 declare global { interface Navigator { serial?: SerialApi } }
 
 let port: SerialPortLike | undefined
 let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
 let writer: WritableStreamDefaultWriter<Uint8Array> | undefined
 let closing = false
+let pendingClose: Promise<void> | undefined
 let notifyStatus: ((status: BoardStatus) => void) | undefined
 const onUsbDisconnect = () => void closeConnection(true)
 
 export const isWebSerialSupported = () => Boolean(navigator.serial)
 
 export async function connectBoard(onLine: (line: string) => void, onStatus?: (status: BoardStatus) => void) {
-  if (!navigator.serial) throw new Error('Web Serial API is not available in this browser.')
+  const serial = navigator.serial
+  if (!serial) throw new Error('Web Serial API is not available in this browser.')
+  let selectedPort: SerialPortLike
+  try {
+    selectedPort = await serial.requestPort()
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'NotFoundError') return false
+    throw error
+  }
+
+  if (selectedPort === port && !closing && port.readable && port.writable) return true
+  await disconnectBoard()
   notifyStatus = onStatus
-  if (port?.readable && port?.writable) return
-  const ports = await navigator.serial.getPorts()
-  port = ports[0] ?? await navigator.serial.requestPort()
-  await port.open({ baudRate: 9600 })
-  navigator.serial.addEventListener('disconnect', onUsbDisconnect)
+  onStatus?.('disconnected')
+  await selectedPort.open({ baudRate: 9600 })
+  port = selectedPort
+  serial.addEventListener('disconnect', onUsbDisconnect)
   notifyStatus?.('connected')
   void readLines(onLine)
+  return true
 }
 
 async function readLines(onLine: (line: string) => void) {
@@ -61,7 +73,12 @@ export async function sendToBoard(text: string) {
 
 export async function disconnectBoard() { await closeConnection(false) }
 
-async function closeConnection(unexpected: boolean) {
+function closeConnection(unexpected: boolean) {
+  pendingClose ??= closePort(unexpected).finally(() => { pendingClose = undefined })
+  return pendingClose
+}
+
+async function closePort(unexpected: boolean) {
   if (!port) return
   closing = true
   navigator.serial?.removeEventListener('disconnect', onUsbDisconnect)

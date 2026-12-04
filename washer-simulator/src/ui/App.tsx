@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, ty
 import { Activity, ChevronDown, Droplets, Mouse, Play, RotateCcw, RotateCw, Square, Waves, X } from 'lucide-react'
 import { courses, formatTime, useSimulator, type Course, type Washer } from '../state/simulator'
 import { connectBoard, disconnectBoard, isWebSerialSupported, sendToBoard, type BoardStatus } from '../board/serial'
-import { playAnomaly, setAudioOutput, startNormal, stopAnomaly, supportsOutputSelection, type AnomalyType } from '../audio/mixer'
+import { playAnomaly, setAudioOutput, startNormal, stopAllAudio, stopAnomaly, stopNormal, supportsOutputSelection, type AnomalyType } from '../audio/mixer'
 import { CONSULT_URL, consultPath, diagnose, type Diagnosis } from '../services/smartcare'
 
 const WasherScene = lazy(() => import('../models/WasherScene'))
@@ -136,12 +136,33 @@ function DiagnosisPopup({ diag, onClose, onOpen }: { diag: DiagState; onClose: (
   </aside>
 }
 
+function AnomalyWarning({ label, onDismiss }: { label: string; onDismiss: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const element = dialog.current
+    element?.showModal()
+    return () => element?.close()
+  }, [])
+
+  return <dialog ref={dialog} className="anomaly-warning" role="alertdialog"
+    aria-labelledby="anomaly-warning-title" aria-describedby="anomaly-warning-detail"
+    onCancel={event => { event.preventDefault(); onDismiss() }}>
+    <span className="anomaly-warning-icon" aria-hidden="true">⚠️</span>
+    <h2 id="anomaly-warning-title">경고! 이상음이 발생했습니다!</h2>
+    <p id="anomaly-warning-detail">감지 유형: {label}</p>
+    <button type="button" className="board-button" onClick={onDismiss}>확인</button>
+  </dialog>
+}
+
 export function App() {
   const { state, dispatch } = useSimulator()
   const [view, setView] = useState(0)
   const [boardStatus, setBoardStatus] = useState<BoardStatus | 'unsupported'>('unsupported')
+  const [boardConnecting, setBoardConnecting] = useState(false)
+  const [boardError, setBoardError] = useState('')
   const [lastSignal, setLastSignal] = useState('없음')
   const [anomalyLabel, setAnomalyLabel] = useState('')
+  const [showWarning, setShowWarning] = useState(false)
   const [audioDelayMs, setAudioDelayMs] = useState(0)
   const [diag, setDiag] = useState<DiagState | null>(null)
   const [tab, setTab] = useState<Tab>('sim')
@@ -160,11 +181,18 @@ export function App() {
   const delayRef = useRef(audioDelayMs)
   delayRef.current = audioDelayMs
   const displayTimer = useRef<number | undefined>(undefined)
+  const courseRef = useRef(state.course)
+  courseRef.current = state.course
+  const audioPaused = useRef(false)
   const active = state.phase === 'running'
   const model = models[state.washer]
   const seconds = Math.ceil(state.remainingMs / 1000)
   const remainingPercent = state.remainingMs / (courses[state.course].seconds * 10)
   const abnormal = state.condition === 'abnormal'
+
+  useEffect(() => {
+    if (state.phase === 'done') stopNormal()
+  }, [state.phase])
 
   useEffect(() => {
     if (isWebSerialSupported()) setBoardStatus('disconnected')
@@ -176,15 +204,21 @@ export function App() {
     setLastSignal(line || '(빈 줄)')
     if (line === 'ANOMALY:COIN' || line === 'ANOMALY:BEARING') {
       const type = line === 'ANOMALY:COIN' ? 'coin' : 'bearing'
-      void playAnomaly(type)
+      if (!audioPaused.current) void playAnomaly(type)
       window.clearTimeout(displayTimer.current)
-      const show = () => { setAnomalyLabel(buttonNames[type]); dispatch({ type: 'condition', value: 'abnormal' }); runDiagnosis(type) }
+      const show = () => {
+        setAnomalyLabel(buttonNames[type])
+        setShowWarning(true)
+        dispatch({ type: 'condition', value: 'abnormal' })
+        runDiagnosis(type)
+      }
       if (delayRef.current === 0) show()
       else displayTimer.current = window.setTimeout(show, delayRef.current)
       void sendToBoard('LED:RED')
     } else if (line === 'RESET') {
       window.clearTimeout(displayTimer.current)
       stopAnomaly()
+      setShowWarning(false)
       setAnomalyLabel('')
       diagAbort.current?.abort()
       setDiag(null)
@@ -207,14 +241,33 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [handleSignal])
 
+  const startOperation = () => {
+    audioPaused.current = false
+    dispatch({ type: 'start', now: performance.now() })
+    void startNormal(courseRef.current)
+  }
+
+  const toggleOperation = () => {
+    if (!active) {
+      startOperation()
+      return
+    }
+    audioPaused.current = true
+    dispatch({ type: 'stop', now: performance.now() })
+    stopAllAudio()
+  }
+
   const connectAndStartDemo = async () => {
+    setBoardConnecting(true)
+    setBoardError('')
     try {
-      await connectBoard(handleSignal, setBoardStatus)
-      dispatch({ type: 'start', now: performance.now() })
-      void startNormal()
+      if (!await connectBoard(handleSignal, setBoardStatus)) return
+      startOperation()
     } catch (error) {
       console.warn('Could not connect to the board.', error)
-      setBoardStatus('disconnected')
+      setBoardError('보드에 연결하지 못했습니다. USB 연결을 확인하고 시리얼 모니터를 닫은 뒤 다시 시도해 주세요.')
+    } finally {
+      setBoardConnecting(false)
     }
   }
   const boardLabel = boardStatus === 'connected' ? '연결됨' : boardStatus === 'lost' ? '연결 끊김' : boardStatus === 'unsupported' ? 'Chrome 또는 Edge에서 열어 주세요' : '연결 안 됨'
@@ -275,7 +328,7 @@ export function App() {
             <div className="status-heading"><h2 id="runtime-heading">남은 시간</h2><span className={'phase' + (active ? ' active' : '')} role="status">{phases[state.phase]}</span></div>
             <div className="clock" role="timer">{formatTime(seconds)}</div>
             <progress aria-label="남은 시간 비율" value={remainingPercent} max={100} />
-            <button type="button" className="run-button" onClick={() => dispatch({ type: active ? 'stop' : 'start', now: performance.now() })}>
+            <button type="button" className="run-button" onClick={toggleOperation}>
               {active ? <Square size={18} /> : <Play size={18} />}
               {active ? '작동 정지' : state.phase === 'paused' ? '작동 재개' : '작동 시작'}
             </button>
@@ -301,7 +354,8 @@ export function App() {
             <p className="board-signal">마지막 수신: <strong>{lastSignal}</strong></p>
             {boardStatus === 'unsupported'
               ? <p>Web Serial은 Chrome 또는 Edge에서만 사용할 수 있습니다.</p>
-              : <button type="button" className="board-button" onClick={() => void connectAndStartDemo()}>보드 연결 · 시연 시작</button>}
+              : <button type="button" className="board-button" disabled={boardConnecting} onClick={() => void connectAndStartDemo()}>보드 연결 · 시연 시작</button>}
+            {boardError && <p role="alert">{boardError}</p>}
             <p>개발용 단축키: <kbd>1</kbd> 동전 · <kbd>2</kbd> 베어링 · <kbd>0</kbd> 리셋</p>
           </section>
           <AudioSettings delay={audioDelayMs} onDelayChange={setAudioDelayMs} />
@@ -314,6 +368,8 @@ export function App() {
       <div className="intro"><h1>상담 챗봇</h1><p>세탁기 문제를 직접 물어보거나, 소리 알림을 눌러 상담을 이어가요.</p></div>
       <iframe className="consult-frame" title="상담 챗봇" src={consultUrl} />
     </main>
-    {diag && <DiagnosisPopup diag={diag} onOpen={openSoundChat} onClose={() => { diagAbort.current?.abort(); setDiag(null) }} />}
+    {/* 이상음: 세탁기 화면 경고창(채은님)을 먼저 보이고, 확인을 누르면 휴대폰 ThinQ 알림을 보인다. 진단은 그동안 미리 진행한다. */}
+    {showWarning && <AnomalyWarning label={anomalyLabel} onDismiss={() => setShowWarning(false)} />}
+    {diag && !showWarning && <DiagnosisPopup diag={diag} onOpen={openSoundChat} onClose={() => { diagAbort.current?.abort(); setDiag(null) }} />}
   </>
 }
