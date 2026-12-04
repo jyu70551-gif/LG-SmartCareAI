@@ -65,6 +65,18 @@ progress::-moz-progress-bar { background: var(--red); }
 .condition { color: #176344; background: #e8f5ee; }
 .condition.abnormal { color: #a50034; background: #ffedf3; }
 .condition i { background: currentColor; width: 7px; height: 7px; border-radius: 50%; }
+.board-state { padding: 5px 9px; border-radius: 20px; background: #f0f0f3; color: #505461; font-size: .82rem; font-weight: 650; }
+.board-state.connected { color: #176344; background: #e8f5ee; }
+.board-state.lost { color: #a50034; background: #ffedf3; }
+.board-state.unsupported { color: #8a5712; background: #fff4db; }
+.board-signal { margin: 11px 0 0; font-size: .875rem; color: var(--muted); }
+.board-card p:not(.board-signal) { margin-top: 9px; font-size: .8rem; color: var(--muted); line-height: 1.45; }
+.board-button { min-height: 42px; width: 100%; margin-top: 12px; border: 1px solid var(--red); border-radius: 10px; color: var(--red); background: #fff2f6; font-size: .9rem; font-weight: 700; }
+.board-button:hover { background: #ffe5ee; }
+.audio-settings label { display: block; margin: 13px 0 7px; font-size: .875rem; font-weight: 650; }
+.audio-settings p { margin-top: 8px; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.audio-settings input[type=range] { width: 100%; accent-color: var(--red); }
+kbd { padding: 1px 5px; border: 1px solid #d5d7df; border-bottom-width: 2px; border-radius: 4px; background: #f7f7f9; color: #444752; font: .75rem ui-monospace, monospace; }
 .select-wrap { position: relative; margin-top: 10px; }
 .select-wrap svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
 select { width: 100%; min-height: 39px; appearance: none; border: 1px solid var(--line); border-radius: 9px; color: #41444f; background: #f9f9fb; padding: 0 34px 0 11px; font-size: .875rem; }

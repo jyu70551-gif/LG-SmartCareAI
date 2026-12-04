@@ -164,9 +164,9 @@ export function Panel({ at, state, top = false }: { at: Vec; state: Simulator; t
     ctx.fillRect(537, 38, 295, 160)
     ctx.fillStyle = state.condition === 'normal' ? '#86e5ff' : '#ff859e'
     ctx.font = 'bold 78px monospace'
-    ctx.fillText(formatTime(seconds), 562, 131)
+    ctx.fillText(state.condition === 'abnormal' ? 'E1' : formatTime(seconds), 562, 131)
     ctx.font = '25px Arial'
-    ctx.fillText(state.phase === 'running' ? 'RUNNING' : state.phase === 'done' ? 'COMPLETE' : 'STANDBY', 565, 171)
+    ctx.fillText(state.condition === 'abnormal' ? 'DEMO ERROR' : state.phase === 'running' ? 'RUNNING' : state.phase === 'done' ? 'COMPLETE' : 'STANDBY', 565, 171)
     const result = new CanvasTexture(canvas)
     result.colorSpace = SRGBColorSpace
     return result

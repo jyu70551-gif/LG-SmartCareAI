@@ -1,6 +1,8 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Activity, ChevronDown, Droplets, Mouse, Play, RotateCcw, RotateCw, Square, Waves } from 'lucide-react'
 import { courses, formatTime, useSimulator, type Course, type Washer } from '../state/simulator'
+import { connectBoard, disconnectBoard, isWebSerialSupported, sendToBoard, type BoardStatus } from '../board/serial'
+import { playAnomaly, setAudioOutput, startNormal, stopAnomaly, supportsOutputSelection } from '../audio/mixer'
 
 const WasherScene = lazy(() => import('../models/WasherScene'))
 const courseIcons = { wash: Waves, rinse: Droplets, spin: RotateCw }
@@ -9,6 +11,77 @@ const models = {
   top: { name: '통돌이', axis: '상단 투입 · 수직 회전축' },
 }
 const phases = { idle: '대기 중', running: '작동 중', paused: '정지됨', done: '완료' }
+const outputStorageKey = 'smartcare.audioOutput'
+
+function readStoredOutput() {
+  try { return localStorage.getItem(outputStorageKey) ?? '' } catch { return '' }
+}
+function storeOutput(id: string) {
+  try { if (id) localStorage.setItem(outputStorageKey, id); else localStorage.removeItem(outputStorageKey) }
+  catch (error) { console.warn('Could not save audio output preference.', error) }
+}
+
+function AudioSettings({ delay, onDelayChange }: { delay: number; onDelayChange: (value: number) => void }) {
+  const [supported] = useState(supportsOutputSelection)
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
+  const [selected, setSelected] = useState('')
+  const [message, setMessage] = useState('')
+  const changing = useRef(false)
+
+  const refresh = useCallback(async () => {
+    try {
+      const list = await navigator.mediaDevices.enumerateDevices()
+      setDevices(list.filter(device => device.kind === 'audiooutput' && device.deviceId && device.deviceId !== 'default'))
+    } catch (error) { console.warn('Could not list audio outputs.', error); setMessage('출력 장치 목록을 불러오지 못했습니다. Windows 기본 출력 장치를 확인해 주세요.') }
+  }, [])
+
+  useEffect(() => {
+    if (!supported) return
+    let live = true
+    const restore = async () => {
+      await refresh()
+      const stored = readStoredOutput()
+      if (!stored) return
+      try { await setAudioOutput(stored); if (live) setSelected(stored) }
+      catch (error) {
+        console.warn('Saved audio output is unavailable; using the default.', error)
+        try { await setAudioOutput('') } catch (fallbackError) { console.warn('Could not restore default audio output.', fallbackError) }
+        storeOutput('')
+        if (live) { setSelected(''); setMessage('저장된 장치를 사용할 수 없어 기본 출력 장치를 사용합니다.') }
+      }
+    }
+    void restore()
+    navigator.mediaDevices.addEventListener('devicechange', refresh)
+    return () => { live = false; navigator.mediaDevices.removeEventListener('devicechange', refresh) }
+  }, [refresh, supported])
+
+  const changeOutput = async (id: string) => {
+    if (changing.current) return
+    changing.current = true
+    try { await setAudioOutput(id); setSelected(id); storeOutput(id); setMessage('') }
+    catch (error) {
+      console.warn('Could not change audio output; using the default.', error)
+      try { await setAudioOutput('') } catch (fallbackError) { console.warn('Could not restore default audio output.', fallbackError) }
+      setSelected(''); storeOutput(''); setMessage('장치를 사용할 수 없어 기본 출력 장치를 사용합니다.')
+    } finally { changing.current = false }
+  }
+  return <section className="card audio-settings" aria-labelledby="audio-heading">
+    <h2 id="audio-heading">시연 음향 설정</h2>
+    {supported ? <>
+      <label htmlFor="audio-output">소리 출력 장치</label>
+      <select id="audio-output" value={selected} onFocus={() => void refresh()} onChange={event => void changeOutput(event.target.value)}>
+        <option value="">Windows 기본 출력 장치</option>
+        {selected && !devices.some(device => device.deviceId === selected) && <option value={selected}>선택한 출력 장치</option>}
+        {devices.map((device, index) => <option key={device.deviceId} value={device.deviceId}>{device.label || `출력 장치 ${index + 1}`}</option>)}
+      </select>
+      <p>장치가 보이지 않으면 Windows 기본 출력 장치를 블루투스 스피커로 설정해 주세요.</p>
+    </> : <p>Windows 기본 출력 장치를 블루투스 스피커로 바꿔 주세요.</p>}
+    {message && <p role="status">{message}</p>}
+    <label htmlFor="audio-delay">화면 표시 지연: {delay}ms</label>
+    <input id="audio-delay" type="range" min="0" max="500" step="10" value={delay} onChange={event => onDelayChange(Number(event.target.value))} />
+    <p>소리를 먼저 재생하고 설정한 시간 뒤에 이상 화면을 표시합니다.</p>
+  </section>
+}
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -31,11 +104,69 @@ function WasherIcon({ type }: { type: Washer }) {
 export function App() {
   const { state, dispatch } = useSimulator()
   const [view, setView] = useState(0)
+  const [boardStatus, setBoardStatus] = useState<BoardStatus | 'unsupported'>('unsupported')
+  const [lastSignal, setLastSignal] = useState('없음')
+  const [anomalyLabel, setAnomalyLabel] = useState('')
+  const [audioDelayMs, setAudioDelayMs] = useState(0)
+  const delayRef = useRef(audioDelayMs)
+  delayRef.current = audioDelayMs
+  const displayTimer = useRef<number | undefined>(undefined)
   const active = state.phase === 'running'
   const model = models[state.washer]
   const seconds = Math.ceil(state.remainingMs / 1000)
   const remainingPercent = state.remainingMs / (courses[state.course].seconds * 10)
   const abnormal = state.condition === 'abnormal'
+
+  useEffect(() => {
+    if (isWebSerialSupported()) setBoardStatus('disconnected')
+    return () => { window.clearTimeout(displayTimer.current); void disconnectBoard() }
+  }, [])
+
+  const handleSignal = useCallback((rawLine: string) => {
+    const line = rawLine.trim().toUpperCase()
+    setLastSignal(line || '(빈 줄)')
+    if (line === 'ANOMALY:COIN' || line === 'ANOMALY:BEARING') {
+      const type = line === 'ANOMALY:COIN' ? 'coin' : 'bearing'
+      void playAnomaly(type)
+      window.clearTimeout(displayTimer.current)
+      const show = () => { setAnomalyLabel(type === 'coin' ? '동전·이물질' : '베어링'); dispatch({ type: 'condition', value: 'abnormal' }) }
+      if (delayRef.current === 0) show()
+      else displayTimer.current = window.setTimeout(show, delayRef.current)
+      void sendToBoard('LED:RED')
+    } else if (line === 'RESET') {
+      window.clearTimeout(displayTimer.current)
+      stopAnomaly()
+      setAnomalyLabel('')
+      dispatch({ type: 'condition', value: 'normal' })
+      void sendToBoard('LED:OFF')
+    } else {
+      console.debug('Ignored board line:', rawLine)
+    }
+  }, [dispatch])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return
+      if (event.key === '1') handleSignal('ANOMALY:COIN')
+      else if (event.key === '2') handleSignal('ANOMALY:BEARING')
+      else if (event.key === '0') handleSignal('RESET')
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [handleSignal])
+
+  const connectAndStartDemo = async () => {
+    try {
+      await connectBoard(handleSignal, setBoardStatus)
+      dispatch({ type: 'start', now: performance.now() })
+      void startNormal()
+    } catch (error) {
+      console.warn('Could not connect to the board.', error)
+      setBoardStatus('disconnected')
+    }
+  }
+  const boardLabel = boardStatus === 'connected' ? '연결됨' : boardStatus === 'lost' ? '연결 끊김' : boardStatus === 'unsupported' ? 'Chrome 또는 Edge에서 열어 주세요' : '연결 안 됨'
 
   return <>
     <header className="site-header">
@@ -102,14 +233,24 @@ export function App() {
             </div>
             <div className="select-wrap">
               <select aria-labelledby="condition-heading" value={state.condition}
-                onChange={event => dispatch({ type: 'condition', value: event.target.value === 'abnormal' ? 'abnormal' : 'normal' })}>
+                onChange={event => { window.clearTimeout(displayTimer.current); setAnomalyLabel(''); dispatch({ type: 'condition', value: event.target.value === 'abnormal' ? 'abnormal' : 'normal' }) }}>
                 <option value="normal">정상 시나리오</option>
                 <option value="abnormal">이상 시나리오</option>
               </select>
               <ChevronDown size={15} aria-hidden="true" />
             </div>
             <p>시연용 수동 설정 · AI 추론 미연결</p>
+            {abnormal && anomalyLabel && <p>이상 유형: {anomalyLabel}</p>}
           </section>
+          <section className="card board-card" aria-labelledby="board-heading">
+            <div className="status-heading"><h2 id="board-heading">Arduino 보드 시연</h2><span className={'board-state ' + boardStatus} role="status">{boardLabel}</span></div>
+            <p className="board-signal">마지막 수신: <strong>{lastSignal}</strong></p>
+            {boardStatus === 'unsupported'
+              ? <p>Web Serial은 Chrome 또는 Edge에서만 사용할 수 있습니다.</p>
+              : <button type="button" className="board-button" onClick={() => void connectAndStartDemo()}>보드 연결 · 시연 시작</button>}
+            <p>개발용 단축키: <kbd>1</kbd> 동전 · <kbd>2</kbd> 베어링 · <kbd>0</kbd> 리셋</p>
+          </section>
+          <AudioSettings delay={audioDelayMs} onDelayChange={setAudioDelayMs} />
         </div>
       </div>
     </main>
