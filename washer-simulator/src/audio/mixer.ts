@@ -1,6 +1,6 @@
 export type AnomalyType = 'coin' | 'bearing'
 type SinkAudioContext = AudioContext & { setSinkId?: (id: string) => Promise<void> }
-const files: Record<'normal' | AnomalyType, string> = { normal: '/audio/normal.wav', coin: '/audio/coin.wav', bearing: '/audio/bearing.wav' }
+const files: Record<'normal' | AnomalyType, string> = { normal: '/audio/normal.wav', coin: '/audio/coin_demo.wav', bearing: '/audio/bearing.wav' }
 let context: SinkAudioContext | undefined
 let normalSource: AudioBufferSourceNode | undefined
 let anomalySource: AudioBufferSourceNode | undefined

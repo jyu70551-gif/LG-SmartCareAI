@@ -1,8 +1,9 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Activity, ChevronDown, Droplets, Mouse, Play, RotateCcw, RotateCw, Square, Waves } from 'lucide-react'
+import { Activity, ChevronDown, Droplets, Mouse, Play, RotateCcw, RotateCw, Square, Waves, X } from 'lucide-react'
 import { courses, formatTime, useSimulator, type Course, type Washer } from '../state/simulator'
 import { connectBoard, disconnectBoard, isWebSerialSupported, sendToBoard, type BoardStatus } from '../board/serial'
-import { playAnomaly, setAudioOutput, startNormal, stopAnomaly, supportsOutputSelection } from '../audio/mixer'
+import { playAnomaly, setAudioOutput, startNormal, stopAnomaly, supportsOutputSelection, type AnomalyType } from '../audio/mixer'
+import { CONSULT_URL, consultPath, diagnose, type Diagnosis } from '../services/smartcare'
 
 const WasherScene = lazy(() => import('../models/WasherScene'))
 const courseIcons = { wash: Waves, rinse: Droplets, spin: RotateCw }
@@ -101,6 +102,40 @@ function WasherIcon({ type }: { type: Washer }) {
   </svg>
 }
 
+const buttonNames: Record<AnomalyType, string> = { coin: '동전·이물질', bearing: '베어링' }
+type Tab = 'sim' | 'chat'
+type DiagState = { status: 'loading'; sound: AnomalyType } | { status: 'done'; sound: AnomalyType; result: Diagnosis }
+  | { status: 'error'; sound: AnomalyType; message: string }
+
+// LG ThinQ 앱 알림처럼 보이는 팝업 (iOS 배너 모양). 누르면 '상담 챗봇' 탭의 같은 챗봇에서 소리 알림 상담이 시작된다.
+function DiagnosisPopup({ diag, onClose, onOpen }: { diag: DiagState; onClose: () => void; onOpen: (url: string) => void }) {
+  const r = diag.status === 'done' ? diag.result : undefined
+  const top = r?.detected[0]
+  const open = () => { if (r?.consult_url) onOpen(r.consult_url) }
+  return <aside className="sc-popup" role="alert" aria-live="assertive">
+    <div className={'sc-banner' + (r?.consult_url ? ' link' : '')} onClick={open}>
+      <div className="sc-icon" aria-hidden="true">ThinQ</div>
+      <div className="sc-body">
+        <div className="sc-app"><span>LG ThinQ</span><span>지금</span></div>
+        {diag.status === 'loading' && <><b>세탁기 소리를 확인하고 있어요</b><p>방금 들린 소리를 AI가 분석하는 중이에요…</p></>}
+        {diag.status === 'error' && <><b>소리 진단을 하지 못했어요</b><p>{diag.message}</p></>}
+        {r && <>
+          {r.level === 'corroborated' && <span className="sc-tag">점검 권장</span>}
+          <b>{r.title}</b>
+          <p>{r.message}</p>
+        </>}
+      </div>
+    </div>
+    <button type="button" className="sc-close" onClick={onClose} aria-label="알림 닫기"><X size={14} /></button>
+    {r && <div className="sc-meta">
+      {top ? <>AI 판정: <strong>{top.name}</strong> {top.count}회 · 확신 {top.score.toFixed(2)}</> : 'AI 판정: 이상음 없음'}
+      {top && diag.sound === 'bearing' && top.label !== 'bearing_wear' && <> · 버튼은 {buttonNames.bearing}</>}
+      <br /><span>{r.model}{r.level_text ? ` · ${r.level_text}` : ''}</span>
+      {r.consult_url && <div className="sc-hint">알림을 누르면 상담 챗봇에서 이어서 상담해요</div>}
+    </div>}
+  </aside>
+}
+
 export function App() {
   const { state, dispatch } = useSimulator()
   const [view, setView] = useState(0)
@@ -108,6 +143,20 @@ export function App() {
   const [lastSignal, setLastSignal] = useState('없음')
   const [anomalyLabel, setAnomalyLabel] = useState('')
   const [audioDelayMs, setAudioDelayMs] = useState(0)
+  const [diag, setDiag] = useState<DiagState | null>(null)
+  const [tab, setTab] = useState<Tab>('sim')
+  const [consultUrl, setConsultUrl] = useState(CONSULT_URL)
+  const openSoundChat = useCallback((url: string) => { setConsultUrl(consultPath(url)); setTab('chat'); setDiag(null) }, [])
+  const diagAbort = useRef<AbortController | null>(null)
+  const runDiagnosis = useCallback((sound: AnomalyType) => {
+    diagAbort.current?.abort()
+    const controller = new AbortController()
+    diagAbort.current = controller
+    setDiag({ status: 'loading', sound })
+    diagnose(sound, controller.signal)
+      .then(result => { if (!controller.signal.aborted) setDiag({ status: 'done', sound, result }) })
+      .catch(error => { if (!controller.signal.aborted) setDiag({ status: 'error', sound, message: (error as Error).message }) })
+  }, [])
   const delayRef = useRef(audioDelayMs)
   delayRef.current = audioDelayMs
   const displayTimer = useRef<number | undefined>(undefined)
@@ -129,7 +178,7 @@ export function App() {
       const type = line === 'ANOMALY:COIN' ? 'coin' : 'bearing'
       void playAnomaly(type)
       window.clearTimeout(displayTimer.current)
-      const show = () => { setAnomalyLabel(type === 'coin' ? '동전·이물질' : '베어링'); dispatch({ type: 'condition', value: 'abnormal' }) }
+      const show = () => { setAnomalyLabel(buttonNames[type]); dispatch({ type: 'condition', value: 'abnormal' }); runDiagnosis(type) }
       if (delayRef.current === 0) show()
       else displayTimer.current = window.setTimeout(show, delayRef.current)
       void sendToBoard('LED:RED')
@@ -137,12 +186,14 @@ export function App() {
       window.clearTimeout(displayTimer.current)
       stopAnomaly()
       setAnomalyLabel('')
+      diagAbort.current?.abort()
+      setDiag(null)
       dispatch({ type: 'condition', value: 'normal' })
       void sendToBoard('LED:OFF')
     } else {
       console.debug('Ignored board line:', rawLine)
     }
-  }, [dispatch])
+  }, [dispatch, runDiagnosis])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -172,10 +223,13 @@ export function App() {
     <header className="site-header">
       <div className="header-inner">
         <div className="brand"><span className="brand-mark">LG</span><span>SmartCare <strong>AI</strong></span></div>
-        <span className="header-tag">시뮬레이터</span>
+        <nav className="tabs" role="tablist" aria-label="시연 화면">
+          <button type="button" role="tab" aria-selected={tab === 'sim'} onClick={() => setTab('sim')}>세탁기 시뮬레이터</button>
+          <button type="button" role="tab" aria-selected={tab === 'chat'} onClick={() => setTab('chat')}>상담 챗봇</button>
+        </nav>
       </div>
     </header>
-    <main>
+    <main hidden={tab !== 'sim'}>
       <div className="intro">
         <h1>세탁기 시뮬레이터</h1>
         <p>세탁기와 코스를 선택하고 3D로 작동을 확인하세요.</p>
@@ -239,7 +293,7 @@ export function App() {
               </select>
               <ChevronDown size={15} aria-hidden="true" />
             </div>
-            <p>시연용 수동 설정 · AI 추론 미연결</p>
+            <p>{diag ? 'AI 소리 진단 연결됨 (smartcare_server 소리 모델)' : '아두이노 이상 신호가 오면 AI 소리 진단을 실행합니다'}</p>
             {abnormal && anomalyLabel && <p>이상 유형: {anomalyLabel}</p>}
           </section>
           <section className="card board-card" aria-labelledby="board-heading">
@@ -254,5 +308,12 @@ export function App() {
         </div>
       </div>
     </main>
+    {/* 상담 챗봇 탭: 하나의 챗봇(상담 앱 8765). 고객이 직접 상담하거나(UC1), 소리 알림을 누르면 같은 챗봇에서
+        소리 알림 상담이 시작된다(UC2, 주소 ?sound=<알림 ID>). 탭을 옮겨도 대화가 남도록 iframe은 숨기기만 한다. */}
+    <main className="consult" hidden={tab !== 'chat'}>
+      <div className="intro"><h1>상담 챗봇</h1><p>세탁기 문제를 직접 물어보거나, 소리 알림을 눌러 상담을 이어가요.</p></div>
+      <iframe className="consult-frame" title="상담 챗봇" src={consultUrl} />
+    </main>
+    {diag && <DiagnosisPopup diag={diag} onOpen={openSoundChat} onClose={() => { diagAbort.current?.abort(); setDiag(null) }} />}
   </>
 }
