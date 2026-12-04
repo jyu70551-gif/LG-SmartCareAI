@@ -1,6 +1,6 @@
-"""정상 범위 이탈(이상음) 판정: 이상음감지agent 의 becken k-NN 파이프라인을 서버에 붙인다.
+"""정상 범위 이탈(이상음) 판정: becken_정상범위_이탈_판정기 의 becken k-NN 파이프라인을 서버에 붙인다.
 
-  10초 PCM16 16kHz -> 11,025Hz 로 바꿈 -> 이상음감지agent/src/pipeline.LivePipeline
+  10초 PCM16 16kHz -> 11,025Hz 로 바꿈 -> becken_정상범위_이탈_판정기/src/pipeline.LivePipeline
       1) k-NN (단계 구분 없는 판정기, 정상 30회) 이상 후보   (가) 전체 크기만 바뀌면 '크기만 변함'
       2) 생활 소음 판별 CRNN: 이상 후보에 생활 소음이 섞였으면 '보류'
       3) 카운트 2번 연속 -> 이번 세탁 경보
@@ -30,7 +30,7 @@ import numpy as np
 
 log = logging.getLogger('smartcare')
 HERE = Path(__file__).resolve().parent
-AGENT = HERE.parent / '이상음감지agent'
+AGENT = HERE.parent / 'becken_정상범위_이탈_판정기'
 DEFAULTS = {
     'ANOMALY_SRC': AGENT / 'src',
     'ANOMALY_MODEL': AGENT / 'outputs' / 'model' / 'detector_동일설정_raw_1단계.pkl',
@@ -51,7 +51,7 @@ def min_windows():
 
 
 def _import_agent(src):
-    """이상음감지agent/src 모듈을 불러온다. 서버의 detector.py 와 이름이 같은 agent 의 detector.py 는
+    """becken_정상범위_이탈_판정기/src 모듈을 불러온다. 서버의 detector.py 와 이름이 같은 agent 의 detector.py 는
     agent 모듈들이 불러온 뒤 'becken_detector' 로 옮겨 서버 쪽 import 와 섞이지 않게 한다."""
     saved = sys.modules.pop('detector', None)
     sys.path.insert(0, str(src))

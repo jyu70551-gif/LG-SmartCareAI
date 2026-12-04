@@ -181,7 +181,7 @@ class ServerFlowTests(unittest.TestCase):
                     self.assertEqual(ws.receive_json()['type'], 'detection')
 
 
-@unittest.skipUnless(anomaly.setting('ANOMALY_MODEL').is_file(), '정상 범위 판정기 파일이 없음 (이상음감지agent/outputs/model)')
+@unittest.skipUnless(anomaly.setting('ANOMALY_MODEL').is_file(), '정상 범위 판정기 파일이 없음 (becken_정상범위_이탈_판정기/outputs/model)')
 class RealModelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
