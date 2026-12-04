@@ -21,7 +21,7 @@
 .\.venv\Scripts\python.exe verify_stage_model.py
 ```
 
-두 모델의 epoch 이력·평가·혼동행렬·단계별 precision/recall/F1·원본별 성능·거절 후 정확도와 처리 비율은 `outputs/stage_training/`에 생성됩니다. 배포 가중치는 `assets/stage_cnn/best.pt`, 설정과 버전·해시는 `assets/stage_cnn/config.json`입니다. 캐시·가중치·평가 산출물은 Git 제외 대상이므로 다른 PC에서는 따로 복사하거나 재학습해야 합니다. PyTorch 버전과 CPU 환경에 따라 재학습 수치는 달라질 수 있습니다.
+두 모델의 epoch 이력·평가·혼동행렬·단계별 precision/recall/F1·원본별 성능·거절 후 정확도와 처리 비율은 `outputs/stage_training/`에 생성됩니다. 배포 가중치는 `assets/stage_cnn/best.pt`, 설정과 버전·해시는 `assets/stage_cnn/config.json`입니다. 배포 가중치(`assets/stage_cnn/`)는 Git에 포함되고, 학습 캐시(`data/stage_cnn/`)와 평가 산출물은 Git 제외 대상이므로 다른 PC에서 재학습하려면 따로 복사해야 합니다. PyTorch 버전과 CPU 환경에 따라 재학습 수치는 달라질 수 있습니다.
 
 2026-11-27 로컬 CPU 학습 결과(동일한 평가 클립 1,056개):
 

@@ -5,9 +5,8 @@ outputs/tone/
 outputs/results/**/window_scores.csv
 __pycache__/
 *.log
-# 우리 장치 녹음(wav)과 판정기 파일(약 10MB, live.py fit-larco 로 다시 만듦)
+# 우리 장치 녹음(wav). 판정기 파일(outputs/model/)은 팀원이 바로 쓰도록 올린다.
 recordings/
-outputs/model/
 outputs/realtime_check_log.txt
 outputs/results/unsupervised/window_scores_*.csv.gz
 outputs/test_cases_log.txt

@@ -23,10 +23,10 @@ docker compose up -d --wait db
 .\.venv\Scripts\python.exe run_server.py
 ```
 
-정상 범위 이탈 판정은 이상음감지agent의 판정기 파일 두 개가 있어야 켜집니다(용량이 커서 Git 제외). 없으면 경고만 남기고 이벤트음 감지만 동작합니다.
+모델 파일은 Git에 함께 올라가 있습니다: 이 서버의 `assets/`(이벤트음 CRNN·단계 CNN), `../이상음감지agent/outputs/model/`(정상 범위 판정기·생활 소음 판별기). 판정기 파일이 없으면 경고만 남기고 이벤트음 감지만 동작합니다. 다시 만들려면:
 
 ```powershell
-# 이상음감지agent/src 에서 (LARCO 데이터가 있을 때). 또는 파일을 받아 이상음감지agent/outputs/model/ 에 넣기
+# 이상음감지agent/src 에서 (LARCO 데이터가 있을 때)
 python live.py fit-larco --groups 1      # detector_동일설정_raw_1단계.pkl (단계 구분 없는 판정기)
 python noise_gate.py prepare; python noise_gate.py train   # noise_crnn.pt (생활 소음 판별기, 없으면 보류 없이 동작)
 ```
@@ -83,7 +83,8 @@ python noise_gate.py prepare; python noise_gate.py train   # noise_crnn.pt (생�
 | `web/` | 기록 조회 화면 |
 | `prepare_*.py`, `train_stage_cnn.py`, `archive_utils.py` | 데이터 준비·학습·ZIP 공통 처리 |
 | `synth_*.py`, `verify_*.py`, `test_*.py` | 시연 음원·통합 검증·자동 테스트 |
-| `assets/`, `data/`, `outputs/`, `backups/` | 모델·데이터·실행 결과·DB 백업 (Git 제외) |
+| `assets/` | 모델 가중치·설정 (Git 포함) |
+| `data/`, `outputs/`, `backups/` | 데이터·실행 결과·DB 백업 (Git 제외: 크기, LG 제공 데이터, 세션 기록) |
 | `docs/model_records/` | 과거 모델·평가의 고정 스냅샷 |
 
 상세 안내: [운영·DB·API](docs/operations.md) · [단계 모델 학습](docs/stage-training.md) · [모델 설계·평가](docs/model_records/2026-11-27/README.md)
