@@ -91,28 +91,49 @@ select { width: 100%; min-height: 39px; appearance: none; border: 1px solid var(
   progress::-webkit-progress-value { transition: none; }
 }
 
-/* AI 소리 진단 알림 팝업 (services/smartcare.ts): LG ThinQ 앱 알림, iOS 배너 모양 */
-.sc-popup { position: fixed; right: 28px; top: 84px; z-index: 50; width: 380px; animation: sc-in .4s cubic-bezier(.2,.9,.3,1.2);
+/* 시뮬레이터 오른쪽 고객 아이폰: 잠금화면 LG ThinQ 알림 → 누르면 폰 안에서 소리 알림 챗봇 (8770 아이폰 목업 챗봇) */
+main.sim-main, main.consult, .header-inner { max-width: 1760px; }
+.sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+.phone-col { position: sticky; top: 20px; display: grid; gap: 10px; justify-items: center;
   font-family: -apple-system, "SF Pro Text", "Pretendard", "Malgun Gothic", system-ui, sans-serif; }
-.sc-banner { display: flex; gap: 11px; padding: 12px 14px; border-radius: 24px; background: rgba(246,246,248,.82);
-  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 14px 44px rgba(10,12,30,.28); color: #111; }
+.iphone { position: relative; width: 360px; height: 760px; background: white; border: 11px solid #111; border-radius: 56px;
+  box-shadow: 0 0 0 2px #3a3a3c, 0 18px 40px rgba(15, 23, 42, .25); overflow: hidden; display: flex; flex-direction: column; }
+.iphone.lock { background: radial-gradient(120% 80% at 20% 0%, #7a8fb8 0%, #2d3f66 45%, #141b33 100%); color: white; }
+.island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 104px; height: 30px; background: black; border-radius: 20px; z-index: 3; }
+.sbar { height: 50px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 6px 24px 0 30px; font-size: 16px; font-weight: 600; letter-spacing: -.2px; color: #111; font-family: -apple-system, "SF Pro Text", "Pretendard", system-ui, sans-serif; }
+.iphone.lock .sbar { color: white; }
+.sbar-ic { display: flex; gap: 5px; align-items: center; }
+.home { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 128px; height: 5px; border-radius: 3px; background: #111; z-index: 3; }
+.iphone.lock .home { background: white; }
+.phone-chat { flex: 1; width: 100%; border: 0; margin-bottom: 20px; background: white; }
+.lock-date { text-align: center; font-size: 17px; font-weight: 600; margin-top: 22px; opacity: .9; }
+.lock-clock { text-align: center; font-size: 86px; font-weight: 600; letter-spacing: -2px; line-height: 1; margin: 2px 0 34px; }
+.lock-empty { text-align: center; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .6); }
+.lock-hint { text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 14px; }
+.noti-wrap { position: relative; margin: 0 10px; animation: sc-in .4s cubic-bezier(.2,.9,.3,1.2); }
+.phone-back { border: 1px solid var(--line); background: white; border-radius: 999px; padding: 7px 16px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.sc-banner { display: flex; gap: 10px; padding: 11px 13px; border-radius: 22px; background: rgba(245,245,247,.82);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color: #111; }
 .sc-banner.link { cursor: pointer; }
-.sc-banner.link:hover { background: rgba(240,240,243,.9); }
-.sc-icon { flex: none; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(145deg, #c8104f, #8a0031); color: white;
-  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: -.3px; }
+.sc-banner.link:hover { background: rgba(240,240,243,.92); }
+.sc-icon { flex: none; width: 38px; height: 38px; border-radius: 9px; background: linear-gradient(145deg, #c8104f, #8a0031); color: white;
+  display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; letter-spacing: -.3px; }
 .sc-body { flex: 1; min-width: 0; }
 .sc-app { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #555; }
 .sc-app span:first-child { font-weight: 600; color: #222; }
-.sc-app span:last-child { font-size: 12px; color: #888; margin-right: 18px; }
-.sc-tag { display: block; font-size: 11.5px; font-weight: 700; color: #c8104f; margin-top: 1px; }
-.sc-popup b { display: block; margin: 1px 0; font-size: 15px; letter-spacing: -.02em; }
-.sc-popup p { font-size: 14px; line-height: 1.38; color: #222; }
-.sc-close { position: absolute; top: -8px; left: -8px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(60,60,67,.75);
-  color: white; display: flex; align-items: center; justify-content: center; padding: 0; }
-.sc-meta { margin-top: 8px; padding: 9px 13px; border-radius: 16px; background: rgba(255,255,255,.92); border: 1px solid var(--line);
+.sc-app span:last-child { font-size: 12px; color: #777; margin-right: 14px; }
+.sc-tag { display: block; font-size: 11px; font-weight: 700; color: #c8104f; margin-top: 1px; }
+.sc-banner b { display: block; margin: 1px 0; font-size: 14.5px; letter-spacing: -.02em; }
+.sc-banner p { font-size: 13.5px; line-height: 1.38; color: #222; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sc-close { position: absolute; top: -7px; left: -7px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(60,60,67,.75);
+  color: white; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.sc-meta { width: 100%; padding: 9px 13px; border-radius: 16px; background: white; border: 1px solid var(--line);
   font-size: 12.5px; line-height: 1.55; color: #33343c; }
 .sc-meta span { color: var(--muted); font-size: 11.5px; }
-.sc-hint { margin-top: 4px; color: #c8104f; font-weight: 600; font-size: 12px; }
+@media (max-width: 1180px) {
+  .sim-layout { grid-template-columns: 1fr; }
+  .phone-col { position: static; }
+}
 @keyframes sc-in { from { transform: translateY(-14px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* 상단 탭: 세탁기 시뮬레이터 / 상담 챗봇 */
@@ -120,8 +141,7 @@ select { width: 100%; min-height: 39px; appearance: none; border: 1px solid var(
 .tabs button { border: 0; background: transparent; padding: 8px 16px; border-radius: 8px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); cursor: pointer; }
 .tabs button[aria-selected='true'] { background: white; color: var(--text, #111827); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
 main[hidden] { display: none; }
-.consult-frame { display: block; width: 100%; height: calc(100vh - 220px); min-height: 640px; border: 1px solid var(--line); border-radius: 16px; background: white; }
-.consult-frame[hidden] { display: none; }
+.consult-phone { display: flex; justify-content: center; }
 
 .anomaly-warning {
   width: min(460px, calc(100% - 32px));

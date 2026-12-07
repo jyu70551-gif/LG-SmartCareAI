@@ -3,7 +3,7 @@ import { Activity, ChevronDown, Droplets, Mouse, Play, RotateCcw, RotateCw, Squa
 import { courses, formatTime, useSimulator, type Course, type Washer } from '../state/simulator'
 import { connectBoard, disconnectBoard, isWebSerialSupported, sendToBoard, type BoardStatus } from '../board/serial'
 import { playAnomaly, setAudioOutput, startNormal, stopAllAudio, stopAnomaly, stopNormal, supportsOutputSelection, type AnomalyType } from '../audio/mixer'
-import { CONSULT_URL, consultPath, diagnose, type Diagnosis } from '../services/smartcare'
+import { CONSULT_URL, diagnose, soundChatPath, type Diagnosis } from '../services/smartcare'
 
 const WasherScene = lazy(() => import('../models/WasherScene'))
 const courseIcons = { wash: Waves, rinse: Droplets, spin: RotateCw }
@@ -107,31 +107,98 @@ type Tab = 'sim' | 'chat'
 type DiagState = { status: 'loading'; sound: AnomalyType } | { status: 'done'; sound: AnomalyType; result: Diagnosis }
   | { status: 'error'; sound: AnomalyType; message: string }
 
-// LG ThinQ 앱 알림처럼 보이는 팝업 (iOS 배너 모양). 누르면 '상담 챗봇' 탭의 같은 챗봇에서 소리 알림 상담이 시작된다.
-function DiagnosisPopup({ diag, onClose, onOpen }: { diag: DiagState; onClose: () => void; onOpen: (url: string) => void }) {
-  const r = diag.status === 'done' ? diag.result : undefined
+const WEEKDAYS = '일월화수목금토'
+
+function useNow() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 15000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return now
+}
+
+function clock(now: Date) {
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+}
+
+// iOS 상태바 아이콘 (셀룰러 막대 4개, 와이파이, 배터리). 색은 글자색(currentColor)을 따른다.
+function StatusIcons() {
+  return <span className="sbar-ic" aria-hidden="true">
+    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor">
+      <rect x="0" y="7" width="3" height="4" rx="1" /><rect x="4.67" y="5" width="3" height="6" rx="1" />
+      <rect x="9.33" y="2.5" width="3" height="8.5" rx="1" /><rect x="14" y="0" width="3" height="11" rx="1" />
+    </svg>
+    <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor">
+      <path d="M7.5 2.3c2.1 0 4 .8 5.5 2.2l1.1-1.1A9.3 9.3 0 0 0 7.5.7 9.3 9.3 0 0 0 .9 3.4L2 4.5a7.8 7.8 0 0 1 5.5-2.2Z" />
+      <path d="M7.5 5.4c1.3 0 2.4.5 3.3 1.3l1.1-1.1A6.2 6.2 0 0 0 7.5 3.8c-1.7 0-3.3.7-4.4 1.8l1.1 1.1c.9-.8 2-1.3 3.3-1.3Z" />
+      <path d="M7.5 8.4c.5 0 1 .2 1.3.5L7.5 10.3 6.2 8.9c.3-.3.8-.5 1.3-.5Z" />
+    </svg>
+    <svg width="27" height="12" viewBox="0 0 27 12" fill="none">
+      <rect x=".5" y=".5" width="23" height="11" rx="3.3" stroke="currentColor" opacity=".35" />
+      <rect x="2" y="2" width="20" height="8" rx="2" fill="currentColor" />
+      <path d="M25 4v4c.8-.3 1.4-1.1 1.4-2S25.8 4.3 25 4Z" fill="currentColor" opacity=".4" />
+    </svg>
+  </span>
+}
+
+// 아이폰 틀 (다이내믹 아일랜드·상태바·홈 바). lock 이면 잠금화면 배경.
+function Iphone({ lock, children }: { lock?: boolean; children: ReactNode }) {
+  const now = useNow()
+  return <div className={'iphone' + (lock ? ' lock' : '')}>
+    <div className="island" />
+    <div className="sbar"><span>{clock(now)}</span><StatusIcons /></div>
+    {children}
+    <div className="home" />
+  </div>
+}
+
+// 시뮬레이터 오른쪽의 고객 아이폰. 이상음이 나면 잠금화면에 LG ThinQ 알림이 오고, 누르면 같은 폰 안에서
+// 소리 알림 챗봇(as_agent/sound_chat.py 8770의 아이폰 목업 챗봇)이 열린다. 방문 예약은 상담 앱의 같은 상담 기록으로 접수된다.
+function PhonePanel({ diag, notify, chatUrl, onOpen, onHome, onClear }: {
+  diag: DiagState | null; notify: boolean; chatUrl: string | null
+  onOpen: (url: string) => void; onHome: () => void; onClear: () => void
+}) {
+  const now = useNow()
+  const r = diag?.status === 'done' ? diag.result : undefined
   const top = r?.detected[0]
-  const open = () => { if (r?.consult_url) onOpen(r.consult_url) }
-  return <aside className="sc-popup" role="alert" aria-live="assertive">
-    <div className={'sc-banner' + (r?.consult_url ? ' link' : '')} onClick={open}>
-      <div className="sc-icon" aria-hidden="true">ThinQ</div>
-      <div className="sc-body">
-        <div className="sc-app"><span>LG ThinQ</span><span>지금</span></div>
-        {diag.status === 'loading' && <><b>세탁기 소리를 확인하고 있어요</b><p>방금 들린 소리를 AI가 분석하는 중이에요…</p></>}
-        {diag.status === 'error' && <><b>소리 진단을 하지 못했어요</b><p>{diag.message}</p></>}
-        {r && <>
-          {r.level === 'corroborated' && <span className="sc-tag">점검 권장</span>}
-          <b>{r.title}</b>
-          <p>{r.message}</p>
+  const link = r?.chat_url
+  const open = () => { if (link) onOpen(link) }
+  const time = clock(now)
+  return <aside className="phone-col" aria-label="고객 휴대폰">
+    <Iphone lock={!chatUrl}>
+      {chatUrl
+        ? <iframe className="phone-chat" title="LG ThinQ 소리 알림 상담" src={chatUrl} />
+        : <>
+          <div className="lock-date">{now.getMonth() + 1}월 {now.getDate()}일 {WEEKDAYS[now.getDay()]}요일</div>
+          <div className="lock-clock">{time}</div>
+          {diag && notify
+            ? <div className="noti-wrap" role="alert" aria-live="assertive">
+              <div className={'sc-banner' + (link ? ' link' : '')} onClick={open} role={link ? 'button' : undefined} tabIndex={link ? 0 : undefined}
+                onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open() } }}>
+                <div className="sc-icon" aria-hidden="true">ThinQ</div>
+                <div className="sc-body">
+                  <div className="sc-app"><span>LG ThinQ</span><span>지금</span></div>
+                  {diag.status === 'loading' && <><b>세탁기 소리를 확인하고 있어요</b><p>방금 들린 소리를 AI가 분석하는 중이에요…</p></>}
+                  {diag.status === 'error' && <><b>소리 진단을 하지 못했어요</b><p>{diag.message}</p></>}
+                  {r && <>
+                    {r.level === 'corroborated' && <span className="sc-tag">점검 권장</span>}
+                    <b>{r.title}</b>
+                    <p>{r.message}</p>
+                  </>}
+                </div>
+              </div>
+              <button type="button" className="sc-close" onClick={onClear} aria-label="알림 지우기"><X size={14} /></button>
+              {link && <div className="lock-hint">알림을 누르면 상담 챗봇이 열려요</div>}
+            </div>
+            : <p className="lock-empty">세탁기에서 이상음이 감지되면<br />여기로 LG ThinQ 알림이 와요</p>}
         </>}
-      </div>
-    </div>
-    <button type="button" className="sc-close" onClick={onClose} aria-label="알림 닫기"><X size={14} /></button>
+    </Iphone>
+    {chatUrl && <button type="button" className="phone-back" onClick={onHome}>잠금화면으로</button>}
     {r && <div className="sc-meta">
       {top ? <>AI 판정: <strong>{top.name}</strong> {top.count}회 · 확신 {top.score.toFixed(2)}</> : 'AI 판정: 이상음 없음'}
-      {top && diag.sound === 'bearing' && top.label !== 'bearing_wear' && <> · 버튼은 {buttonNames.bearing}</>}
+      {top && diag?.sound === 'bearing' && top.label !== 'bearing_wear' && <> · 버튼은 {buttonNames.bearing}</>}
       <br /><span>{r.model}{r.level_text ? ` · ${r.level_text}` : ''}</span>
-      {r.consult_url && <div className="sc-hint">알림을 누르면 상담 챗봇에서 이어서 상담해요</div>}
     </div>}
   </aside>
 }
@@ -166,8 +233,7 @@ export function App() {
   const [audioDelayMs, setAudioDelayMs] = useState(0)
   const [diag, setDiag] = useState<DiagState | null>(null)
   const [tab, setTab] = useState<Tab>('sim')
-  const [consultUrl, setConsultUrl] = useState(CONSULT_URL)
-  const openSoundChat = useCallback((url: string) => { setConsultUrl(consultPath(url)); setTab('chat'); setDiag(null) }, [])
+  const [phoneChat, setPhoneChat] = useState<string | null>(null)
   const diagAbort = useRef<AbortController | null>(null)
   const runDiagnosis = useCallback((sound: AnomalyType) => {
     diagAbort.current?.abort()
@@ -209,6 +275,7 @@ export function App() {
       const show = () => {
         setAnomalyLabel(buttonNames[type])
         setShowWarning(true)
+        setPhoneChat(null)
         dispatch({ type: 'condition', value: 'abnormal' })
         runDiagnosis(type)
       }
@@ -222,6 +289,7 @@ export function App() {
       setAnomalyLabel('')
       diagAbort.current?.abort()
       setDiag(null)
+      setPhoneChat(null)
       dispatch({ type: 'condition', value: 'normal' })
       void sendToBoard('LED:OFF')
     } else {
@@ -282,7 +350,9 @@ export function App() {
         </nav>
       </div>
     </header>
-    <main hidden={tab !== 'sim'}>
+    <main className="sim-main" hidden={tab !== 'sim'}>
+      <div className="sim-layout">
+      <div>
       <div className="intro">
         <h1>세탁기 시뮬레이터</h1>
         <p>세탁기와 코스를 선택하고 3D로 작동을 확인하세요.</p>
@@ -361,15 +431,21 @@ export function App() {
           <AudioSettings delay={audioDelayMs} onDelayChange={setAudioDelayMs} />
         </div>
       </div>
+      </div>
+      <PhonePanel diag={diag} notify={!showWarning} chatUrl={phoneChat}
+        onOpen={url => setPhoneChat(soundChatPath(url))} onHome={() => setPhoneChat(null)}
+        onClear={() => { diagAbort.current?.abort(); setDiag(null) }} />
+      </div>
     </main>
-    {/* 상담 챗봇 탭: 하나의 챗봇(상담 앱 8765). 고객이 직접 상담하거나(UC1), 소리 알림을 누르면 같은 챗봇에서
-        소리 알림 상담이 시작된다(UC2, 주소 ?sound=<알림 ID>). 탭을 옮겨도 대화가 남도록 iframe은 숨기기만 한다. */}
+    {/* 상담 챗봇 탭: 상담 앱(8765)에서 고객이 직접 상담한다(UC1). 탭을 옮겨도 대화가 남도록 iframe은 숨기기만 한다.
+        소리 알림 상담(UC2)은 시뮬레이터 오른쪽 아이폰에서 한다. */}
     <main className="consult" hidden={tab !== 'chat'}>
-      <div className="intro"><h1>상담 챗봇</h1><p>세탁기 문제를 직접 물어보거나, 소리 알림을 눌러 상담을 이어가요.</p></div>
-      <iframe className="consult-frame" title="상담 챗봇" src={consultUrl} />
+      <div className="intro"><h1>상담 챗봇</h1><p>세탁기 문제를 직접 물어보고, 해결되지 않으면 기사 방문을 신청해요.</p></div>
+      <div className="consult-phone">
+        <Iphone><iframe className="phone-chat" title="상담 챗봇" src={CONSULT_URL} /></Iphone>
+      </div>
     </main>
-    {/* 이상음: 세탁기 화면 경고창(채은님)을 먼저 보이고, 확인을 누르면 휴대폰 ThinQ 알림을 보인다. 진단은 그동안 미리 진행한다. */}
+    {/* 이상음: 세탁기 화면 경고창(채은님)을 먼저 보이고, 확인을 누르면 오른쪽 아이폰에 ThinQ 알림이 온다. 진단은 그동안 미리 진행한다. */}
     {showWarning && <AnomalyWarning label={anomalyLabel} onDismiss={() => setShowWarning(false)} />}
-    {diag && !showWarning && <DiagnosisPopup diag={diag} onOpen={openSoundChat} onClose={() => { diagAbort.current?.abort(); setDiag(null) }} />}
   </>
 }
