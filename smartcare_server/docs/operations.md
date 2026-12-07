@@ -27,13 +27,13 @@ docker compose up -d --wait db
 
 `/ws/audio`에 16kHz mono signed PCM16 little-endian 바이너리를 전송합니다. WAV 헤더나 MP3 바이트를 직접 보내면 안 됩니다. 패킷은 최대 10초, 권장 1초입니다. 연결 하나가 세탁 세션 하나입니다. 마지막 10초 미만은 분석하지 않으며 재연결 시 버퍼와 알림 제한이 초기화됩니다.
 
-응답은 `session`, `detection`, `notification` JSON입니다. 정상 범위 이탈 판정이 켜져 있으면 `detection`에 직전 10초의 판정이 `anomaly` 목록으로 들어갑니다. `push.status=accepted_by_provider`는 전송 서비스 접수이며 휴대폰 도착 확인은 아닙니다. 원본 음성은 LLM이나 푸시 서비스에 보내지 않습니다. 정상음만 있는 입력은 음원으로 보관하지 않으며, 새 입력의 이상 소음 구간은 상담용 짧은 WAV로 자동 저장합니다.
+응답은 `session`, `detection`, 이벤트음 `notification`, 종료 확인 `session_ended` JSON입니다. 정상 범위 이탈 판정이 켜져 있으면 `detection`에 직전 10초의 판정이 `anomaly` 목록으로 들어갑니다. k-NN 중간 알림은 보내지 않습니다. 입력 장치가 `{"type":"end"}`를 보내면 마지막 완성 구간을 판정하고 DB에 요약을 저장한 뒤, 경보가 있는 세탁에만 `wash_summary` 또는 기기별 반복 조건을 만족한 `repeat` 푸시를 한 번 보냅니다. `session_ended`는 요약과 버린 미완성 바이트 수를 포함하고 연결을 닫습니다. 요약 실패는 `summary_error=normal_range_summary_failed`로 구분합니다. `push.status=accepted_by_provider`는 전송 서비스 접수이며 휴대폰 도착 확인은 아닙니다. 원본 음성은 LLM이나 푸시 서비스에 보내지 않습니다. 정상음만 있는 입력은 음원으로 보관하지 않으며, 새 입력의 이상 소음 구간은 상담용 짧은 WAV로 자동 저장합니다.
 
 ## 현재 정책과 범위
 
 - 아카이브의 FA 가중치, 정규화 값, 유형별 임계값과 중앙값 필터를 사용합니다.
 - 도어 잠금/해제와 기어음은 검출 기록만 반환합니다.
-- 나머지 유형은 첫 검출 시 알리고 같은 유형은 음성 시간 기준 5분간 억제합니다. 서로 다른 유형은 별도로 알립니다.
+- 나머지 유형은 같은 세탁 세션에서 최초 한 번만 알림 내용을 생성·DB 기록합니다. 이후 같은 유형의 검출과 증거 음원은 계속 저장하지만 알림은 추가하지 않습니다. 서로 다른 유형은 별도로 알립니다. 푸시 실패 후에도 같은 유형의 새 알림은 만들지 않습니다. 기존 `alert_decision=cooldown` 값은 호환성을 위해 유지하며 이제 세션 내 중복 억제를 뜻합니다. 재연결은 별도 세션이므로 억제 상태가 초기화됩니다. 과거의 5분 억제 정책으로 생성된 DB 기록은 소급 삭제하지 않습니다.
 - LLM은 `gpt-5.6-terra`를 사용합니다. `.env`의 `OPENAI_MODEL`로 지정합니다.
 - 안내 근거는 `docs/lg_noise_guidance.json`에 정리한 LG 일반세탁기 공식 안내입니다. 원본 학습용 CSV의 해결책은 생성 프롬프트에 사용하지 않습니다.
 - 이 페이지에서 다루지 않는 베어링 진단은 생성하지 않고 일반 점검 안내만 제공합니다. 알림의 `reference_coverage`로 직접 근거와 일반 안내를 구분하며, 알림을 누르면 LG 원문을 엽니다.
@@ -84,15 +84,16 @@ Windows에서는 psycopg 비동기 연결이 SelectorEventLoop를 요구하므�
 
 | 테이블 | 저장 내용 |
 |---|---|
-| `wash_sessions` | WebSocket 연결별 세탁 세션, 연결/종료 시각, 분석 시간, 정상 범위 이탈 세탁 요약(`anomaly_summary`) |
+| `app_users`, `devices` | 로컬 사용자·기기 UUID와 기기 소유자 연결. 계정 인증 기능은 아님 |
+| `wash_sessions` | WebSocket 연결별 세션, `user_id`, `device_id`, 분석 시간, 완료/중단 상태, 정상 범위 이탈 요약과 확정 시각 |
 | `audio_windows` | 10초 입력 구간, PCM 해시, SED 모델 버전, 분석 상태 |
 | `sound_events` | 정상음 포함 전체 감지, 구간 내 시각, 점수, 정상/중복 억제/알림 결정 |
 | `anomaly_windows` | 10초 조각별 정상 범위 이탈 판정: 판정(정상·이상 카운트·생활 소음 보류·크기만 변함·무음), 정상 허용선 대비 배수, 생활 소음 확률, 경보 |
-| `notifications` | 실제 안내문, LLM/고정문구 구분, 요청·실사용 모델, LG 근거, 안내 버전. `kind`: event(이벤트음) / anomaly(정상 범위 이탈) / combined(같은 10초의 이벤트음 + 정상 범위 이탈, `related_event_ids`) / repeat(세탁 반복) |
+| `notifications` | 실제 안내문, 모델·근거·버전. 신규 `kind`: event(즉시 이벤트음), wash_summary(종료 요약), repeat(같은 기기의 반복 점검). 과거 anomaly·combined 기록은 보존 |
 | `push_attempts` | 전송 시도와 접수·실패 결과, ntfy 메시지 ID |
 | `consultation_notes` | 작성자, 상담 메모, 사람이 확인한 원인(선택) |
 
-이름이 `wash_sessions`여도 현재는 WebSocket 연결 단위입니다. 연결 종료는 실제 세탁 종료를 증명하지 않습니다. DB에는 원본 전체 음성을 넣지 않으며, 상담용 구간 음원은 로컬 파일로 보관하고 DB에서 연결합니다. 시간은 UTC로 저장하고 음원 내 시각은 별도 초 단위입니다. 사용자·세탁기 계정 매핑은 아직 없습니다.
+세션은 WebSocket 연결 단위지만 `completed`는 입력 장치의 명시적 `end` 메시지로만 설정합니다. 단순 연결 종료는 `disconnected`로 남기고 완료 알림·반복 기록에서 제외합니다. 재연결 세션을 자동 합치지는 않습니다. `/ws/audio?device_id=UUID&user_id=UUID`로 등록된 기기를 지정하고, 소유자 불일치·미등록·잘못된 UUID는 거절합니다. 기기만 지정하면 등록된 소유자를 세션에 기록합니다. ID 없는 과거/익명 세션과 5분 미만 완료 세션은 반복 기록에서 제외합니다. 반복 이력은 DB에서 기기별로 직렬화하며 기존 익명 JSON 기록을 섞지 않습니다. DB에는 원본 전체 음성을 넣지 않으며 시간은 UTC, 음원 내 시각은 초 단위입니다.
 
 푸시는 전송 전에 `pending`을 저장하고 서비스 응답 후 결과를 갱신합니다. `accepted_by_provider`는 휴대폰 열람 확인이 아닙니다. 프로세스가 강제 종료되면 `streaming`, `processing`, `generating`, `pending`이 남을 수 있습니다. 자동 복구·재전송은 아직 없으며 알 수 없는 전송 결과를 성공으로 표시하지 않습니다. 정상음·중복 억제도 저장하므로 알림이 없는 이유를 추적할 수 있습니다.
 
@@ -101,7 +102,9 @@ Windows에서는 psycopg 비동기 연결이 SelectorEventLoop를 요구하므�
 `http://127.0.0.1:8000/`에서는 실제 DB를 읽는 간단한 보조 이력 표가 열립니다. 시각·감지 소리·구간 수·안내 요약·푸시 결과를 한 행에 표시하고 처음에는 최대 5개 행만 보여줍니다. 각 행의 ‘상세’에서 감지 구간, 안내 원문, 상담 메모를 필요할 때 펼쳐볼 수 있습니다. 검증용 세션은 기본 숨김입니다. 활성 탭은 10초마다 갱신하고 메모 입력 중에는 자동 갱신을 멈춥니다. 날짜는 한국 시간으로 표시합니다. 목록은 최근 100개 세션이고 상세 항목은 각 최근 100개까지 표시합니다. 큰 녹음에 대한 전체 이벤트 페이지 탐색은 추후 추가 대상입니다.
 
 - `GET /health`: DB·모델 준비 상태
-- `GET /api/sessions?limit=20&offset=0`: 세션 목록
+- `POST /api/users`: `name`으로 로컬 사용자 UUID 생성
+- `POST /api/devices`: `user_id`, `name`으로 기기 UUID 생성
+- `GET /api/sessions?limit=20&offset=0&user_id=UUID&device_id=UUID`: 선택한 사용자·기기로 필터링한 세션 목록
 - `GET /api/sessions/{session_id}`: 세션과 연결된 감지·알림·상담 기록(각 최근 100개)
 - `POST /api/sessions/{session_id}/notes`: `author`, `content`, 선택 `confirmed_cause`로 상담 메모 추가
 
@@ -138,7 +141,7 @@ SELECT title, message, source, model FROM notifications ORDER BY created_at DESC
 | `customer_checks` | 고객이 확인한 내용, 수행 조치, 소리 지속/해결/미확인 결과 |
 | `support_summaries` | 상담 요약, 근거 사실 JSON, 생성 모델·출처·입력 해시 |
 
-동작 단계는 별도의 log-mel CNN으로 추정합니다. `assets/stage_cnn/config.json`과 `best.pt`가 있으면 서버 시작 시 로드하며, 모델이 없거나 `STAGE_MODEL_ENABLED=0`이면 기존처럼 기본 단계는 `unknown`입니다. 출력은 `stage_source=model`, `stage_model_version`, `stage_confidence`로 저장합니다. 모델 점수와 실제 고객 확인은 서로 다른 기록입니다. 발생 조건도 입력된 값만 저장하며 비어 있으면 미확인입니다.
+실시간 동작 단계 CNN은 실행하지 않습니다. 과거 모델 파일과 `STAGE_MODEL_ENABLED`, `STAGE_MODEL_DIR` 설정이 있어도 서버에서 로드하지 않으며 `/health.stage_model`은 `null`입니다. 기존 DB·WebSocket 단계 필드는 호환성을 위해 유지하고, 명시적인 입력이 없으면 `unknown`으로 저장합니다. 기기·고객·검증 자료가 보낸 단계 메타데이터는 저장만 하며 화면과 새 상담 요약에는 동작 단계를 표시하지 않습니다. 발생 조건도 입력된 값만 저장하며 비어 있으면 미확인입니다.
 
 실제 촬영·수집 시작 시각을 알고 있다면 입력 클라이언트가 다음 JSON을 첫 PCM 전 또는 창 경계(버퍼가 비어 있을 때)에 보낼 수 있습니다. 전체 세션의 녹음 시작 시각은 입력 도중 바꾸지 않습니다. 예시는 검증 자료의 단계이며 AI 추정이 아닙니다.
 

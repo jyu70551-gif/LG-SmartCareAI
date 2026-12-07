@@ -25,6 +25,34 @@ import audio_evidence
 from test_pipeline import event
 
 class DatabaseTests(unittest.TestCase):
+    def test_first_notification_only_even_after_five_minutes_and_push_failure(self):
+        with patch.dict(os.environ, {'ANOMALY_ENABLED': '0'}), \
+             patch('server.Detector') as detector, patch('server.Adviser') as adviser, \
+             patch('server.push_notification', new_callable=AsyncMock) as push:
+            detector.return_value.detect.side_effect = (
+                [[event()]] + [[]] * 29 + [[event()], [event('rattle_buzz')]])
+            adviser.return_value.client = None
+            adviser.return_value.explain = AsyncMock(return_value={
+                'title': 'Deduplication test', 'message': 'test', 'source': 'rule'})
+            push.return_value = {'status': 'failed', 'error': 'test failure'}
+            with TestClient(server.app, backend_options={'loop_factory': loop_factory}) as client:
+                with client.websocket_connect('/ws/audio') as ws:
+                    sid = ws.receive_json()['session_id']
+                    for index in range(32):
+                        ws.send_bytes(bytes(320000))
+                        self.assertEqual(ws.receive_json()['type'], 'detection')
+                        if index in (0, 31):
+                            self.assertEqual(ws.receive_json()['type'], 'notification')
+                    ws.send_json({'type': 'end'})
+                    self.assertEqual(ws.receive_json()['type'], 'session_ended')
+                detail = client.get(f'/api/sessions/{sid}').json()
+                self.assertEqual(len(detail['notifications']), 2)
+                self.assertEqual(len(detail['events']), 3)
+                self.assertEqual(len(detail['audio_clips']), 3)
+                self.assertEqual(sorted(e['alert_decision'] for e in detail['events']),
+                                 ['cooldown', 'notify', 'notify'])
+                self.assertEqual(push.await_count, 2)
+
     def test_evidence_context_customer_checks_and_repeat_count(self):
         with patch('server.Detector') as detector, patch('server.Adviser') as adviser, patch('server.push_notification') as push:
             detector.return_value.detect.side_effect = [
@@ -145,23 +173,23 @@ class DatabaseTests(unittest.TestCase):
                     sid = ws.receive_json()['session_id']
                     for k in range(4):
                         ws.send_bytes(bytes(320000)); ws.receive_json()
-                        if k in (1, 2): ws.receive_json()                       # event notification / combined
+                        if k == 1: ws.receive_json()                           # immediate event notification only
+                    ws.send_json({'type': 'end'})
+                    completion = ws.receive_json()
+                    self.assertEqual(completion['type'], 'session_ended')
                 client.post(f'/api/sessions/{sid}/notes', json={'author': 'DB integration test', 'content': '정상 범위 판정 저장 검증'})
                 detail = client.get(f'/api/sessions/{sid}').json()
                 self.assertEqual(sorted(w['start_s'] for w in detail['anomaly_windows']), [10, 20])
                 self.assertEqual(detail['anomaly_stage_counts'], {'정상': 2, '이상 카운트': 2})
-                self.assertEqual(sorted(n['kind'] for n in detail['notifications']), ['combined', 'event', 'repeat'])
-                combined = next(n for n in detail['notifications'] if n['kind'] == 'combined')
-                coin_event = next(e for e in detail['events'] if e['label'] == 'coin_hits')
-                self.assertEqual(combined['related_event_ids'], [coin_event['id']])
-                self.assertEqual(combined['anomaly_window_id'],
-                                 next(w['id'] for w in detail['anomaly_windows'] if w['start_s'] == 10))
-                self.assertEqual(len(detail['push_attempts']), 3)
-                self.assertEqual(detail['session']['anomaly_summary']['level'], '고장 의심 (반복)')
-                self.assertEqual(detail['support_summary']['facts']['anomaly']['level'], '고장 의심 (반복)')
+                self.assertEqual(sorted(n['kind'] for n in detail['notifications']), ['event', 'wash_summary'])
+                self.assertEqual(len(detail['push_attempts']), 2)
+                self.assertEqual(detail['session']['status'], 'completed')
+                self.assertFalse(detail['session']['anomaly_summary']['recorded_in_history'])
+                level = completion['anomaly_summary']['level']
+                self.assertEqual(detail['support_summary']['facts']['anomaly']['level'], level)
                 listed = next(s for s in client.get('/api/sessions?limit=100').json() if s['id'] == sid)
-                self.assertEqual(listed['notification_count'], 3)
-                self.assertEqual(listed['anomaly_level'], '고장 의심 (반복)')
+                self.assertEqual(listed['notification_count'], 2)
+                self.assertEqual(listed['anomaly_level'], level)
                 self.assertEqual(listed['anomaly_counted'], 2)
                 self.assertTrue(listed['is_test'])
 

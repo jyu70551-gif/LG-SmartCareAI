@@ -37,9 +37,14 @@ class FakeSession:
     def flush(self):
         return self._out(self.k - 1)
 
-    def end(self, wash_id):
+    def end(self, wash_id, record_history=True):
         alarmed = any(v.get('alarm_start') for v in self.plan.values())
-        return {'level': self.level, 'alarm_phases': ['전체'] if alarmed else [], 'alarms': [], 'windows': self.k, 'stage_counts': {}}
+        self.record_history = record_history
+        level = self.level
+        if not record_history and level.startswith('고장 의심'):
+            level = '평소와 다름 (이번 세탁)' if alarmed else '정상 범위'
+        return {'level': level, 'alarm_phases': ['전체'] if alarmed else [], 'alarms': [], 'windows': self.k,
+                'min_windows': anomaly.min_windows(), 'stage_counts': {}}
 
 
 def fake_detector(session):
@@ -104,72 +109,84 @@ class ServerFlowTests(unittest.TestCase):
         isolation.start()
         self.addCleanup(isolation.stop)
 
-    def test_same_window_event_and_knn_send_one_combined_notification(self):
+    def test_event_immediate_knn_once_on_explicit_end(self):
         session = FakeSession({1: {'counted': True}, 2: {'counted': True, 'alarm_start': True}})
-        events = [[], [coin()], [], []]
         push = AsyncMock(return_value={'status': 'not_configured'})
-        with patch('server.Detector') as detector, patch('server.AnomalyDetector', return_value=fake_detector(session)), \
-                patch('server.push_notification', push):
-            detector.return_value.detect.side_effect = events
+        with patch('server.Detector') as detector, patch('server.AnomalyDetector', return_value=fake_detector(session)), patch('server.push_notification', push):
+            detector.return_value.detect.side_effect = [[], [coin()], [], []]
             with TestClient(server.app) as client:
-                server.app.state.stage_detector = None
                 with client.websocket_connect('/ws/audio') as ws:
                     ws.receive_json()
-                    got = []
                     for k in range(4):
                         ws.send_bytes(bytes(320000))
-                        got.append(ws.receive_json())                           # detection k
-                        if k == 1: got.append(ws.receive_json())                # coin notification (event)
-                        if k == 2: got.append(ws.receive_json())                # combined notification for window 1
-        detections = [m for m in got if m['type'] == 'detection']
-        self.assertEqual(len(detections), 4)                                    # 창마다 detection 하나 (기존 규약 유지)
-        self.assertEqual(detections[0]['anomaly'], [])                          # 첫 창의 판정은 다음 창에서 나온다
-        self.assertEqual([a['start_s'] for d in detections[1:] for a in d['anomaly']], [0, 10, 20])
-        self.assertTrue(detections[2]['anomaly'][0]['counted'])
-        kinds = [(m['type'], m.get('kind')) for m in got]
-        self.assertIn(('notification', 'event'), kinds)
-        combined = [m for m in got if m.get('kind') == 'combined']
-        self.assertEqual(len(combined), 1)
-        self.assertEqual(combined[0]['title'], '금속 충돌음 + 평소와 다른 소리')
-        self.assertEqual(len(combined[0]['related_event_ids']), 0)              # DB 없이 돌리면 이벤트 id 가 없다
-        # 창 2의 경보 시작은 이미 합친 알림으로 알렸으므로 별도 k-NN 알림이 없다
-        self.assertEqual([m for m in got if m.get('kind') == 'anomaly'], [])
-        titles = [c.kwargs.get('title') for c in push.await_args_list]
-        self.assertEqual(titles.count('금속 충돌음 + 평소와 다른 소리'), 1)
+                        self.assertEqual(ws.receive_json()['type'], 'detection')
+                        if k == 1: self.assertEqual(ws.receive_json()['kind'], 'event')
+                    self.assertEqual(push.await_count, 1)
+                    ws.send_json({'type': 'end'})
+                    done = ws.receive_json()
+                    self.assertEqual(done['type'], 'session_ended')
+                    self.assertTrue(done['anomaly_summary']['completed'])
+            self.assertEqual(push.await_count, 2)
+            self.assertFalse(session.record_history)
 
-    def test_knn_alone_sends_anomaly_notification_and_repeat_at_end(self):
-        session = FakeSession({1: {'counted': True}, 2: {'counted': True, 'alarm_start': True}}, level='고장 의심 (반복)')
+    def test_disconnect_does_not_send_knn_notification(self):
+        session = FakeSession({1: {'counted': True}, 2: {'counted': True, 'alarm_start': True}})
         push = AsyncMock(return_value={'status': 'not_configured'})
-        with patch('server.Detector') as detector, patch('server.AnomalyDetector', return_value=fake_detector(session)), \
-                patch('server.push_notification', push):
+        with patch('server.Detector') as detector, patch('server.AnomalyDetector', return_value=fake_detector(session)), patch('server.push_notification', push):
             detector.return_value.detect.return_value = []
             with TestClient(server.app) as client:
-                server.app.state.stage_detector = None
                 with client.websocket_connect('/ws/audio') as ws:
                     ws.receive_json()
-                    got = []
-                    for k in range(4):
-                        ws.send_bytes(bytes(320000))
-                        got.append(ws.receive_json())
-                        if k == 3: got.append(ws.receive_json())                # anomaly notification for window 2
-        anomaly_msgs = [m for m in got if m.get('kind') == 'anomaly']
-        self.assertEqual(len(anomaly_msgs), 1)
-        self.assertEqual(anomaly_msgs[0]['title'], '평소와 다른 세탁기 소리')
-        titles = [c.kwargs.get('title') for c in push.await_args_list]
-        self.assertEqual(titles, ['평소와 다른 세탁기 소리', '세탁기 점검 권장 (반복)'])
-
-    def test_clean_wash_keeps_level_without_new_repeat_push(self):
-        session = FakeSession({}, level='고장 의심 (반복)')                      # 이번 세탁은 경보 없음
-        push = AsyncMock(return_value={'status': 'not_configured'})
-        with patch('server.Detector') as detector, patch('server.AnomalyDetector', return_value=fake_detector(session)),                 patch('server.push_notification', push):
-            detector.return_value.detect.return_value = []
-            with TestClient(server.app) as client:
-                server.app.state.stage_detector = None
-                with client.websocket_connect('/ws/audio') as ws:
-                    ws.receive_json()
-                    for _ in range(3):
+                    for _ in range(4):
                         ws.send_bytes(bytes(320000)); ws.receive_json()
-        push.assert_not_awaited()
+            push.assert_not_awaited()
+            self.assertFalse(session.record_history)
+
+    def test_clean_completed_wash_does_not_push(self):
+        session = FakeSession({})
+        push = AsyncMock(return_value={'status': 'not_configured'})
+        with patch('server.Detector') as detector, patch('server.AnomalyDetector', return_value=fake_detector(session)), patch('server.push_notification', push):
+            detector.return_value.detect.return_value = []
+            with TestClient(server.app) as client:
+                with client.websocket_connect('/ws/audio') as ws:
+                    ws.receive_json()
+                    ws.send_bytes(bytes(320000)); ws.receive_json()
+                    ws.send_json({'type': 'end'})
+                    self.assertEqual(ws.receive_json()['type'], 'session_ended')
+            push.assert_not_awaited()
+
+    def test_invalid_identity_rejected(self):
+        from starlette.websockets import WebSocketDisconnect
+        with patch('server.Detector'):
+            with TestClient(server.app) as client:
+                for value in ['invalid', '11111111-1111-1111-1111-111111111111']:
+                    with self.assertRaises(WebSocketDisconnect) as caught:
+                        with client.websocket_connect('/ws/audio?device_id=' + value) as ws:
+                            ws.receive_json()
+                    self.assertEqual(caught.exception.code, 1008)
+
+    def test_end_discards_incomplete_window_without_inference(self):
+        with patch.dict('os.environ', {'ANOMALY_ENABLED': '0'}), patch('server.Detector') as detector:
+            with TestClient(server.app) as client:
+                with client.websocket_connect('/ws/audio') as ws:
+                    ws.receive_json()
+                    ws.send_bytes(bytes(32000))
+                    ws.send_json({'type': 'end'})
+                    done = ws.receive_json()
+                    self.assertEqual(done['processed_seconds'], 0)
+                    self.assertEqual(done['discarded_bytes'], 32000)
+            detector.return_value.detect.assert_not_called()
+
+    def test_invalid_end_is_not_completion(self):
+        session = FakeSession({})
+        push = AsyncMock(return_value={'status': 'not_configured'})
+        with patch('server.Detector'), patch('server.AnomalyDetector', return_value=fake_detector(session)), patch('server.push_notification', push):
+            with TestClient(server.app) as client:
+                with client.websocket_connect('/ws/audio') as ws:
+                    ws.receive_json()
+                    ws.send_json({'type': 'end', 'unexpected': True})
+                    self.assertEqual(ws.receive()['code'], 1008)
+            push.assert_not_awaited()
 
     def test_disabled_check_keeps_event_detection(self):
         with patch.dict('os.environ', {'ANOMALY_ENABLED': '0'}), patch('server.Detector') as detector:

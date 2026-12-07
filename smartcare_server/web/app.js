@@ -86,7 +86,7 @@ async function toggleDetail(id) {
     if (state.expanded === id && cell) renderDetail(cell, data);
   } catch (e) { error(e.message); }
 }
-const kindNames = {event: '', anomaly: '정상 범위 이탈 · ', combined: '이벤트음 + 정상 범위 이탈 · ', repeat: '반복 · '};
+const kindNames = {event: '', anomaly: '정상 범위 이탈 · ', combined: '이벤트음 + 정상 범위 이탈 · ', repeat: '반복 · ', wash_summary: '세탁 종료 요약 · '};
 function levelClass(level) {
   return level.startsWith('고장') ? 'warn' : level.startsWith('평소와 다름') || level.startsWith('센서') || level.startsWith('주의') ? 'notice' : '';
 }
@@ -123,6 +123,7 @@ function renderDetail(cell, data) {
   cell.replaceChildren();
   const sid = data.session.id, top = node('div', 'detail-top');
   top.append(node('span', '', `분석 ${number(data.session.processed_seconds)}초 · 안내 ${data.notifications.length}건 · 기록 ${sid.slice(0, 8)}`));
+  top.append(node('span', 'message-meta', `사용자 ${data.session.user_id || '미지정'} · 기기 ${data.session.device_id || '미지정'} · ${data.session.status === 'completed' ? '세탁 완료' : '연결 중 또는 중단'}`));
   const raw = node('a', '', '원본 기록'); raw.href = `/api/sessions/${encodeURIComponent(sid)}`;
   raw.target = '_blank'; raw.rel = 'noopener'; top.append(raw); cell.append(top);
   cell.append(supportRecord(data), anomalyRecord(data), customerChecks(data));
@@ -163,8 +164,6 @@ function renderDetail(cell, data) {
     cell.append(logs);
   }
 }
-const stageNames = {unknown: '미확인', soak: '불림', inlet: '급수', wash: '세탁', spin: '탈수', ended: '종료'};
-const stageSources = {unknown: '미확인', model: '모델 추정', device: '기기 정보', customer: '고객 입력', test_metadata: '검증 자료'};
 function supportRecord(data) {
   const area = section('상담용 소음 기록');
   const display = node('div'); area.append(display);
@@ -176,7 +175,6 @@ function supportRecord(data) {
     const entries = [
       ['발생 시각', data.events.some(e => e.occurred_at) ? date(data.events.find(e => e.occurred_at).occurred_at) : '미확인 (촬영·녹음 시각 정보 없음)'],
       ['감지 기록 시각', data.events[0]?.detected_at ? date(data.events[0].detected_at) : '—'],
-      ['동작 단계', [...new Set(windows.map(w => `${stageNames[w.stage_estimate] || '미확인'}${w.stage_source && w.stage_source !== 'unknown' ? ` · ${stageSources[w.stage_source] || w.stage_source}` : ''}${w.stage_confidence != null ? ` · 점수 ${number(w.stage_confidence)}` : ''}`))].join(', ') || '미확인'],
       ['반복 횟수', groups.length ? groups.map(g => `${g.sound} ${g.repeat_count}회`).join(', ') + ' (한 세탁 내 발생 묶음)' : '미집계'],
       ['발생 조건', [...new Set(windows.flatMap(w => Object.entries(w.conditions || {}).map(([key, value]) =>
         `${({course: '코스', spin_rpm: '탈수 속도(rpm)', load_kg: '세탁물 무게(kg)', water_level: '수위'})[key] || key}: ${value}`)))].join(' / ') || '미확인']

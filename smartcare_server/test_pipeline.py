@@ -71,8 +71,10 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(gate.allow(event('door_lock', True), 0))
         self.assertTrue(gate.allow(event(), 0))
         self.assertFalse(gate.allow(event(), 10))
-        self.assertTrue(gate.allow(event(), 300))
+        self.assertFalse(gate.allow(event(), 300))
+        self.assertFalse(gate.allow(event(), 4800))
         self.assertTrue(gate.allow(event('rattle_buzz'), 300))
+        self.assertTrue(server.AlertGate().allow(event(), 0))
 
     def test_stage_predictions_require_provenance(self):
         with self.assertRaises(ValidationError):
@@ -90,12 +92,15 @@ class PipelineTests(unittest.TestCase):
         with patch.dict('os.environ', {'OPENAI_API_KEY': ''}):
             adviser = server.Adviser()
         adviser.client = MagicMock()
-        adviser.client.responses.create = AsyncMock(return_value=MagicMock(output_text='동작 단계는 미확인입니다.'))
-        facts = {'groups': [], 'customer_check_count': 0}
+        adviser.client.responses.create = AsyncMock(return_value=MagicMock(output_text='기록된 소음을 확인해 주세요.'))
+        facts = {'groups': [{'sound': '금속 충돌음', 'repeat_count': 1,
+            'first_audio_s': 1., 'last_audio_s': 2., 'stages': [{'stage': 'spin'}]}],
+            'customer_check_count': 0}
         result = asyncio.run(adviser.summarize_support(facts))
         self.assertEqual(result['source'], 'llm')
         args = adviser.client.responses.create.call_args.kwargs
-        self.assertIn('동작 단계 미확인', args['instructions'])
+        self.assertIn('동작 단계는 요약에 언급하지 마세요', args['instructions'])
+        self.assertNotIn('stages', args['input'])
         self.assertNotIn('input_audio', args['input'])
 
     def test_stream_buffers_detects_and_notifies(self):
@@ -122,21 +127,30 @@ class PipelineTests(unittest.TestCase):
                     ws.receive_json(); ws.send_bytes(b'x')
                     self.assertEqual(ws.receive()['code'], 1009)
 
-    def test_phase_failure_does_not_stop_sound_detection(self):
-        from unittest.mock import MagicMock
-        with patch('server.Detector') as detector, patch('server.Adviser') as adviser:
+    def test_stream_does_not_load_or_run_phase_model(self):
+        with patch.dict('os.environ', {'STAGE_MODEL_ENABLED': '1'}), \
+             patch('stage_detector.StageDetector') as phase_model, \
+             patch('server.Detector') as detector, patch('server.Adviser') as adviser:
             detector.return_value.detect.return_value = []
             adviser.return_value.client = None
             with TestClient(server.app) as client:
-                server.app.state.stage_detector = MagicMock(version='test-failed-phase')
-                server.app.state.stage_detector.detect.side_effect = RuntimeError('test failure')
-                with self.assertLogs('smartcare', level='ERROR'):
-                    with client.websocket_connect('/ws/audio') as ws:
-                        ws.receive_json(); ws.send_bytes(bytes(320000))
-                        result = ws.receive_json()
+                self.assertIsNone(client.get('/health').json()['stage_model'])
+                with client.websocket_connect('/ws/audio') as ws:
+                    ws.receive_json(); ws.send_bytes(bytes(320000))
+                    result = ws.receive_json()
                 self.assertEqual(result['type'], 'detection')
                 self.assertEqual(result['stage']['stage_estimate'], 'unknown')
-                self.assertEqual(result['stage']['stage_model_version'], 'test-failed-phase')
+                self.assertIsNone(result['stage']['stage_model_version'])
+                phase_model.assert_not_called()
                 detector.return_value.detect.assert_called_once()
+
+    def test_rule_summary_omits_legacy_phase_metadata(self):
+        from support_summary import rule_summary
+        text = rule_summary({'groups': [{'sound': '금속 충돌음', 'repeat_count': 1,
+            'first_audio_s': 1., 'last_audio_s': 2., 'stages': [{'stage': 'spin'}]}],
+            'customer_check_count': 0})
+        self.assertIn('금속 충돌음', text)
+        self.assertNotIn('동작 단계', text)
+        self.assertNotIn('spin', text)
 
 if __name__ == '__main__': unittest.main()
