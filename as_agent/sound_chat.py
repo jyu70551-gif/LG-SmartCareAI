@@ -37,27 +37,29 @@ from sound_report import CUSTOMER_ACTION, GUIDE_URL, KNN, NAMES, SCENARIOS, grou
 
 STAGE_FORM = {"inlet": "급수", "wash": "세탁", "spin": "탈수", "soak": "세탁"}  # 상담 앱 '발생한 작동 단계' 선택지
 STAGE_KO = {"unknown": "미확인", "soak": "불림", "inlet": "급수", "wash": "세탁", "spin": "탈수"}
-GUIDE = {  # lg_noise_guidance.json 요약 (가능 원인, 고객 조치)
-    "coin_hits": ("지퍼나 단추, 동전이 세탁통에 닿는 소리일 수 있어요.", "일시정지하고 통이 멈추면 세탁물을 꺼내 통 안의 이물을 확인해 주세요."),
-    "unbalance_knock": ("세탁물이 한쪽으로 쏠렸을 때 나는 소리일 수 있어요.", "일시정지하고 통이 멈추면 세탁물을 고르게 펴 주세요. 이불은 한 장씩 이불 코스로 세탁해 주세요."),
-    "rattle_buzz": ("호스나 전원선, 주변 물건이 본체에 닿거나 수평이 맞지 않을 때 날 수 있어요.", "본체에 닿는 호스와 주변 물건을 정리하고 수평 상태를 확인해 주세요."),
-    "snag_squeal": ("세탁통 구멍이나 세탁판에 이물이 걸렸을 때 날 수 있어요.", "일시정지하고 통이 멈추면 세탁물을 꺼내 걸린 이물을 확인해 주세요."),
-    "inlet_hiss": ("급수 수압이 높거나 호스가 굽었거나 필터가 오염됐을 때 날 수 있어요.", "수도꼭지를 조금 잠가 수압을 낮추고 급수호스와 필터를 확인해 주세요."),
-    "bearing_wear": ("LG 안내에는 이 소리의 원인을 판단할 근거가 없어요.", "소리가 지나치게 크거나 계속되면 점검을 받아 보시는 게 좋아요."),
+STAGE_WHEN = {"unknown": "세탁하는", "soak": "불리는", "inlet": "물 받는", "wash": "세탁하는", "spin": "탈수하는"}  # 고객 문장용
+GUIDE = {  # lg_noise_guidance.json 요약 (가능 원인, 고객 조치). 고객이 바로 이해하도록 쉬운 말로 줄였다.
+    "coin_hits": ("지퍼나 단추, 동전이 통에 부딪히는 소리일 수 있어요.", "일시정지하고 통이 멈추면 빨래를 꺼내, 통 안에 동전 같은 물건이 있는지 봐 주세요."),
+    "unbalance_knock": ("빨래가 한쪽으로 몰렸을 때 나는 소리일 수 있어요.", "일시정지하고 통이 멈추면 빨래를 고르게 펴 주세요. 이불은 한 장씩 이불 코스로 빨아 주세요."),
+    "rattle_buzz": ("호스나 주변 물건이 세탁기에 닿거나, 세탁기가 기울었을 때 날 수 있어요.", "세탁기에 닿는 호스와 물건을 치우고, 세탁기가 기울지 않았는지 봐 주세요."),
+    "snag_squeal": ("통 구멍이나 바닥에 무언가 걸렸을 때 날 수 있어요.", "일시정지하고 통이 멈추면 빨래를 꺼내, 걸린 물건이 있는지 봐 주세요."),
+    "inlet_hiss": ("물살이 너무 세거나 물 호스가 꺾였을 때 날 수 있어요.", "수도꼭지를 조금 잠가 물살을 줄이고, 물 호스가 꺾이지 않았는지 봐 주세요."),
+    "bearing_wear": ("이 소리만으로는 원인을 알기 어려워요.", "소리가 아주 크거나 계속 나면 점검을 받아 보세요."),
     # smartcare_server anomaly_message 요약 (LG 안내 아님, 서버 규칙 문구)
-    KNN: ("특정 소리가 아니라 세탁기 소리 전체가 평소 정상 범위를 벗어난 것이라, 소리만으로 원인을 판단하기는 어려워요.",
-          "세탁물 쏠림이나 본체에 닿은 물건처럼 겉으로 보이는 원인이 있는지 확인해 주세요. 다음 세탁에서도 반복되면 점검을 받아 보시는 게 좋아요."),
+    KNN: ("평소 이 세탁기 소리와 달랐지만, 무슨 소리인지는 구분하지 못했어요.",
+          "빨래가 한쪽으로 몰렸거나 세탁기에 닿은 물건이 있는지 봐 주세요. 다음 세탁에서도 그러면 점검을 받아 보세요."),
 }
 # 소리 종류별 추천 질문. intent: answer(안내로 답함) / persists(해결 안 됨 기록) / service(A/S 접수로 연결)
 QUESTIONS = {
-    "coin_hits": ["지금 세탁을 멈춰야 하나요?", "통 안 이물은 어떻게 확인해요?"],
-    "unbalance_knock": ["지금 세탁을 멈춰야 하나요?", "세탁물은 어떻게 넣어야 덜 쏠려요?"],
-    "rattle_buzz": ["어디가 닿는지 어떻게 찾아요?", "수평은 어떻게 확인해요?"],
-    "snag_squeal": ["지금 세탁을 멈춰야 하나요?", "걸린 이물은 어떻게 찾아요?"],
-    "inlet_hiss": ["물소리가 원래 이렇게 큰가요?", "수압은 어떻게 낮춰요?"],
+    "coin_hits": ["지금 세탁을 멈춰야 하나요?", "통 안은 어떻게 확인해요?"],
+    "unbalance_knock": ["지금 세탁을 멈춰야 하나요?", "빨래는 어떻게 넣어야 해요?"],
+    "rattle_buzz": ["어디가 닿는지 어떻게 찾아요?"],
+    "snag_squeal": ["지금 세탁을 멈춰야 하나요?", "걸린 물건은 어떻게 찾아요?"],
+    "inlet_hiss": ["물소리가 원래 이렇게 큰가요?", "물살은 어떻게 줄여요?"],
     "bearing_wear": ["이 소리가 고장인가요?", "계속 써도 괜찮을까요?"],
     KNN: ["어떤 소리가 이상하다는 거예요?", "지금 세탁을 멈춰야 하나요?"],
 }
+HOW_TO_CHIP = {"coin_hits", "unbalance_knock", "snag_squeal"}  # 확인 방법을 다른 버튼이 따로 답하는 소리
 
 
 def _kst(iso):
@@ -68,13 +70,20 @@ def _kst(iso):
 
 
 def _answer(label, q):
+    """추천 질문의 규칙 답변. 원인과 "고장이라고 단정할 수 없다"는 첫 메시지에서 이미 말했으니 되풀이하지 않는다."""
     cause, action = GUIDE[label]
     if label == KNN and "어떤 소리" in q:
-        return "평소 이 세탁기가 정상일 때 녹음한 소리와 비교해서, 그 범위를 벗어난 구간이 이어졌다는 뜻이에요. " + cause
-    if "멈춰" in q or "계속 써도" in q:
-        return f"{cause} 소리만으로 고장이라고 단정할 수는 없지만, 확인 전까지는 {action}"
-    if "고장" in q:
-        return f"{cause} {action}"
+        return "평소 이 세탁기 소리와 비교해서 다른 소리가 이어졌다는 뜻이에요. 무슨 소리인지는 구분하지 못했어요."
+    if label == "bearing_wear":  # LG 안내에 원인 근거가 없는 소리: 고장 여부는 기사 확인, 크거나 계속되면 사용 중지
+        if "고장" in q:
+            return "이 소리만으로는 고장인지 알 수 없어요. 기사님이 직접 보고 확인해요."
+        return "소리가 크거나 계속 나면 쓰지 말고 점검을 받아 보세요."
+    if "멈춰" in q:
+        if label in HOW_TO_CHIP:  # 확인 방법은 다른 버튼에서 답한다
+            return "네, 잠시 멈춰 주세요. 통이 완전히 멈춘 뒤에 확인하면 돼요."
+        return "네, 잠시 멈추는 게 좋아요. " + action
+    if "원래" in q:
+        return cause
     return action
 
 
@@ -102,29 +111,27 @@ def chat_context(sessions, device=None, cross=None):
     stage = STAGE_KO.get(stage_key, "미확인")
     sound_line = ", ".join(f"{x['sound']} {x['repeat_count']}회" for x in gs)
     by_repeat = bool(cross and cross.get("persists_by") == "repeat")
+    washes = f" (최근 세탁 {g['sessions']}번)" if g["sessions"] > 1 else ""
     if g["label"] == KNN:
         stage = "단계 구분 없음"
-        heard = (f"{when}, 세탁기 소리가 평소 정상 범위를 벗어난 구간이 {g['repeat_count']}번 이어졌어요"
-                 + (f" (세탁 {g['sessions']}번에 걸쳐)" if g["sessions"] > 1 else "") + ". ")
+        heard = f"{when} 세탁 중에 평소와 다른 소리가 {g['repeat_count']}번 들렸어요{washes}. "
     else:
-        heard = (f"{when}, 세탁기 {stage} 단계에서 {josa(g['sound'], '이가')} {g['repeat_count']}번 감지됐어요"
-                 + (f" (세탁 {g['sessions']}번에 걸쳐)" if g["sessions"] > 1 else "") + ". ")
+        heard = f"{when} {STAGE_WHEN[stage_key]} 중에 '{SOUND_PLAIN[g['label']][0]}' 소리가 {g['repeat_count']}번 들렸어요{washes}. "
+    cause = GUIDE[g["label"]][0] + " " if g["label"] != KNN else ""
     if action == "booking_first":
-        opening = (heard + f"같은 세탁의 세탁기 기록에도 이상({', '.join(thinq)})이 남아 있어서 점검을 받아 보시는 걸 권해요. "
-                   "고장 여부는 기사님이 현장에서 확인해요. 아래에서 바로 방문 예약을 요청하실 수 있어요.")
+        found = " ".join(_plain_signal(t) + "." for t in thinq)
+        opening = heard + f"세탁기 기록에도 이상이 남아 있어요. {found} 고장인지는 기사님이 확인해요. 점검을 받아 보시길 권해요."
     elif action == "booking_suggest":
-        opening = (heard + "소리만으로 고장이라고 단정할 수는 없어요. "
-                   + ("최근 세탁 여러 번에서 반복돼서 점검을 받아 보시는 걸 권해요. " if by_repeat
-                      else "이미 확인해 보셨는데도 계속된다고 기록돼 있어요. " if cross and cross["persists"] else "")
-                   + "궁금한 점을 물어보시거나 바로 방문 예약을 요청하실 수 있어요.")
+        why = ("최근 세탁에서 계속 반복돼서" if by_repeat else "확인해 보셨는데도 계속돼서" if cross and cross["persists"]
+               else "세탁기 기록에 다른 표시도 있어서")
+        opening = heard + f"소리만으로 고장이라고 단정할 수는 없지만, {why} 점검을 받아 보시길 권해요."
     else:
-        opening = heard + "소리만으로 고장이라고 단정할 수는 없어요. 궁금한 점을 골라 주시거나 직접 물어봐 주세요."
+        opening = heard + cause + "소리만으로 고장이라고 단정할 수는 없어요. 아래에서 궁금한 걸 눌러 보세요."
     asks = [{"q": q, "intent": "answer", "answer": _answer(g["label"], q)} for q in QUESTIONS.get(g["label"], [])]
     persists = {"q": "확인했는데도 소리가 계속 나요", "intent": "persists",
-                "answer": "알려 주셔서 고마워요. 확인했는데도 계속된다고 기록해 둘게요. 같은 소리가 반복되면 점검을 받아 보시는 게 좋아요. 기사 방문을 예약할까요?"}
+                "answer": "알려 주셔서 고마워요. 기록해 둘게요. 계속 나면 기사님 점검을 받아 보시는 게 좋아요."}
     service = {"q": "기사 방문 예약하기" if action == "booking_first" else "기사 방문을 신청할래요", "intent": "service",
-               "answer": "방문 예약 요청으로 넘어갈게요. 감지된 소리 기록" + (", 세탁기 기록" if thinq else "")
-                         + "과 녹음 구간이 기사님께 함께 전달돼서 같은 설명을 다시 하지 않으셔도 돼요."}
+               "answer": "좋아요. 들린 소리와 녹음을 기사님께 미리 전달해서, 같은 설명을 다시 안 하셔도 돼요."}
     questions = ([service] + asks if action == "booking_first" else asks + [service] if action == "booking_suggest"
                  else asks + [persists, service])
     advised = []
@@ -167,7 +174,8 @@ def chat_context(sessions, device=None, cross=None):
 MAX_QUESTION = 300
 INSTRUCTIONS = (
     "LG 세탁기 고객 상담 챗봇이다. 고객은 세탁 중 이상음 감지 알림을 누르고 들어왔다. "
-    "제공된 감지 기록과 LG 안내(가능 원인·고객 조치)만 근거로 한국어 존댓말 2~3문장으로 답한다. "
+    "제공된 감지 기록과 LG 안내(가능 원인·고객 조치)만 근거로 한국어 존댓말 1~2문장으로 짧게 답한다. "
+    "처음 듣는 사람도 알도록 쉬운 말을 쓴다. 이물·수평·급수·회전음·감지 같은 말 대신 '통에 들어간 물건', '기울어짐', '물 들어올 때', '도는 소리', '들렸어요'처럼 말한다. "
     "소리만으로 고장이라고 단정하지 않는다. 안내에 없는 조치, 부품 이름, 분해 방법은 말하지 않는다. "
     "근거로 답할 수 없는 질문이면 점검을 받아 보시라고 안내한다. 예약·접수가 끝났다고 말하지 않는다. "
     "이미 안내한 조치를 반복할 때는 이미 안내했다는 점을 짧게 밝힌다. "
@@ -202,8 +210,8 @@ def _rule_answer(ctx, question):
             return q["answer"]
     cause, action = GUIDE[ctx["label"]]
     if ctx["triage"]["thinq"]:
-        return f"{cause} 다만 같은 세탁의 세탁기 기록에도 이상({', '.join(ctx['triage']['thinq'])})이 있어서 점검을 받아 보시는 걸 권해요."
-    return f"{cause} {action} 이 안내로 해결되지 않으면 점검을 받아 보시는 게 좋아요."
+        return f"{cause} 세탁기 기록에도 이상이 있어서 점검을 받아 보시길 권해요."
+    return f"{action} 그래도 계속되면 점검을 받아 보세요."
 
 
 def answer(ctx, question, history=None):
@@ -440,6 +448,8 @@ CSS = """
 .bot.book button:disabled{opacity:.5}.bot.book .msg{display:block;font-size:12px;color:#b42318;margin-top:6px}
 .tri{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin-bottom:4px}
 .tri.hi{background:#fde8e8;color:#b42318}.tri.mid{background:#fff4e0;color:#a15c00}.tri.lo{background:#e8f0fe;color:#1d4ed8}
+.embed{background:#fff}.embed .wrap{display:block;padding:0}.embed .wrap>.step:first-child,.embed .step h2,.embed .note{display:none}
+.embed .step{width:auto}.embed .phone{border-radius:0;box-shadow:none;height:100vh;min-height:0}.embed .chat{overflow-y:auto;min-height:0}
 """
 IOS_ICONS = ("<svg width='18' height='12' viewBox='0 0 18 12' fill='currentColor'><rect x='0' y='8' width='3' height='4' rx='1'/>"
              "<rect x='5' y='5.5' width='3' height='6.5' rx='1'/><rect x='10' y='3' width='3' height='9' rx='1'/><rect x='15' y='0' width='3' height='12' rx='1'/></svg>"
@@ -452,7 +462,7 @@ var Q=JSON.parse(document.getElementById('q').textContent),chat=document.getElem
 var hist=[],live=location.protocol.indexOf('http')===0,box=document.getElementById('ask'),send=document.getElementById('send');
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function add(cls,html){var d=document.createElement('div');d.className=cls;d.innerHTML=html;chat.insertBefore(d,chips);chat.scrollTop=chat.scrollHeight;return d;}
-function src(s){return "<span class='src'>"+(s==='openai'?'OpenAI 답변':'규칙 답변 (LG 안내 문장)')+"</span>";}
+function src(s){return "<span class='src'>"+(s==='openai'?'AI 답변':'LG 안내 기준')+"</span>";}
 function ask(text,fallback){
   add('me',esc(text));
   if(!live){setTimeout(function(){add('bot',esc(fallback)+src('rule'));},250);return;}
@@ -469,12 +479,12 @@ Q.forEach(function(x){var b=document.createElement('button');b.textContent=x.q;i
     if(x.intent==='answer'){ask(x.q,x.answer);return;}
     add('me',esc(x.q));var a=esc(x.answer);
     if(x.intent==='service'){setTimeout(function(){add('bot',a);bookForm();},250);return;}
-    if(x.intent==='persists')a+=" <span class='src'>소리 감지 기록에 '계속됨'으로 저장</span>";
+    
     setTimeout(function(){add('bot',a);},250);};chips.appendChild(b);});
 function bookForm(){
   if(!live){add('bot',"<a href='"+esc(document.body.dataset.report)+"'>A/S 접수 후 기사 리포트 보기 →</a>"
     +"<span class='src'>파일로 열어서 예약 요청은 보내지 않아요 (--serve 로 열면 예약 요청 가능)</span>");return;}
-  var d=add('bot book',"<b>방문 예약 요청</b><label>방문 희망 일시<input type='datetime-local' name='at' step='1800'></label>"
+  var d=add('bot book',"<b>언제 방문하면 좋을까요?</b><label>방문 희망 날짜·시간 (오전 9시~오후 6시)<input type='datetime-local' name='at' step='1800'></label>"
     +"<label>연락처<input type='tel' name='phone' maxlength='13' placeholder='010-1234-5678'></label>"
     +"<button type='button'>예약 요청 보내기</button><span class='msg'></span>");
   var btn=d.querySelector('button'),msg=d.querySelector('.msg');
@@ -486,11 +496,10 @@ function bookForm(){
       body:JSON.stringify({scenario:document.body.dataset.scenario,preferred_visit_at:at,callback_phone:ph})})
       .then(function(r){return r.json().then(function(j){return [r.ok,j];});})
       .then(function(x){if(!x[0]){btn.disabled=false;msg.textContent=x[1].error||'예약 요청을 보내지 못했어요.';return;}
-        d.innerHTML='<b>방문 예약 요청을 보냈어요</b><div>희망 일시 '+esc(x[1].preferred_visit_at.replace('T',' '))+' · 연락처 '+esc(x[1].callback_phone)
-          +'</div><div>A/S 접수 번호 '+esc(x[1].booking_id)+' · 센터에서 일정을 확인해 연락드려요.</div>'
-          +"<div>위의 고객 리포트·기사 리포트가 접수 내용으로 바뀌었어요.</div>"
-          +"<a class='rbtn' href='"+esc(x[1].customer_report)+"' target='_blank'>고객 리포트<small>예약 접수 내용이 담긴 쉬운 안내</small></a>"
-          +"<a class='rbtn' href='"+esc(x[1].report)+"' target='_blank'>기사 리포트<small>상담 앱 기사 화면</small></a>";
+        d.innerHTML='<b>방문 예약 요청을 보냈어요</b><div>'+esc(x[1].preferred_visit_at.replace('T',' '))+' 방문 희망 · 접수 번호 '+esc(x[1].booking_id)
+          +'</div><div>센터에서 일정을 확인하고 연락드려요.</div>'
+          +"<a class='rbtn' href='"+esc(x[1].customer_report)+"' target='_blank'>내 리포트 보기<small>예약 내용까지 담았어요</small></a>"
+          +"<a class='rbtn' href='"+esc(x[1].report)+"' target='_blank'>기사님용 리포트<small>방문하실 기사님이 보는 자료</small></a>";
         document.getElementById('rep-customer').href=x[1].customer_report;document.getElementById('rep-tech').href=x[1].report;})
       .catch(function(){btn.disabled=false;msg.textContent='서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';});
   };
@@ -506,9 +515,9 @@ def preview_html(ctx, report_name, session, scenario="", customer_name=None):
     n = ctx["triage"]["notify"] or (session.get("notifications") or [{}])[0]
     title = n.get("title") or "이상음 감지"
     tri = ctx["triage"]
-    tri_html = {"booking_first": "<span class='tri hi'>소리 + 세탁기 기록 함께 이상 · 방문 예약 먼저 제안</span>",
-                "booking_suggest": "<span class='tri mid'>" + ("최근 세탁에서 반복됨" if tri.get("persists_by") == "repeat" else "확인 후에도 계속됨" if tri["level"] == "persists" else "세탁기 기록에 다른 에러") + " · 방문 예약 제안</span>",
-                "self_check": "<span class='tri lo'>소리만 감지 · 셀프 점검 먼저</span>"}[tri["action"]]
+    tri_html = {"booking_first": "<span class='tri hi'>점검 권장</span>",
+                "booking_suggest": "<span class='tri mid'>점검 권장</span>",
+                "self_check": "<span class='tri lo'>먼저 확인해 보세요</span>"}[tri["action"]]
     body = (n.get("message") or " ".join(GUIDE[ctx["label"]])).replace("\n", " ")
     q_json = json.dumps(ctx["suggested_questions"], ensure_ascii=False).replace("</", "<\\/")
     customer_name = customer_name or f"customer_uc2_{scenario}.html"
@@ -516,7 +525,6 @@ def preview_html(ctx, report_name, session, scenario="", customer_name=None):
     audio = ""
     if clip and os.path.exists(os.path.join(OUT, "clips", f"uc2_{clip['id']}.wav")):
         audio = f"<audio controls preload='none' src='clips/uc2_{e(clip['id'])}.wav'></audio>"
-    d = ctx["report_details"]
     at = _kst(session["session"]["created_at"])
     sbar = (f"<div class='island'></div><div class='sbar'><span>{at:%H:%M}</span><span class='ic'>{IOS_ICONS}</span></div>")
     tag = "<span class='tag'>점검 권장</span>" if tri["action"] == "booking_first" else ""
@@ -526,18 +534,15 @@ def preview_html(ctx, report_name, session, scenario="", customer_name=None):
             f"{tag}<b>{e(title)}</b><p>{e(body)}</p></div></a>"
             "<div class='hint'>알림을 누르면 상담 챗봇이 열립니다</div><div class='tools'><span></span><span></span></div><div class='home'></div></div></div>")
     chat = (f"<div class='step' id='chat-step'><h2>② 알림을 누르면 열리는 챗봇</h2><div class='phone'>"
-            f"<div class='top'>세탁기 상담<small>{e(ctx['model'] or '모델 미확인')} · 소리 감지로 시작한 상담</small></div>"
+            f"<div class='top'>세탁기 상담<small>LG ThinQ 소리 알림으로 시작했어요</small></div>"
             "<div class='chat' id='chat'>"
-            f"<div class='ctx'>{tri_html}<b>감지된 소리 기록</b><div>{e(ctx['symptoms'][0].replace('자동 소리 감지: ', ''))}</div>"
-            + (f"<div>세탁기 기록: {e(', '.join(tri['thinq']))}</div>" if tri["thinq"] else "")
-            + f"<div>이미 안내함: {e(' / '.join(ctx['already_advised']) or '없음')}</div>"
-            f"<div>증상 기록에 미리 채움: {e(d['symptom_category'])} · {e(d['cycle_stage'])} · {e(d['frequency'])}</div>{audio}</div>"
+            f"<div class='ctx'>{tri_html}" + (f"<b>들린 소리 다시 듣기</b>{audio}" if audio else "") + "</div>"
             f"<div class='bot'>{e(ctx['opening'])}</div>"
-            "<div class='bot reps'>진단 내용을 리포트로 볼 수 있어요."
-            f"<a id='rep-customer' href='{e(customer_name)}' target='_blank'>고객 리포트<small>나를 위한 쉬운 안내</small></a>"
-            f"<a id='rep-tech' href='{e(report_name)}.html' target='_blank'>기사 리포트<small>방문 기사님이 보는 점검 자료</small></a></div>"
+            "<div class='bot reps'>내용을 정리해 뒀어요."
+            f"<a id='rep-customer' href='{e(customer_name)}' target='_blank'>내 리포트 보기<small>쉬운 말로 정리한 안내</small></a>"
+            f"<a id='rep-tech' href='{e(report_name)}.html' target='_blank'>기사님용 리포트<small>방문하실 기사님이 보는 자료</small></a></div>"
             "<div class='chips' id='chips'></div></div>"
-            "<div class='input'><input id='ask' maxlength='300' placeholder='궁금한 점을 직접 입력해도 돼요' disabled>"
+            "<div class='input'><input id='ask' maxlength='300' placeholder='궁금한 점을 적어 주세요' disabled>"
             "<button id='send' type='button' disabled>보내기</button></div></div></div>")
     note = ("<div class='note'>시안 미리보기입니다. 알림 문구는 smartcare_server 가 보낸 것입니다. "
             "<b>python sound_chat.py --serve</b>로 열면 OpenAI가 감지 기록과 LG 일반세탁기 소음 안내(lg_noise_guidance.json)의 원인·조치만 근거로 답하고, "
@@ -545,6 +550,8 @@ def preview_html(ctx, report_name, session, scenario="", customer_name=None):
             f"세탁 기록 {len(ctx['sound_session_ids'])}건 · device_id {e(ctx['device_id'] or '-')}</div>")
     return ("<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>소리 알림 → 챗봇 미리보기</title><style>{CSS}</style></head><body data-report='{e(report_name)}.html' data-scenario='{e(scenario)}'>"
+            # ?embed: 시뮬레이터 오른쪽 아이폰 안에 챗봇만 띄울 때 (잠금화면·설명은 시뮬레이터가 그린다)
+            "<script>if(/[?&]embed(&|=|$)/.test(location.search))document.body.className='embed'</script>"
             f"<div class='wrap'>{lock}{chat}</div>{note}"
             f"<script type='application/json' id='q'>{q_json}</script>{JS}</body></html>")
 
