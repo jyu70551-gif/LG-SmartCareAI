@@ -12,7 +12,9 @@
 
 판정 결과는 소리를 넣은 다음 10초 조각에서 나온다 (1초 특징 계산에 다음 소리 2,048개가 필요). 연결이 끝나면 flush() 로 마지막 조각을 마저 판정한다.
 
-알림 규칙 (AnomalyNotifier, 세션마다)
+아래 AnomalyNotifier는 과거 실시간 알림 실험의 호환 코드다. 현재 서버는 사용하지 않는다.
+서버는 record_history=False로 요약하고, 명시적인 종료 때 DB의 기기별 완료 이력으로 알림을 만든다.
+과거 알림 규칙 (AnomalyNotifier, 세션마다)
   combined  같은 10초 조각에서 이벤트 모델이 이상 소리(정상 동작음 제외)를 냈고 k-NN 도 그 조각을 카운트함 -> 두 증상을 합친 별도 알림.
             소리 종류마다 세션당 한 번.
   anomaly   k-NN 경보 시작(2번 연속) + 아직 k-NN 내용을 알린 적 없음 -> 세션당 한 번.
@@ -89,12 +91,18 @@ class AnomalyDetector:
         self.gate = noise_gate.NoiseGate(gate_path) if gate_path.is_file() else None
         if self.gate is None:
             log.warning('Noise gate model not found (%s); household noise will not be held', gate_path)
-        self.history = pipeline.WashHistory(setting('ANOMALY_HISTORY'))
+        self._history = None  # Server history is in PostgreSQL; load legacy JSON only for standalone callers.
         digest = hashlib.sha256(model_path.read_bytes()).hexdigest()[:10]
         self.version = f"becken-knn-pooled-{digest}{'+noise-gate' if self.gate else ''}"
 
     def session(self):
         return AnomalySession(self)
+
+    @property
+    def history(self):
+        if self._history is None:
+            self._history = self.pipeline_mod.WashHistory(setting('ANOMALY_HISTORY'))
+        return self._history
 
 
 class AnomalySession:
@@ -111,10 +119,10 @@ class AnomalySession:
         """연결 종료: 마지막 1초 특징 계산에 필요한 뒷부분을 0으로 채워 마지막 조각을 판정한다."""
         return [clean(r) for r in self.pipe.push(np.zeros(self.detector.n_fft + 1, np.float32), PHASE)]
 
-    def end(self, wash_id):
+    def end(self, wash_id, record_history=True):
         """세탁 1회 요약 + 반복 판단. 충분히 긴 세션만 세탁 기록에 남긴다."""
         results = self.pipe.results
-        recorded = len(results) >= min_windows()
+        recorded = record_history and len(results) >= min_windows()
         hist = self.detector.history if recorded else None
         summary = self.detector.pipeline_mod.summarize_pipeline(results, hist)
         summary = json.loads(json.dumps(summary, default=float))
@@ -184,3 +192,14 @@ def repeat_message(summary):
                  '① 서비스센터 점검을 권장해요.\n'
                  '② 상담할 때 이 기록(세탁 기록 화면)을 함께 보여 주세요.'),
         source='rule', reason='repeat_rule')
+
+
+def wash_summary_message(summary):
+    """One completed-wash message; held windows are not declared clean or separated."""
+    counts = summary.get('stage_counts', {})
+    return dict(title='세탁 종료 · 평소와 다른 소리 확인',
+        message=(f"이번 세탁에서 평소 정상 범위를 벗어난 소리가 연속으로 감지됐어요. "
+                 f"분석 {summary.get('windows', 0)}구간 중 이상 카운트 {counts.get('이상 카운트', 0)}구간, "
+                 f"생활 소음으로 판단해 보류한 구간은 {counts.get('생활 소음 보류', 0)}개예요.\n\n"
+                 '다음 세탁에서도 같은 소리가 이어지는지 확인하고, 반복되면 서비스센터에 기록을 보여 주세요.'),
+        source='rule', reason='wash_summary_rule')
