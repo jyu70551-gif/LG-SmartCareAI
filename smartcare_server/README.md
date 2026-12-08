@@ -94,6 +94,7 @@ ID는 기록 식별용입니다. 현재 API는 로그인 없는 로컬 검증용
 | `detector.py` | 실시간 이벤트 소음 추론 |
 | `alert_policy.py`, `evaluate_wash_alerts.py`, `assets/alert_policy.json` | 세탁 단위 이벤트 알림 정책, 정상 세탁 전체 오탐·검출률 평가와 정책 선택 |
 | `train_wash_negatives.py` | 실험용 이벤트 CRNN 재학습(정상 세탁 전체를 음성 예시로)·비교 평가 (서버 미적용) |
+| `normal_scan/scan.py`, `normal_scan/build_page.py` | 정상 세탁 녹음 전체를 서버 방식으로 돌려 이벤트 검출 확인, 청취 페이지(`outputs/normal_full_scan/index.html`, Git 제외) 생성 |
 | `temporal_alert.py`, `train_temporal_alert.py` | 실험용 90초 알림 필요도·단발 충격 출력부와 합성 대비 학습 (서버 자동 적용 없음) |
 | `stage_detector.py`, `stage_model.py` | 보존된 오프라인 단계 모델·실험 코드 (서버 미사용) |
 | `anomaly.py` | 정상 범위 이탈 판정 연결 (becken_정상범위_이탈_판정기) |

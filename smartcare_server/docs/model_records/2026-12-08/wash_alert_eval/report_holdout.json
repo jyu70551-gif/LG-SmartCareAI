@@ -1,0 +1,156 @@
+{
+ "date": "2026-12-08",
+ "protocol": "holdout",
+ "max_exceed": 0,
+ "washes": 43,
+ "weights_sha256_16": "f765b9fffff377a8",
+ "machine_groups": {
+  "A": 15,
+  "B": 9,
+  "C": 19
+ },
+ "evaluation": {
+  "test_washes": {
+   "washes": 10,
+   "normal_washes_notified": {
+    "0": 1,
+    "-6": 1,
+    "+6": 1
+   },
+   "any_volume": 1,
+   "by_machine_group_any_volume": {
+    "A": 1,
+    "B": 0,
+    "C": 0
+   },
+   "alerts": {
+    "0": {
+     "180316towel quilt2.4KG.mp3": [
+      "snag_squeal"
+     ]
+    },
+    "-6": {
+     "180316towel quilt2.4KG.mp3": [
+      "snag_squeal"
+     ]
+    },
+    "+6": {
+     "180316towel quilt2.4KG.mp3": [
+      "snag_squeal"
+     ]
+    }
+   },
+   "detector_thresholds_k1": {
+    "0": 8,
+    "-6": 4,
+    "+6": 9
+   }
+  }
+ },
+ "policy": {
+  "inlet_hiss": {
+   "threshold": 0.8,
+   "min_frames": 100,
+   "repeats": 5
+  },
+  "unbalance_knock": {
+   "threshold": 0.7,
+   "min_frames": 5,
+   "repeats": 4
+  },
+  "rattle_buzz": {
+   "threshold": 0.8,
+   "min_frames": 1,
+   "repeats": 5
+  },
+  "coin_hits": {
+   "threshold": 0.8,
+   "min_frames": 3,
+   "repeats": 5
+  },
+  "snag_squeal": {
+   "threshold": 0.8,
+   "min_frames": 1,
+   "repeats": 4
+  },
+  "bearing_wear": {
+   "threshold": 0.5,
+   "min_frames": 3,
+   "repeats": 5
+  }
+ },
+ "synthetic_test_recall": {
+  "inlet_hiss": {
+   "previous_threshold": 0.7,
+   "clip_recall": {
+    "0": 0.993,
+    "-6": 0.993,
+    "+6": 0.993
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 0.964,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "unbalance_knock": {
+   "previous_threshold": 0.7,
+   "clip_recall": {
+    "0": 0.96,
+    "-6": 0.952,
+    "+6": 0.96
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 0.979,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "rattle_buzz": {
+   "previous_threshold": 0.6,
+   "clip_recall": {
+    "0": 1.0,
+    "-6": 1.0,
+    "+6": 1.0
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 1.0,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "coin_hits": {
+   "previous_threshold": 0.7,
+   "clip_recall": {
+    "0": 0.993,
+    "-6": 0.993,
+    "+6": 0.993
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 0.968,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "snag_squeal": {
+   "previous_threshold": 0.7,
+   "clip_recall": {
+    "0": 0.967,
+    "-6": 0.961,
+    "+6": 0.972
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 0.986,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "bearing_wear": {
+   "previous_threshold": 0.4,
+   "clip_recall": {
+    "0": 1.0,
+    "-6": 1.0,
+    "+6": 1.0
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 1.0,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  }
+ }
+}

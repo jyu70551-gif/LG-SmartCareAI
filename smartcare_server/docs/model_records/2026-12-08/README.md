@@ -9,6 +9,8 @@ sohyungpark2의 실험 모델이다. **서비스 CRNN(`assets/best.pt`)에는 �
 | `history.json` | 에포크별 검증 결과 (합성 val 검출률, 검증 정상 세탁 5회의 창 오탐) |
 | `selected.json` | 에포크 선택 규칙과 결과 (`epoch4`) |
 | `evaluation.json` | 테스트 정상 세탁 10회·합성 test에서 이전/새 모델 비교 |
+| `normal_full_scan/` | 서비스 CRNN(재학습 전)으로 정상 세탁 43회 전체를 돌린 결과표 (`normal_scan/scan.py`: summary.json, 검출 detections.csv, 창별 windows.csv). 청취용 음원은 제공 녹음에서 잘라낸 것이라 Git 제외 |
+| `wash_alert_eval/` | `evaluate_wash_alerts.py fit` 보고서 (서비스 CRNN 교차검증 설정별, 재학습 CRNN holdout). 확률 캐시(약 150MB)는 Git 제외 |
 
 미세조정 가중치 SHA-256: `f765b9fffff377a8e9a7be6638a73af5d717bc9ed5eed31491eb9c93526393dd`. 재현: `python train_wash_negatives.py features && python train_wash_negatives.py train && python train_wash_negatives.py evaluate` (가중치는 `outputs/wash_negative_finetune/run1/`에 생성) (데이터는 Git 제외 `data/`, CPU 6스레드 에포크당 약 5.6분).
 

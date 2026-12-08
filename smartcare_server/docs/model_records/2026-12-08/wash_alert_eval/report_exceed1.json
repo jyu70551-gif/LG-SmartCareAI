@@ -1,0 +1,203 @@
+{
+ "date": "2026-12-08",
+ "max_exceed": 1,
+ "washes": 43,
+ "machine_groups": {
+  "A": 15,
+  "B": 9,
+  "C": 19
+ },
+ "previous_policy": {
+  "0": 43,
+  "-6": 41,
+  "+6": 43
+ },
+ "protocols": {
+  "random_5fold": {
+   "normal_washes_notified": {
+    "0": 1,
+    "-6": 1,
+    "+6": 2
+   },
+   "any_volume": 2,
+   "by_machine_group_any_volume": {
+    "A": 0,
+    "B": 1,
+    "C": 1
+   },
+   "alerts": {
+    "0": {
+     "7.6summer clothes2.55KG.mp3": [
+      "inlet_hiss"
+     ]
+    },
+    "-6": {
+     "7.6summer clothes2.55KG.mp3": [
+      "inlet_hiss"
+     ]
+    },
+    "+6": {
+     "7.6summer clothes2.55KG.mp3": [
+      "inlet_hiss"
+     ],
+     "190921_1048.mp3": [
+      "unbalance_knock"
+     ]
+    }
+   }
+  },
+  "leave_machine_group_out": {
+   "normal_washes_notified": {
+    "0": 1,
+    "-6": 1,
+    "+6": 6
+   },
+   "any_volume": 6,
+   "by_machine_group_any_volume": {
+    "A": 0,
+    "B": 2,
+    "C": 4
+   },
+   "alerts": {
+    "0": {
+     "7.6summer clothes2.55KG.mp3": [
+      "inlet_hiss"
+     ]
+    },
+    "-6": {
+     "7.6summer clothes2.55KG.mp3": [
+      "inlet_hiss"
+     ]
+    },
+    "+6": {
+     "6.14bed quilt cover2.3KG.mp3": [
+      "snag_squeal"
+     ],
+     "7.6summer clothes2.55KG.mp3": [
+      "inlet_hiss"
+     ],
+     "180204_0922.mp3": [
+      "snag_squeal"
+     ],
+     "190921_1003.mp3": [
+      "rattle_buzz"
+     ],
+     "190921_1048.mp3": [
+      "unbalance_knock",
+      "rattle_buzz",
+      "coin_hits"
+     ],
+     "191016_2011.mp3": [
+      "rattle_buzz"
+     ]
+    }
+   }
+  }
+ },
+ "policy": {
+  "inlet_hiss": {
+   "threshold": 0.999,
+   "min_frames": 100,
+   "repeats": 4
+  },
+  "unbalance_knock": {
+   "threshold": 0.97,
+   "min_frames": 15,
+   "repeats": 4
+  },
+  "rattle_buzz": {
+   "threshold": 0.97,
+   "min_frames": 15,
+   "repeats": 5
+  },
+  "coin_hits": {
+   "threshold": 0.998,
+   "min_frames": 5,
+   "repeats": 4
+  },
+  "snag_squeal": {
+   "threshold": 0.99,
+   "min_frames": 25,
+   "repeats": 4
+  },
+  "bearing_wear": {
+   "threshold": 0.995,
+   "min_frames": 10,
+   "repeats": 5
+  }
+ },
+ "synthetic_test_recall": {
+  "inlet_hiss": {
+   "previous_threshold": 0.7,
+   "clip_recall": {
+    "0": 0.956,
+    "-6": 0.926,
+    "+6": 0.97
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 0.953,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "unbalance_knock": {
+   "previous_threshold": 0.7,
+   "clip_recall": {
+    "0": 0.879,
+    "-6": 0.879,
+    "+6": 0.887
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 0.886,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "rattle_buzz": {
+   "previous_threshold": 0.6,
+   "clip_recall": {
+    "0": 0.98,
+    "-6": 0.98,
+    "+6": 0.98
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 0.905,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "coin_hits": {
+   "previous_threshold": 0.7,
+   "clip_recall": {
+    "0": 0.868,
+    "-6": 0.836,
+    "+6": 0.868
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 0.808,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "snag_squeal": {
+   "previous_threshold": 0.7,
+   "clip_recall": {
+    "0": 0.873,
+    "-6": 0.84,
+    "+6": 0.873
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 0.816,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  },
+  "bearing_wear": {
+   "previous_threshold": 0.4,
+   "clip_recall": {
+    "0": 1.0,
+    "-6": 1.0,
+    "+6": 1.0
+   },
+   "wash_recall_M3_worst": 0.0,
+   "wash_recall_M5_worst": 1.0,
+   "wash_recall_M10_worst": 1.0,
+   "wash_recall_M20_worst": 1.0
+  }
+ }
+}
