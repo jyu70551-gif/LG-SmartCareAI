@@ -2,7 +2,7 @@
 
 세탁 소음을 10초씩 분석해 이상음을 감지하고, LG 안내에 근거한 확인 방법을 휴대폰으로 보냅니다.
 
-`음성 → CRNN 소음 감지 → 정상음·중복 제외 → LLM 안내 → ntfy 푸시`
+`음성 → CRNN 소음 감지 → 정상음 제외 → 세탁 안 반복 확인(유형별 기준) → LLM 안내 → ntfy 푸시`
 
 같은 10초를 **정상 범위 이탈 판정**(becken_정상범위_이탈_판정기의 becken k-NN)에도 넣습니다. 이름이 정해진 소리(이벤트음)는 CRNN이, 이름 없는 변화(평소 정상 소리와 다름)는 k-NN이 맡습니다.
 
@@ -46,7 +46,7 @@ python noise_gate.py prepare; python noise_gate.py train   # noise_crnn.pt (생�
 - **단계 정보를 쓰지 않습니다.** 단계 CNN은 becken 녹음에서 센서 단계와 54%만 일치했고, 단계 구분 없는 판정기가 오히려 오탐이 적었습니다(정상 교차검증 1.1%, 3단계 3.3%; 25℃ 정상 0%, 3단계 8.7%; 고장 경보 모두 100%).
 - 10초 결과는 1초 특징 계산 때문에 **다음 10초를 받을 때** 나오며, 다음 `detection` 메시지의 `anomaly` 목록에 담깁니다(창마다 `detection` 하나는 그대로). 연결이 끝나면 마지막 조각까지 판정해 `wash_sessions.anomaly_summary`에 세탁 요약을 남깁니다.
 - 정상에서 가장 조용한 조각보다 6dB 더 조용하면 '무음'으로 두고 판정하지 않습니다(마이크 끊김).
-- 이벤트 CRNN의 `event` 알림은 즉시 보냅니다. k-NN은 분석·DB 저장만 계속하고, 중간 `anomaly`·`combined` 알림을 보내지 않습니다. 과거 알림 기록은 보존합니다.
+- 이벤트 CRNN의 `event` 알림은 [세탁 단위 알림 정책](#세탁-단위-이벤트-알림-정책)에 따라 같은 소리가 반복되면 그 시점에 보냅니다. k-NN은 분석·DB 저장만 계속하고, 중간 `anomaly`·`combined` 알림을 보내지 않습니다. 과거 알림 기록은 보존합니다.
 - `{"type":"end"}`를 받은 경우에만 세탁 완료로 확정합니다. 이번 세탁에 경보가 있으면 `wash_summary` 알림을 한 번 보내고, 동일 기기의 최근 완료 세탁 3회 중 2회 이상 경보이면 그 대신 `repeat` 알림을 한 번 보냅니다. 정상 완료는 푸시 없이 요약만 저장합니다.
 - 네트워크 연결 종료·오류는 중단 기록이며 완료 알림과 반복 이력에 넣지 않습니다. 마지막 미완성 10초 창은 버리고 `discarded_bytes`로 반환합니다. 연결 재개 시 이전 세션과 자동 합치지는 않습니다.
 - 반복 기록은 PostgreSQL의 `wash_sessions`에서 `device_id`별로 비교합니다. 사용자·기기가 미지정인 과거/익명 기록과 30구간(5분) 미만 세션은 제외합니다(`ANOMALY_MIN_WINDOWS`). `ANOMALY_HISTORY`는 독립 실행 실험용이며 서버의 반복 판단에는 사용하지 않습니다.
@@ -72,14 +72,16 @@ ID는 기록 식별용입니다. 현재 API는 로그인 없는 로컬 검증용
 .\.venv\Scripts\python.exe verify_pipeline.py outputs/metal_collision_new.wav --expected-label coin_hits --result outputs/coin_demo_result.json
 ```
 
+세탁 단위 알림 정책은 같은 소리가 반복돼야 알리므로, 스크립트가 같은 10초 음원을 동전 규칙의 반복 수(현재 4회)만큼 보낸 뒤 마지막 창에서 알림을 확인합니다. `EVENT_ALERT_POLICY=immediate`이면 한 번만 보냅니다.
+
 음원이 없다면 `synth_metal.py`로 생성합니다. 실제 녹음을 실시간 전송하려면 `replay.py 녹음파일`을 실행하세요.
 
-`accepted_by_provider`는 푸시 서비스 접수 결과이며 휴대폰 표시·열람 확인은 아닙니다. 같은 세탁 세션에서 같은 이벤트 유형의 알림 내용은 최초 한 번만 생성·DB 기록합니다. 이후 검출 이력과 증거 음원은 모두 보존하며 다른 유형은 별도로 알립니다. 푸시 실패도 새 알림 생성을 허용하지 않습니다. 재연결은 새 세션이므로 억제 상태가 초기화됩니다.
+`accepted_by_provider`는 푸시 서비스 접수 결과이며 휴대폰 표시·열람 확인은 아닙니다. 같은 세탁 세션에서 같은 이벤트 유형의 알림 내용은 반복 조건을 처음 채운 때 한 번만 생성·DB 기록합니다. 이후 검출 이력과 증거 음원은 모두 보존하며 다른 유형은 별도로 알립니다. 푸시 실패도 새 알림 생성을 허용하지 않습니다. 재연결은 새 세션이므로 억제 상태가 초기화됩니다.
 
 ## 검증
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest -v test_pipeline test_anomaly test_audio_evidence test_stage_detector test_database
+.\.venv\Scripts\python.exe -m unittest -v test_alert_policy test_pipeline test_anomaly test_audio_evidence test_stage_detector test_database
 ```
 
 `test_anomaly`는 정상 범위 이탈 판정의 알림 규칙·문구·서버 흐름을 시험하고, 판정기 파일이 있으면 실제 판정기도 불러 봅니다. 자동 테스트는 LLM·푸시를 대체하며, DB 테스트는 로컬 DB가 필요합니다. 실제 모델·LLM·푸시 검증은 위 시연 명령으로 실행합니다.
@@ -90,6 +92,7 @@ ID는 기록 식별용입니다. 현재 API는 로그인 없는 로컬 검증용
 |---|---|
 | `server.py`, `run_server.py`, `replay.py` | 서버와 음성 입력 |
 | `detector.py` | 실시간 이벤트 소음 추론 |
+| `alert_policy.py`, `evaluate_wash_alerts.py`, `assets/alert_policy.json` | 세탁 단위 이벤트 알림 정책, 정상 세탁 전체 오탐·검출률 평가와 정책 선택 |
 | `temporal_alert.py`, `train_temporal_alert.py` | 실험용 90초 알림 필요도·단발 충격 출력부와 합성 대비 학습 (서버 자동 적용 없음) |
 | `stage_detector.py`, `stage_model.py` | 보존된 오프라인 단계 모델·실험 코드 (서버 미사용) |
 | `anomaly.py` | 정상 범위 이탈 판정 연결 (becken_정상범위_이탈_판정기) |
@@ -105,6 +108,37 @@ ID는 기록 식별용입니다. 현재 API는 로그인 없는 로컬 검증용
 상세 안내: [운영·DB·API](docs/operations.md) · [단계 모델 학습](docs/stage-training.md) · [모델 설계·평가](docs/model_records/2026-11-27/README.md)
 
 현재는 로컬 시연용입니다. 합성 데이터 기반 소음 모델의 실제 세탁기 성능은 별도 검증이 필요합니다. 모델 스냅샷과 DB가 참조하는 음원은 같은 내용이 있더라도 보존합니다. DB 백업은 `backup_local_db.py`로 실행하며, 복원하려면 `data/event_audio/`도 함께 보관해야 합니다.
+
+## 세탁 단위 이벤트 알림 정책
+
+10초 한 번의 검출로는 알리지 않습니다. 정상 세탁 녹음 43회(고유 녹음, 38.6시간)를 처음부터 끝까지 서버와 같은 방식으로 넣었을 때, 이전 정책(유형별 첫 검출 즉시 알림)은 **43회 모두**에서 이상음 알림을 보냈습니다. 10초 조각의 오검출은 5~7%지만 세탁 1회가 약 300조각이라 거의 항상 한 번은 걸립니다. 정상 세탁이라는 전제는 녹음 제공 정보 기준이며 모든 소리를 사람이 검수하지는 않았습니다.
+
+`alert_policy.py`는 이상 유형마다 `assets/alert_policy.json`의 규칙을 씁니다.
+
+- 창 판정: CRNN 확률이 `threshold` 이상인 40ms 프레임이 탐지기와 같은 중앙값 필터 뒤 `min_frames`개 이상이면 그 10초 창을 센다
+- 알림: 같은 유형의 창이 한 세탁(연결 하나)에서 `repeats`개가 되면 그 유형을 한 번 알린다. 다른 검출은 `alert_decision=cooldown`으로 기록만 한다
+- 규칙 임계값은 탐지기 임계값(`postproc.json`)보다 낮지 않습니다. 정상 3유형은 그대로 알리지 않습니다
+- `EVENT_ALERT_POLICY=immediate`로 이전 동작(첫 검출 즉시 알림)을 쓸 수 있습니다. `/health`의 `event_alert_policy`로 확인합니다
+
+규칙은 `evaluate_wash_alerts.py`가 자동으로 고릅니다(유형별: 볼륨 0·-6·+6dB 중 최악의 경우 정상 세탁의 반복 수보다 `repeats`를 크게, 유형별 예외 녹음 1개 허용, 합성 검증 이벤트의 세탁 검출률 조건 안에서 여유 최대). 데이터는 Git에 없는 `../data/10초_라벨링_결과/10초_라벨링_결과`이며 `SMARTCARE_LABEL_ROOT`로 바꿀 수 있습니다.
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_wash_alerts.py dump                  # 확률 캐시 (CPU 약 30분)
+.\.venv\Scripts\python.exe evaluate_wash_alerts.py fit                   # 교차검증 보고 → outputs/wash_alert_eval/
+.\.venv\Scripts\python.exe evaluate_wash_alerts.py fit --write-policy    # 정상 세탁 43회 전체로 다시 맞춰 assets/alert_policy.json 저장
+```
+
+2026-12-08 교차검증(규칙을 고를 때 쓰지 않은 녹음으로 평가, 정상 세탁 43회 중 알림이 간 세탁 수):
+
+| 평가 | 볼륨 0dB | -6dB | +6dB |
+|---|---|---|---|
+| 이전 정책 (규칙 선택 없음) | 43 | 41 | 43 |
+| 무작위 5묶음 | 1 | 1 | 2 |
+| 기종 묶음(A/B/C) 하나 빼기 | 1 | 1 | 6 |
+
+0dB에서 남은 1회는 급수 소리가 유난히 큰 녹음(`7.6summer clothes2.55KG.mp3`)의 `inlet_hiss`이며 정상 여부는 [확인 필요]입니다. 녹음이 6dB 커지는 새 기종 조건의 오탐(14%)은 규칙으로 해결하지 못했고 모델 재학습 과제로 남깁니다. 43회는 작은 표본입니다(1/43의 95% 구간 약 0.1~12%).
+
+대가: 합성 test 이벤트의 10초 조각 검출률이 일부 유형에서 낮아집니다(최악 볼륨 기준 동전 0.84, 끽끽 0.84, 쏠림 0.88, 급수 0.93, 덜덜 0.98, 베어링 1.00). 고장 소리가 세탁 중 10개 창(100초) 이상 나타나면 6유형 모두 세탁 단위 검출률 1.00, 5개 창이면 0.81~1.00입니다. 이 값은 창마다 독립 검출을 가정한 계산이며 실제 고장음이 한 세탁에 몇 번 나는지는 [확인 필요]입니다. 한두 번만 나는 소리는 알리지 않고, 알림은 첫 검출이 아니라 `repeats`번째 검출 때 나갑니다. 실험 경과와 결정 사항은 [docs/sohyungpark2/11](../docs/sohyungpark2/11_이벤트음_세탁단위_알림정책_오탐평가.md)에 정리했습니다.
 
 ## 긴 시간의 알림 필요도 실험
 

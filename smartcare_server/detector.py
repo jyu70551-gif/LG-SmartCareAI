@@ -56,10 +56,14 @@ class Detector:
             return self.net.encode_frames(self.input_features(pcm))
 
     def detect(self, pcm):
+        return self.analyze(pcm)[0]
+
+    def analyze(self, pcm):
+        """Events plus the per-frame probabilities [250, 9] used by the wash-level alert policy."""
         torch = self.torch
         with torch.inference_mode():
             probs = torch.sigmoid(self.net(self.input_features(pcm)))[0].numpy()
-        return self.events_from_probabilities(probs)
+        return self.events_from_probabilities(probs), probs
 
     def events_from_probabilities(self, probs):
         """Shared, unchanged class thresholds and median filtering for all heads."""
