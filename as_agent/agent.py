@@ -284,6 +284,24 @@ td.num,th.num{text-align:right}td.nw{white-space:nowrap}tr.total td{font-weight:
 .facts>div:nth-child(3){border-left:0}.facts>div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.07)}}
 @media (max-width:640px){.hero-top,.hero-main{padding-left:18px;padding-right:18px}.facts>div{padding-left:18px;padding-right:18px}
 .hero-main{grid-template-columns:1fr;gap:16px}.cause{font-size:24px}.hero-top .visit{margin-left:0}}
+@media (max-width:480px){
+  :root{--ink:#142f45;--ink2:#294859;--sub:#3a5c70;--line:#d5e9f0;--line2:#bbdce7;--card:#fff;--soft:#edf8fb;
+  --navy:#124f70;--navy2:#176786;--on-navy:#f0fcff;--on-navy2:#e4f7fb;--accent:#14668d}
+  body{background:linear-gradient(155deg,#bceaf8,#e2f9f1 42%,#f1f6fb 65%);overflow-wrap:anywhere;font-size:15px;line-height:1.65}
+  main{padding:0 10px 24px}.hero{margin-top:10px;background:linear-gradient(140deg,#124668,#116780 70%,#17766e);box-shadow:0 10px 22px #154a641f}
+  .hero-top,.hero-main,.facts>div{padding-left:12px;padding-right:12px}
+  .hero-main{padding-block:16px}.cause{font-size:22px;line-height:1.35}
+  .hero-top{font-size:13px}.conf,.urg small,.facts small{font-size:13px;line-height:1.5}
+  .facts span{font-size:12px}.facts b{font-size:15px}
+  .layout>*{min-width:0}.layout,.col{gap:12px}.panel{overflow:auto;padding:15px 13px;border-radius:18px;box-shadow:0 6px 18px #194d6910}audio{max-width:100%}
+  .ph{flex-wrap:wrap;gap:4px 8px;margin-bottom:12px}.ph h2{font-size:17px}.ph .aside{flex-basis:100%;margin-left:0}
+  .steps>li{grid-template-columns:minmax(0,1fr) 24px;gap:8px;padding:10px 8px 10px 38px;background:var(--soft);border-radius:12px}
+  .steps>li+li{margin-top:9px}.steps>li:last-child{padding-bottom:10px}
+  .steps>li::before{left:8px;top:11px;width:23px;height:23px}.steps>li::after{display:none}
+  .steps b.q{font-size:15px;line-height:1.45}.steps>li>input{width:22px;height:22px}
+  .br{grid-template-columns:minmax(0,1fr);gap:2px;line-height:1.55;margin-top:8px}.br .k{justify-self:start;padding-inline:6px}
+  .notice h3{font-size:15px}.notice li,.repro,.sub{font-size:14px}
+}
 @media print{:root{--page:#fff;--shadow:none}body{font-size:12px}main{max-width:none;padding:0}.hero{margin:0;border-radius:0}
 audio,.vbar,.foot details{display:none}.layout{grid-template-columns:1fr 300px}.panel,.notice{break-inside:avoid}
 .hero,.urg,.notice,.pill,.steps>li::before,.rk,.bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
