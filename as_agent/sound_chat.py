@@ -23,6 +23,7 @@ import html
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -48,6 +49,33 @@ GUIDE = {  # lg_noise_guidance.json 요약 (가능 원인, 고객 조치). 고�
     # smartcare_server anomaly_message 요약 (LG 안내 아님, 서버 규칙 문구)
     KNN: ("평소 이 세탁기 소리와 달랐지만, 무슨 소리인지는 구분하지 못했어요.",
           "빨래가 한쪽으로 몰렸거나 세탁기에 닿은 물건이 있는지 봐 주세요. 다음 세탁에서도 그러면 점검을 받아 보세요."),
+}
+SELF_CHECK_VIDEOS = {
+    "unbalance_knock": ("pNtLfIHhxok", "드럼세탁기 빨래 쏠림과 탈수 점검", "1001261"),
+    "inlet_hiss": ("9EcZldsvb1w", "세탁기 급수 호스와 수도꼭지 점검", "1779828"),
+}
+PAUSE_AND_WAIT = ("washer-pause.jpg", "세탁을 일시정지하고 세탁통이 완전히 멈출 때까지 기다려 주세요.")
+SELF_CHECK_IMAGES = {
+    "coin_hits": (
+        PAUSE_AND_WAIT,
+        ("washer-drum-check.jpg", "문 잠금이 풀리면 빨래를 꺼내고, 눈에 보이는 동전이나 단추가 있는지 확인해 주세요."),
+    ),
+    "snag_squeal": (
+        PAUSE_AND_WAIT,
+        ("washer-snag-check.jpg", "문 잠금이 풀리면 빨래를 꺼내고, 세탁통에 걸린 물건이 눈에 보이는지 확인해 주세요."),
+    ),
+    "rattle_buzz": (
+        PAUSE_AND_WAIT,
+        ("washer-clear-space.jpg", "세탁기에 닿는 가벼운 주변 물건을 치우고, 호스가 본체에 닿거나 본체가 기울어져 있는지 살펴봐 주세요."),
+    ),
+    "bearing_wear": (
+        ("washer-stopped.jpg", "소리가 아주 크거나 계속 나면 사용을 멈추고 기사님 점검을 받아 보세요."),
+    ),
+    KNN: (
+        PAUSE_AND_WAIT,
+        ("balance-laundry.png", "문 잠금이 풀리면 빨래가 한쪽에 몰렸는지 확인해 주세요."),
+        ("washer-clear-space.jpg", "세탁기에 닿은 물건이 있는지 확인해 주세요. 다음 세탁에서도 소리가 나면 점검을 받아 보세요."),
+    ),
 }
 # 소리 종류별 추천 질문. intent: answer(안내로 답함) / persists(해결 안 됨 기록) / service(A/S 접수로 연결)
 QUESTIONS = {
@@ -450,6 +478,38 @@ CSS = """
 .tri.hi{background:#fde8e8;color:#b42318}.tri.mid{background:#fff4e0;color:#a15c00}.tri.lo{background:#e8f0fe;color:#1d4ed8}
 .embed{background:#fff}.embed .wrap{display:block;padding:0}.embed .wrap>.step:first-child,.embed .step h2,.embed .note{display:none}
 .embed .step{width:auto}.embed .phone{border-radius:0;box-shadow:none;height:100vh;min-height:0}.embed .chat{overflow-y:auto;min-height:0}
+.phone:not(.lock){
+  --accent:#693f78;--ink:#25212c;--muted:#605568;--line:#e4d6e3;
+  color:var(--ink);
+  background:radial-gradient(ellipse at top left,#f5ccd8 0%,transparent 62%),
+             linear-gradient(160deg,#faedf0,#f3edf4 52%,#eeedf5);
+}
+.phone .top{color:var(--ink);background:transparent;padding:12px 15px;font-size:16px;line-height:1.45}
+.phone .top small{color:var(--muted);font-size:12px;margin-top:2px}
+.chat{background:transparent;gap:13px;scrollbar-color:#b398b1 transparent}
+.ctx{background:#ffffffa8;border-color:var(--line);color:var(--muted);border-radius:16px}
+.ctx b{color:var(--ink)}
+.tri.lo{color:#553260;background:#f1e6f0}
+.bot{max-width:100%;padding:4px 2px;background:transparent;border:0;line-height:1.65}
+.bot:not(.reps):not(.book)::before{content:"✦";display:block;margin-bottom:4px;color:#794784}
+.me{color:#34263b;background:#ead4e1}
+.bot a,.chips button{color:#553260}
+.chips button{border-color:var(--line)}
+.chips button:hover{background:#f1e6f0}
+.bot a.rbtn,.bot.reps a{border-color:var(--line);background:#ffffffa8;border-radius:14px}
+.bot a.rbtn small,.bot.reps a small,.bot .src,.bot.book label{color:var(--muted)}
+.input{margin:0 10px 10px;padding:5px;border:1px solid var(--line);border-radius:1.4rem;background:#fff}
+.input input{min-width:0;border:0;font:inherit;font-size:13px;color:var(--ink)}
+.input button,.chips button.svc,.bot.book button{background:var(--accent);color:#fff;border-color:var(--accent)}
+.input button{border-radius:1rem}
+.bot.book input{border-color:var(--line)}
+.self-check-video{margin:12px 0 4px}
+.self-check-video iframe{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;border-radius:12px;margin:6px 0}
+.self-check-video figcaption,.self-check-video a{font-size:12px}
+.self-check-steps{margin:8px 0 0;padding-inline-start:22px}
+.self-check-steps li + li{margin-top:12px}
+.self-check-steps img{display:block;width:100%;margin:6px 0;border-radius:12px}
+.self-check-note{display:block;color:var(--muted);font-size:12px;margin-top:6px}
 """
 IOS_ICONS = ("<svg width='18' height='12' viewBox='0 0 18 12' fill='currentColor'><rect x='0' y='8' width='3' height='4' rx='1'/>"
              "<rect x='5' y='5.5' width='3' height='6.5' rx='1'/><rect x='10' y='3' width='3' height='9' rx='1'/><rect x='15' y='0' width='3' height='12' rx='1'/></svg>"
@@ -482,8 +542,7 @@ Q.forEach(function(x){var b=document.createElement('button');b.textContent=x.q;i
     
     setTimeout(function(){add('bot',a);},250);};chips.appendChild(b);});
 function bookForm(){
-  if(!live){add('bot',"<a href='"+esc(document.body.dataset.report)+"'>A/S 접수 후 기사 리포트 보기 →</a>"
-    +"<span class='src'>파일로 열어서 예약 요청은 보내지 않아요 (--serve 로 열면 예약 요청 가능)</span>");return;}
+  if(!live){add('bot',"상담 서버에서 방문을 신청하면 리포트를 확인할 수 있어요.");return;}
   var d=add('bot book',"<b>언제 방문하면 좋을까요?</b><label>방문 희망 날짜·시간 (오전 9시~오후 6시)<input type='datetime-local' name='at' step='1800'></label>"
     +"<label>연락처<input type='tel' name='phone' maxlength='13' placeholder='010-1234-5678'></label>"
     +"<button type='button'>예약 요청 보내기</button><span class='msg'></span>");
@@ -500,7 +559,7 @@ function bookForm(){
           +'</div><div>센터에서 일정을 확인하고 연락드려요.</div>'
           +"<a class='rbtn' href='"+esc(x[1].customer_report)+"' target='_blank'>내 리포트 보기<small>예약 내용까지 담았어요</small></a>"
           +"<a class='rbtn' href='"+esc(x[1].report)+"' target='_blank'>기사님용 리포트<small>방문하실 기사님이 보는 자료</small></a>";
-        document.getElementById('rep-customer').href=x[1].customer_report;document.getElementById('rep-tech').href=x[1].report;})
+        chat.scrollTop=chat.scrollHeight;})
       .catch(function(){btn.disabled=false;msg.textContent='서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';});
   };
 }
@@ -510,7 +569,7 @@ send.onclick=submit;box.onkeydown=function(ev){if(ev.key==='Enter')submit();};
 </script>"""
 
 
-def preview_html(ctx, report_name, session, scenario="", customer_name=None):
+def preview_html(ctx, session, scenario=""):
     e = lambda x: html.escape(str(x))
     n = ctx["triage"]["notify"] or (session.get("notifications") or [{}])[0]
     title = n.get("title") or "이상음 감지"
@@ -520,7 +579,29 @@ def preview_html(ctx, report_name, session, scenario="", customer_name=None):
                 "self_check": "<span class='tri lo'>먼저 확인해 보세요</span>"}[tri["action"]]
     body = (n.get("message") or " ".join(GUIDE[ctx["label"]])).replace("\n", " ")
     q_json = json.dumps(ctx["suggested_questions"], ensure_ascii=False).replace("</", "<\\/")
-    customer_name = customer_name or f"customer_uc2_{scenario}.html"
+    self_check = GUIDE[ctx["label"]][1]
+    video = ""
+    if guide := SELF_CHECK_VIDEOS.get(ctx["label"]):
+        video_id, video_title, article_id = guide
+        video = (
+            f"<figure class='self-check-video'><figcaption>LG전자 동영상 안내 · {e(video_title)}</figcaption>"
+            f"<iframe title='{e(video_title)}' src='https://www.youtube-nocookie.com/embed/{e(video_id)}?autoplay=1&amp;mute=1&amp;playsinline=1'"
+            " loading='lazy' referrerpolicy='strict-origin-when-cross-origin' allow='autoplay; encrypted-media; picture-in-picture; fullscreen'></iframe>"
+            f"<a href='https://www.lge.co.kr/support/solutions-{e(article_id)}' target='_blank' rel='noopener noreferrer'>LG전자 공식 도움말</a>"
+            f" · <a href='https://www.youtube.com/watch?v={e(video_id)}' target='_blank' rel='noopener noreferrer'>YouTube에서 열기</a></figure>"
+        )
+    steps = SELF_CHECK_IMAGES.get(ctx["label"], ()) if not video else ()
+    if steps:
+        items = "".join(
+            f"<li>{e(instruction)}<img src='guides/{e(filename)}' alt='{e(instruction)}' loading='lazy'></li>"
+            for filename, instruction in steps
+        )
+        self_check_html = (
+            f"<ol class='self-check-steps'>{items}</ol>"
+            "<small class='self-check-note'>AI 생성 예시 이미지 · 모델별 구조와 버튼 위치가 다를 수 있어요.</small>"
+        )
+    else:
+        self_check_html = f"<div>{e(self_check)}</div>{video}"
     clip = next((c for c in session.get("audio_clips") or []), None)
     audio = ""
     if clip and os.path.exists(os.path.join(OUT, "clips", f"uc2_{clip['id']}.wav")):
@@ -534,13 +615,11 @@ def preview_html(ctx, report_name, session, scenario="", customer_name=None):
             f"{tag}<b>{e(title)}</b><p>{e(body)}</p></div></a>"
             "<div class='hint'>알림을 누르면 상담 챗봇이 열립니다</div><div class='tools'><span></span><span></span></div><div class='home'></div></div></div>")
     chat = (f"<div class='step' id='chat-step'><h2>② 알림을 누르면 열리는 챗봇</h2><div class='phone'>"
-            f"<div class='top'>세탁기 상담<small>LG ThinQ 소리 알림으로 시작했어요</small></div>"
+            f"<div class='top'>AI 자가조치 상담<small>세탁기 소리 알림으로 시작했어요.</small></div>"
             "<div class='chat' id='chat'>"
             f"<div class='ctx'>{tri_html}" + (f"<b>들린 소리 다시 듣기</b>{audio}" if audio else "") + "</div>"
             f"<div class='bot'>{e(ctx['opening'])}</div>"
-            "<div class='bot reps'>내용을 정리해 뒀어요."
-            f"<a id='rep-customer' href='{e(customer_name)}' target='_blank'>내 리포트 보기<small>쉬운 말로 정리한 안내</small></a>"
-            f"<a id='rep-tech' href='{e(report_name)}.html' target='_blank'>기사님용 리포트<small>방문하실 기사님이 보는 자료</small></a></div>"
+            f"<div class='bot'><b>자가조치 안내</b>{self_check_html}</div>"
             "<div class='chips' id='chips'></div></div>"
             "<div class='input'><input id='ask' maxlength='300' placeholder='궁금한 점을 적어 주세요' disabled>"
             "<button id='send' type='button' disabled>보내기</button></div></div></div>")
@@ -549,7 +628,7 @@ def preview_html(ctx, report_name, session, scenario="", customer_name=None):
             "키가 없거나 실패하면 같은 안내 문장으로 만든 규칙 답변이 나옵니다. 파일로 직접 열면 규칙 답변만 나옵니다. "
             f"세탁 기록 {len(ctx['sound_session_ids'])}건 · device_id {e(ctx['device_id'] or '-')}</div>")
     return ("<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>소리 알림 → 챗봇 미리보기</title><style>{CSS}</style></head><body data-report='{e(report_name)}.html' data-scenario='{e(scenario)}'>"
+            f"<title>소리 알림 → 챗봇 미리보기</title><style>{CSS}</style></head><body data-scenario='{e(scenario)}'>"
             # ?embed: 시뮬레이터 오른쪽 아이폰 안에 챗봇만 띄울 때 (잠금화면·설명은 시뮬레이터가 그린다)
             "<script>if(/[?&]embed(&|=|$)/.test(location.search))document.body.className='embed'</script>"
             f"<div class='wrap'>{lock}{chat}</div>{note}"
@@ -564,6 +643,11 @@ def _write_previews(names):
     import crosscheck
     import sound_report
     from agent import save
+    guides = Path(OUT) / "guides"
+    guides.mkdir(parents=True, exist_ok=True)
+    source_guides = Path(__file__).resolve().parents[1] / "frontend" / "guides"
+    for filename in {filename for steps in SELF_CHECK_IMAGES.values() for filename, _ in steps}:
+        shutil.copyfile(source_guides / filename, guides / filename)
     contexts = {}
     rows = []
     for sc in names:
@@ -576,7 +660,7 @@ def _write_previews(names):
                     f"<td>{html.escape(cross['reason'])}</td><td><a href='chat_uc2_{sc}.html'>알림 → 챗봇</a></td>"
                     f"<td><a href='customer_uc2_{sc}.html'>고객 리포트</a></td><td><a href='report_uc2_{sc}.html'>기사 리포트</a></td></tr>")
         with open(os.path.join(OUT, f"chat_uc2_{sc}.html"), "w", encoding="utf-8") as f:
-            f.write(preview_html(ctx, f"report_uc2_{sc}", sessions[-1], sc))
+            f.write(preview_html(ctx, sessions[-1], sc))
         with open(os.path.join(OUT, f"customer_uc2_{sc}.html"), "w", encoding="utf-8") as f:
             f.write(customer_report_html(ctx))
         with open(os.path.join(OUT, f"chat_uc2_{sc}.json"), "w", encoding="utf-8") as f:
@@ -780,7 +864,7 @@ def live_diagnose(sound, contexts, port=8770):
     save(sound_report.build(sessions, device, cross=cross), f"report_uc2_{live_id}")
     contexts[live_id] = {"ctx": ctx, "sessions": sessions, "device": device, "cross": cross, "live": True}
     with open(os.path.join(OUT, f"chat_uc2_{live_id}.html"), "w", encoding="utf-8") as f:
-        f.write(preview_html(ctx, f"report_uc2_{live_id}", sessions[-1], live_id))
+        f.write(preview_html(ctx, sessions[-1], live_id))
     with open(os.path.join(OUT, f"customer_uc2_{live_id}.html"), "w", encoding="utf-8") as f:
         f.write(customer_report_html(ctx))
     n = cross["notify"] or {"title": f"{result['detected'][0]['name']} 감지", "message": " ".join(GUIDE[ctx["label"]])}

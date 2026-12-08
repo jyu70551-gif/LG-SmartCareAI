@@ -18,9 +18,10 @@ export default defineConfig({
     proxy: {
       '/sound/': { ...toSound, rewrite: path => path.replace(/^\/sound/, '') },
       '/api/sound-chat': toSound, '/api/sound-book': toSound,
-      '/consult': { ...toConsult, rewrite: path => path.replace(/^\/consult/, '') || '/' },
+      '/consult': { ...toConsult, rewrite: path => path.replace(/^\/consult\/?/, '/chat') },
       // 상담 앱 화면이 절대 경로로 부르는 것들
       '/api': toConsult, '/app.js': toConsult, '/styles.css': toConsult, '/guides': toConsult, '/tech': toConsult,
+      '/support-videos.json': toConsult,
     },
   },
 })

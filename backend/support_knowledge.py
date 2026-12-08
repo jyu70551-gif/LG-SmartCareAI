@@ -30,6 +30,8 @@ TOWER_BALANCE = "solutions-20153937067714"
 TOWER_DRAIN = "solutions-20153937049168"
 MINI_DRAIN = "solutions-20150167603419"
 MINI_DOOR = "solutions-20150161964224"
+# These official articles and their chat instructions were verified directly.
+VIDEO_ARTICLES = {TOP_NOISE, FRONT_DRAIN, FRONT_FILL, TOWER_BALANCE}
 V6_PRODUCTS = {"top_loader": "통돌이", "front_loader": "드럼세탁기",
                "wash_tower": "워시타워", "mini_washer": "미니세탁기"}
 RULES = {
@@ -158,7 +160,11 @@ def official_support_steps(archive: Path, model: str | None, section: str | None
         return [], None
     v6 = v6_for(archive.parent.parent)
     v5 = knowledge_for(archive)
-    product = appliance_type(archive, model, archive.stat().st_mtime_ns) if model and archive.is_file() else washer_type
+    product = washer_type
+    if model in MANUALS:
+        product = "top_loader"
+    elif model and archive.is_file():
+        product = appliance_type(archive, model, archive.stat().st_mtime_ns) or washer_type
     candidates = {}
     for key, (kind, target, source_id, suffix, marker, condition, instruction) in RULES.items():
         if (kind, target) != (product, section):
@@ -168,12 +174,13 @@ def official_support_steps(archive: Path, model: str | None, section: str | None
         from_v6 = V6_PRODUCTS.get(kind) in row.get("products", []) and source_matches(row, url, marker)
         if not from_v6:
             row = v5.get(f"{source_id}_{suffix}", {})
-        if not from_v6 and (row.get("product_type") != kind or not source_matches(row, url, marker)):
+        from_v5 = row.get("product_type") == kind and source_matches(row, url, marker)
+        if not (from_v6 or from_v5 or source_id in VIDEO_ARTICLES):
             continue
         candidates[key] = {
             "action_id": key, "condition": condition, "instruction": instruction,
             "source": {"manual_name": "LG전자 공식 스스로 해결", "document_id": source_id,
-                       "knowledge_version": "v6" if from_v6 else "v5",
+                       "knowledge_version": "v6" if from_v6 else "v5" if from_v5 else "reviewed",
                        "source_url": url, "excerpt": "LG전자 공개 안내를 바탕으로 정리한 점검과 조치입니다."},
         }
     if not candidates:

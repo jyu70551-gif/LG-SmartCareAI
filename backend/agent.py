@@ -31,9 +31,43 @@ TOP_LOADER_ACTION_ILLUSTRATIONS = {
     "reclose_door": "washer-door",
     "open_tap": "inlet-tap",
 }
+ACTION_ILLUSTRATIONS = {
+    "lower_hose": "drain-hose-down",
+    "straighten_hose": "drain-hose-straight",
+    "balance_load": "balance-laundry",
+    "spread_tangled_load": "balance-laundry",
+    "separate_bedding": "washer-load",
+    "reduce_load": "washer-load",
+    "close_door": "washer-stopped",
+    "reclose_door": "washer-stopped",
+    "open_tap": "inlet-tap",
+    "straighten_inlet": "inlet-hose",
+    "unlock_controls": "washer-controls",
+    "clean_tub": "washer-clean-tub",
+    "warm_drain_hose": "washer-frozen-hose",
+    "top_drain_position": "drain-hose-straight",
+    "top_fill_supply": "inlet-tap",
+    "top_fill_sensing": "washer-stopped",
+    "top_spin_load": "balance-laundry",
+    "top_spin_contact": "washer-clear-space",
+    "top_spin_net": "balance-laundry",
+    "front_drain_position": "drain-hose-straight",
+    "front_fill_tap": "inlet-tap",
+    "front_fill_hose": "inlet-hose",
+    "tower_spin_load": "balance-laundry",
+    "tower_spin_amount": "washer-load",
+    "tower_drain_hose": "drain-hose-straight",
+    "mini_drain_hose": "drain-hose-straight",
+    "mini_door_cooldown": "washer-stopped",
+}
 WASHER_TYPE_PROMPT = "모델명을 몰라도 괜찮아요. 사용 중인 세탁기 유형을 골라 주세요."
 VISIT_PROMPT = "기사님이 방문해서 제품을 점검하도록 신청할까요? ‘네’ 또는 ‘아니요’로 알려주세요."
 CODE_PROMPT = "세탁기 조작부의 디지털 표시창에 에러코드가 있나요? 없으면 ‘코드 없음’이라고 답해 주세요."
+COMMON_WASHER_CODE_MEANINGS = {
+    "OE": "배수 오류. 세탁기 안의 물이 제대로 빠지지 않았다는 뜻이에요.",
+    "IE": "급수 오류. 세탁기에 물이 제대로 들어오지 않았다는 뜻이에요.",
+    "UE": "탈수 불균형. 빨랫감이 한쪽으로 몰리는 등 균형이 맞지 않아 탈수가 어려운 상태예요.",
+}
 OUTCOME_PROMPT = (
     "이 조치를 해보셨나요? ‘해결됐어요’, ‘해봤지만 안 돼요’, "
     "‘아직 안 했어요’, ‘건너뛸래요’ 중 하나로 알려주세요."
@@ -158,8 +192,11 @@ class SelfCareAgent:
             elif self.case.status == "awaiting_action_result" and self.case.actions:
                 action = self.case.actions[-1]
                 # Attach a photo only to the actual instruction, not to later result prompts.
-                if action["instruction"] in message and self.image_washer_type() == "top_loader":
-                    illustration = TOP_LOADER_ACTION_ILLUSTRATIONS.get(action["action_id"])
+                if action["instruction"] in message:
+                    action_id = action["action_id"]
+                    illustration = ACTION_ILLUSTRATIONS.get(action_id)
+                    if self.image_washer_type() == "top_loader":
+                        illustration = TOP_LOADER_ACTION_ILLUSTRATIONS.get(action_id, illustration)
             if illustration:
                 self.case.messages[-1]["illustration"] = illustration
         return message
@@ -270,15 +307,21 @@ class SelfCareAgent:
         if self.web and case.error_code is None and not self.asked_code:
             self.asked_code = True
             return CODE_PROMPT
-        if self.web and case.model and not has_manual(self.archive, case.model):
-            case.status = "collecting_report"
-            return f"{case.model} 모델의 매뉴얼은 아직 등록되지 않았어요. 서비스센터가 확인할 증상을 기록해 주세요."
+        explanation = None
         if self.web and case.error_code:
             explanation = explain_alert(case.model, case.error_code, self.archive) if case.model else None
+            meaning = COMMON_WASHER_CODE_MEANINGS.get(case.error_code.upper())
+            if not explanation and meaning:
+                explanation = f"{case.error_code} · {meaning}"
+        if self.web and case.model and not has_manual(self.archive, case.model):
+            case.status = "collecting_report"
+            prompt = f"{case.model} 모델의 매뉴얼은 아직 등록되지 않았어요. 서비스센터가 확인할 증상을 기록해 주세요."
+            return f"{explanation}\n\n{prompt}" if explanation else prompt
+        if self.web and case.error_code:
             if explanation is None:
                 explanation = (f"{case.error_code} · 이 모델의 매뉴얼에서 코드의 의미를 확인하지 못했어요."
                                if case.model else f"표시된 코드 {case.error_code}를 기록했어요. 선택한 세탁기 유형의 공식 안내를 확인할게요.")
-            return explanation + "\n" + self.manual_guidance(" ".join(case.symptoms))
+            return explanation + "\n\n" + self.manual_guidance(" ".join(case.symptoms))
         if case.model not in MANUALS:
             return self.offer_service("unregistered_model", f"{case.model} 모델의 매뉴얼은 아직 등록되지 않았어요.")
 
@@ -474,8 +517,7 @@ class SelfCareAgent:
                         continue
                 self.pending.append(extra)
             if support:
-                mode = "OpenAI 매칭" if match == "openai" else "로컬 매칭"
-                return f"LG전자 공식 지원 자료에서 관련 항목을 찾았어요. ({mode})\n" + self.next_action()
+                return self.next_action()
         if self.pending:
             return "매뉴얼에 나온 점검 항목을 하나씩 확인할게요.\n" + self.next_action()
         guidance = "적용할 수 있는 자가조치 근거를 찾지 못했어요."
