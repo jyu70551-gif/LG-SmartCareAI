@@ -3,61 +3,55 @@
  "created": "2026-12-08",
  "rules": {
   "inlet_hiss": {
-   "threshold": 0.999,
+   "threshold": 0.8,
    "min_frames": 100,
-   "repeats": 4
-  },
-  "unbalance_knock": {
-   "threshold": 0.97,
-   "min_frames": 15,
-   "repeats": 4
-  },
-  "rattle_buzz": {
-   "threshold": 0.97,
-   "min_frames": 15,
    "repeats": 5
   },
-  "coin_hits": {
-   "threshold": 0.998,
+  "unbalance_knock": {
+   "threshold": 0.7,
    "min_frames": 5,
    "repeats": 4
   },
+  "rattle_buzz": {
+   "threshold": 0.8,
+   "min_frames": 1,
+   "repeats": 5
+  },
+  "coin_hits": {
+   "threshold": 0.8,
+   "min_frames": 3,
+   "repeats": 5
+  },
   "snag_squeal": {
-   "threshold": 0.99,
-   "min_frames": 25,
+   "threshold": 0.8,
+   "min_frames": 1,
    "repeats": 4
   },
   "bearing_wear": {
-   "threshold": 0.995,
-   "min_frames": 10,
+   "threshold": 0.5,
+   "min_frames": 3,
    "repeats": 5
   }
  },
  "model": {
-  "weights_sha256_16": "c1281b84287a5282",
+  "weights_sha256_16": "f765b9fffff377a8",
   "postproc_sha256_16": "31e3e28c2d569041"
  },
  "fitted_on": {
-  "normal_washes": 43,
-  "max_exceed": 1,
+  "protocol": "holdout",
+  "max_exceed": 0,
+  "normal_washes": "dataset_v4 val (5)",
   "recall_assumption": "fault in >=5-10 windows per wash"
  },
- "cross_validation": {
-  "random_5fold": {
+ "evaluation": {
+  "test_washes": {
+   "washes": 10,
    "normal_washes_notified": {
     "0": 1,
     "-6": 1,
-    "+6": 2
+    "+6": 1
    },
-   "any_volume": 2
-  },
-  "leave_machine_group_out": {
-   "normal_washes_notified": {
-    "0": 1,
-    "-6": 1,
-    "+6": 6
-   },
-   "any_volume": 6
+   "any_volume": 1
   }
  }
 }
