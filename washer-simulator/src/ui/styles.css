@@ -98,7 +98,12 @@ main.sim-main, main.consult, .header-inner { max-width: 1760px; }
   font-family: -apple-system, "SF Pro Text", "Pretendard", "Malgun Gothic", system-ui, sans-serif; }
 .iphone { position: relative; width: 360px; height: 760px; background: white; border: 11px solid #111; border-radius: 56px;
   box-shadow: 0 0 0 2px #3a3a3c, 0 18px 40px rgba(15, 23, 42, .25); overflow: hidden; display: flex; flex-direction: column; }
-.iphone.lock { background: radial-gradient(120% 80% at 20% 0%, #7a8fb8 0%, #2d3f66 45%, #141b33 100%); color: white; }
+.iphone.lock {
+  background: radial-gradient(ellipse 108% 48% at -13% 70%, #b9f2e7, #72ccc1 57%, #318ca6 88%, transparent 89%),
+    radial-gradient(ellipse 93% 53% at 87% 18%, #648adf, #3059ac 55%, #17316b 88%, transparent 89%),
+    linear-gradient(145deg, #93b9c5 5%, #dbe9e6 48%, #529ccb 74%, #192f7b 95%);
+  color: white;
+}
 .island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 104px; height: 30px; background: black; border-radius: 20px; z-index: 3; }
 .sbar { height: 50px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 6px 24px 0 30px; font-size: 16px; font-weight: 600; letter-spacing: -.2px; color: #111; font-family: -apple-system, "SF Pro Text", "Pretendard", system-ui, sans-serif; }
 .iphone.lock .sbar { color: white; }
@@ -106,13 +111,17 @@ main.sim-main, main.consult, .header-inner { max-width: 1760px; }
 .home { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 128px; height: 5px; border-radius: 3px; background: #111; z-index: 3; }
 .iphone.lock .home { background: white; }
 .phone-chat { flex: 1; width: 100%; border: 0; margin-bottom: 20px; background: white; }
-.lock-date { text-align: center; font-size: 17px; font-weight: 600; margin-top: 22px; opacity: .9; }
-.lock-clock { text-align: center; font-size: 86px; font-weight: 600; letter-spacing: -2px; line-height: 1; margin: 2px 0 34px; }
-.lock-empty { text-align: center; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .6); }
-.lock-hint { text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 14px; }
-.noti-wrap { position: relative; margin: 0 10px; animation: sc-in .4s cubic-bezier(.2,.9,.3,1.2); }
+.sound-chat-preview { min-height: 100dvh; display: grid; place-items: center; padding: 12px; }
+.sound-chat-preview .iphone { width: min(360px, 100%); height: min(760px, calc(100dvh - 24px)); }
+.lock-symbol { flex: none; align-self: center; margin-top: 14px; }
+.lock-date { text-align: center; font-size: 18px; font-weight: 650; margin-top: 12px; text-shadow: 0 1px 6px #153764; }
+.lock-clock { text-align: center; font-size: 90px; font-weight: 720; letter-spacing: -4px; line-height: 1; margin: 4px 0 34px;
+  background: linear-gradient(120deg, #efffff 26%, #a4d1ff 78%); background-clip: text; color: transparent; filter: drop-shadow(0 2px 2px #263c71a6); }
+.lock-empty { margin: auto 20px 42px; text-align: center; font-size: 13px; color: #fff; text-shadow: 0 1px 4px #213352; }
+.noti-wrap { position: relative; margin: auto 12px 38px; animation: sc-in .4s cubic-bezier(.2,.9,.3,1.2); }
+.sc-noti-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 8px; font-size: 17px; font-weight: 650; }
 .phone-back { border: 1px solid var(--line); background: white; border-radius: 999px; padding: 7px 16px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
-.sc-banner { display: flex; gap: 10px; padding: 11px 13px; border-radius: 22px; background: rgba(245,245,247,.82);
+.sc-banner { display: flex; gap: 10px; padding: 11px 13px; border-radius: 22px; background: #e2f0fbd9;
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); color: #111; }
 .sc-banner.link { cursor: pointer; }
 .sc-banner.link:hover { background: rgba(240,240,243,.92); }
@@ -122,11 +131,25 @@ main.sim-main, main.consult, .header-inner { max-width: 1760px; }
 .sc-app { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: #555; }
 .sc-app span:first-child { font-weight: 600; color: #222; }
 .sc-app span:last-child { font-size: 12px; color: #777; margin-right: 14px; }
-.sc-tag { display: block; font-size: 11px; font-weight: 700; color: #c8104f; margin-top: 1px; }
 .sc-banner b { display: block; margin: 1px 0; font-size: 14.5px; letter-spacing: -.02em; }
 .sc-banner p { font-size: 13.5px; line-height: 1.38; color: #222; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.sc-close { position: absolute; top: -7px; left: -7px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(60,60,67,.75);
-  color: white; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.sc-close { width: 28px; height: 28px; border-radius: 50%; border: 0; background: #e2f0fbe0;
+  color: #203960; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.phone-opening { position: relative; flex: 1; margin-bottom: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px; color: #202c3b; }
+.phone-opening h2, .phone-opening p { margin: 0; }
+.phone-opening-launch { background: linear-gradient(150deg, #274374, #162038); color: white; }
+.phone-app-search, .phone-app-result { display: flex; align-items: center; gap: 10px; padding: 13px; border-radius: 16px; background: #ffffff26; }
+.phone-opening-splash { background: linear-gradient(150deg, #e9f3cf, #badccd); justify-content: center; align-items: center; color: #204940; }
+.phone-opening-dashboard { background: linear-gradient(135deg, #d9edf5, #eaf5ef); }
+.phone-opening-card { display: flex; align-items: center; gap: 12px; border-radius: 18px; background: white; padding: 16px; }
+.phone-opening-card p { font-size: .85rem; margin-top: 3px; }
+.phone-opening-chat { align-self: flex-end; margin-top: auto; display: flex; align-items: center; gap: 7px; padding: 12px; border-radius: 18px; background: #155c50; color: white; }
+.phone-opening-connecting { justify-content: center; align-items: center; background: linear-gradient(145deg, #f5d7e2, #eeedf5); text-align: center; }
+.phone-opening-spinner { width: 44px; height: 44px; border: 4px solid #ead8eb; border-top-color: #794784; border-radius: 50%; animation: phone-spin .8s linear infinite; }
+@keyframes phone-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .phone-opening-spinner, .noti-wrap { animation: none; }
+}
 .sc-meta { width: 100%; padding: 9px 13px; border-radius: 16px; background: white; border: 1px solid var(--line);
   font-size: 12.5px; line-height: 1.55; color: #33343c; }
 .sc-meta span { color: var(--muted); font-size: 11.5px; }

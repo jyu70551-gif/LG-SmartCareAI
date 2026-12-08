@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Activity, ChevronDown, Droplets, Mouse, Play, RotateCcw, RotateCw, Square, Waves, X } from 'lucide-react'
+import { Activity, ChevronDown, Droplets, Lock, MessageCircle, Mouse, Play, RotateCcw, RotateCw, Search, Square, WashingMachine, Waves, X } from 'lucide-react'
 import { courses, formatTime, useSimulator, type Course, type Washer } from '../state/simulator'
 import { connectBoard, disconnectBoard, isWebSerialSupported, sendToBoard, type BoardStatus } from '../board/serial'
 import { playAnomaly, setAudioOutput, startNormal, stopAllAudio, stopAnomaly, stopNormal, supportsOutputSelection, type AnomalyType } from '../audio/mixer'
@@ -153,8 +153,44 @@ function Iphone({ lock, children }: { lock?: boolean; children: ReactNode }) {
   </div>
 }
 
+export function SoundChatPreview({ scenario }: { scenario: string }) {
+  return <main className="sound-chat-preview">
+    <Iphone>
+      <iframe className="phone-chat" title="SmartCare 소리 알림 상담" allow="autoplay; fullscreen"
+        src={`/sound/chat_uc2_${encodeURIComponent(scenario)}.html?embed`} />
+    </Iphone>
+  </main>
+}
+
 // 시뮬레이터 오른쪽의 고객 아이폰. 이상음이 나면 잠금화면에 LG ThinQ 알림이 오고, 누르면 같은 폰 안에서
 // 소리 알림 챗봇(as_agent/sound_chat.py 8770의 아이폰 목업 챗봇)이 열린다. 방문 예약은 상담 앱의 같은 상담 기록으로 접수된다.
+const phoneOpeningScreens = ['launch', 'splash', 'dashboard', 'connecting'] as const
+
+function SoundChatOpening({ url }: { url: string }) {
+  const [step, setStep] = useState(0)
+  const screen = phoneOpeningScreens[step]
+  useEffect(() => {
+    if (!screen) return
+    const timer = window.setTimeout(() => setStep(step + 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [screen, step])
+
+  if (!screen) return <iframe className="phone-chat" title="SmartCare 소리 알림 상담" src={url} allow="autoplay; fullscreen" />
+  return <section key={screen} className={`phone-opening phone-opening-${screen}`} aria-live="polite">
+    {screen === 'launch' && <>
+      <div className="phone-app-search"><Search size={18} /> 앱 검색</div>
+      <div className="phone-app-result"><span className="sc-icon"><WashingMachine size={20} /></span><strong>SmartCare</strong></div>
+    </>}
+    {screen === 'splash' && <><WashingMachine size={48} aria-hidden="true" /><h2>SmartCare</h2></>}
+    {screen === 'dashboard' && <>
+      <h2>SmartCare 홈</h2>
+      <div className="phone-opening-card"><WashingMachine size={28} aria-hidden="true" /><div><strong>세탁기</strong><p>새 소리 진단 결과가 도착했어요.</p></div></div>
+      <div className="phone-opening-chat"><MessageCircle size={19} aria-hidden="true" /> AI 상담</div>
+    </>}
+    {screen === 'connecting' && <><span className="phone-opening-spinner" aria-hidden="true" /><p>소리 알림 상담을 여는 중</p></>}
+  </section>
+}
+
 function PhonePanel({ diag, notify, chatUrl, onOpen, onHome, onClear }: {
   diag: DiagState | null; notify: boolean; chatUrl: string | null
   onOpen: (url: string) => void; onHome: () => void; onClear: () => void
@@ -168,30 +204,29 @@ function PhonePanel({ diag, notify, chatUrl, onOpen, onHome, onClear }: {
   return <aside className="phone-col" aria-label="고객 휴대폰">
     <Iphone lock={!chatUrl}>
       {chatUrl
-        ? <iframe className="phone-chat" title="LG ThinQ 소리 알림 상담" src={chatUrl} />
+        ? <SoundChatOpening key={chatUrl} url={chatUrl} />
         : <>
-          <div className="lock-date">{now.getMonth() + 1}월 {now.getDate()}일 {WEEKDAYS[now.getDay()]}요일</div>
+          <Lock className="lock-symbol" size={18} aria-hidden="true" />
+          <div className="lock-date">{now.getMonth() + 1}월 {now.getDate()}일 ({WEEKDAYS[now.getDay()]})</div>
           <div className="lock-clock">{time}</div>
           {diag && notify
             ? <div className="noti-wrap" role="alert" aria-live="assertive">
+              <div className="sc-noti-heading"><span>알림 센터</span><button type="button" className="sc-close" onClick={onClear} aria-label="알림 지우기"><X size={15} /></button></div>
               <div className={'sc-banner' + (link ? ' link' : '')} onClick={open} role={link ? 'button' : undefined} tabIndex={link ? 0 : undefined}
                 onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open() } }}>
-                <div className="sc-icon" aria-hidden="true">ThinQ</div>
+                <div className="sc-icon" aria-hidden="true"><WashingMachine size={22} /></div>
                 <div className="sc-body">
-                  <div className="sc-app"><span>LG ThinQ</span><span>지금</span></div>
+                  <div className="sc-app"><span>SmartCare</span><span>지금</span></div>
                   {diag.status === 'loading' && <><b>세탁기 소리를 확인하고 있어요</b><p>방금 들린 소리를 AI가 분석하는 중이에요…</p></>}
                   {diag.status === 'error' && <><b>소리 진단을 하지 못했어요</b><p>{diag.message}</p></>}
                   {r && <>
-                    {r.level === 'corroborated' && <span className="sc-tag">점검 권장</span>}
                     <b>{r.title}</b>
-                    <p>{r.message}</p>
+                    <p>어플에서 상세 내역을 확인하세요!</p>
                   </>}
                 </div>
               </div>
-              <button type="button" className="sc-close" onClick={onClear} aria-label="알림 지우기"><X size={14} /></button>
-              {link && <div className="lock-hint">알림을 누르면 상담 챗봇이 열려요</div>}
             </div>
-            : <p className="lock-empty">세탁기에서 이상음이 감지되면<br />여기로 LG ThinQ 알림이 와요</p>}
+            : <p className="lock-empty">세탁기 이상음 알림을 기다리는 중</p>}
         </>}
     </Iphone>
     {chatUrl && <button type="button" className="phone-back" onClick={onHome}>잠금화면으로</button>}
@@ -442,7 +477,7 @@ export function App() {
     <main className="consult" hidden={tab !== 'chat'}>
       <div className="intro"><h1>상담 챗봇</h1><p>세탁기 문제를 직접 물어보고, 해결되지 않으면 기사 방문을 신청해요.</p></div>
       <div className="consult-phone">
-        <Iphone><iframe className="phone-chat" title="상담 챗봇" src={CONSULT_URL} /></Iphone>
+        <Iphone><iframe className="phone-chat" title="상담 챗봇" src={CONSULT_URL} allow="autoplay; fullscreen" /></Iphone>
       </div>
     </main>
     {/* 이상음: 세탁기 화면 경고창(채은님)을 먼저 보이고, 확인을 누르면 오른쪽 아이폰에 ThinQ 알림이 온다. 진단은 그동안 미리 진행한다. */}

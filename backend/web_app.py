@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 from dotenv import load_dotenv
 
-from agent import (DISPLAY_ILLUSTRATIONS, TERMINAL_STATES, TOP_LOADER_ACTION_ILLUSTRATIONS,
+from agent import (DISPLAY_ILLUSTRATIONS, TERMINAL_STATES,
                    WASHER_TYPE_CHOICES, WASHER_TYPES, SelfCareAgent)
 from case_store import JsonCaseStore, now
 from cli import DEFAULT_ARCHIVE, ROOT
@@ -31,9 +31,15 @@ MAX_FILES = 5
 CATEGORIES = {"washer": "세탁기", "air_conditioner": "에어컨", "dryer": "건조기", "other": "기타 가전"}
 IDENTIFIER = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
 STATE_FIELDS = ("pending", "condition", "asked_model", "asked_code", "results_only", "no_displayed_code")
-ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+ASSETS = {"/": ("phone.html", "text/html"), "/chat": ("index.html", "text/html"),
+          "/support-videos.json": ("support-videos.json", "application/json"),
+          "/app.js": ("app.js", "text/javascript"),
           "/styles.css": ("styles.css", "text/css")}
 ASSETS["/guides/washer-model-label-official.jpg"] = ("guides/washer-model-label-official.jpg", "image/jpeg")
+for name in ("inlet-hose", "washer-load", "washer-controls", "washer-clean-tub",
+             "washer-frozen-hose", "washer-stopped", "washer-clear-space"):
+    photo_path = f"guides/{name}.jpg"
+    ASSETS[f"/{photo_path}"] = (photo_path, "image/jpeg")
 for photo in (*DISPLAY_ILLUSTRATIONS.values(), "drain-hose-down", "drain-hose-straight",
               "balance-laundry", "washer-door", "inlet-tap"):
     filename = f"guides/{photo}.png"
@@ -87,14 +93,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         return
 
-    def send_data(self, status, data, content_type):
+    def send_data(self, status, data, content_type, *, referrer_policy="no-referrer"):
         self.send_response(status)
         self.send_header("Content-Type", content_type if content_type.startswith(("image/", "audio/", "video/"))
                          else content_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Referrer-Policy", referrer_policy)
         self.end_headers()
         self.wfile.write(data)
 
@@ -110,7 +116,8 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(200, cases=[self.summary(case) for case in history])
         elif urlsplit(self.path).path in ASSETS:
             filename, media = ASSETS[urlsplit(self.path).path]
-            self.send_data(200, (ROOT / "frontend" / filename).read_bytes(), media)
+            policy = "strict-origin-when-cross-origin" if filename in {"index.html", "phone.html"} else "no-referrer"
+            self.send_data(200, (ROOT / "frontend" / filename).read_bytes(), media, referrer_policy=policy)
         elif self.path.startswith("/tech/"):
             self.send_technician_page()
         else:
@@ -261,7 +268,7 @@ class Handler(BaseHTTPRequestHandler):
                 message = dict(original)
                 if message.get("illustration") == "washer-error-display":
                     message["illustration"] = DISPLAY_ILLUSTRATIONS.get(product)
-                elif product != "top_loader" and message.get("illustration") in TOP_LOADER_ACTION_ILLUSTRATIONS.values():
+                elif product != "top_loader" and message.get("illustration") == "washer-door":
                     message.pop("illustration")
                 history.append(message)
         self.respond_with_case(agent, None, history=history,

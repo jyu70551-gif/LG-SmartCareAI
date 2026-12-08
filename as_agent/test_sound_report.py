@@ -259,13 +259,22 @@ class CustomerReportTest(unittest.TestCase):
             ctx = sound_chat.chat_context(sessions, device, crosscheck.check(sessions, device))
             self.assertIn(want, sound_chat.customer_report_html(ctx), sc)
 
-    def test_chat_has_both_report_links(self):
+    def test_chat_shows_self_check_before_booking(self):
         import crosscheck
         sessions, device = sr.SCENARIOS["coin"]()
         ctx = sound_chat.chat_context(sessions, device, crosscheck.check(sessions, device))
-        page = sound_chat.preview_html(ctx, "report_uc2_coin", sessions[-1], "coin")
-        self.assertIn("id='rep-customer' href='customer_uc2_coin.html'", page)
-        self.assertIn("id='rep-tech' href='report_uc2_coin.html'", page)
+        page = sound_chat.preview_html(ctx, sessions[-1], "coin")
+        initial_markup = page.split("<script type='application/json'", 1)[0]
+        self.assertIn("자가조치 안내", initial_markup)
+        self.assertIn("guides/washer-pause.jpg", initial_markup)
+        self.assertIn("guides/washer-drum-check.jpg", initial_markup)
+        self.assertNotIn("내 리포트 보기", initial_markup)
+        self.assertNotIn("기사님용 리포트", initial_markup)
+        sessions, device = sr.SCENARIOS["unbalance"]()
+        ctx = sound_chat.chat_context(sessions, device, crosscheck.check(sessions, device))
+        video_page = sound_chat.preview_html(ctx, sessions[-1], "unbalance")
+        self.assertIn("youtube-nocookie.com/embed/", video_page)
+        self.assertNotIn("<ol class='self-check-steps'>", video_page)
 
 
 class BookingTest(unittest.TestCase):
