@@ -1,19 +1,20 @@
 # 2026-12-08 이벤트음 CRNN 재학습 (정상 세탁 전체를 음성 예시로)
 
-서비스 CRNN(`assets/best.pt`)을 이 기록의 미세조정 모델로 교체했다. 구조·정규화(`norm.npz`)·후처리(`postproc.json`)는 그대로다.
+sohyungpark2의 실험 모델이다. **서비스 CRNN(`assets/best.pt`)에는 적용하지 않았다**(팀원마다 개발한 모델이 따로 있어 팀 기본 모델로 두지 않음). 구조·정규화(`norm.npz`)·후처리(`postproc.json`)는 서비스 CRNN과 같아, 아래 두 파일을 `assets/best.pt`·`assets/alert_policy.json`에 덮어쓰면 서버에서 쓸 수 있다.
 
 | 파일 | 내용 |
 | --- | --- |
-| `previous_crnn_v3_fa_best.pt` | 교체 전 서비스 가중치 (CRNN v3 FA, SHA-256 `c1281b84287a5282…`) |
+| `crnn_wash_negatives_epoch4.pt` | 미세조정 가중치 (출발점: 서비스 CRNN v3 FA, SHA-256 `c1281b84287a5282…`) |
+| `alert_policy_wash_negatives.json` | 이 가중치에 맞춘 세탁 단위 알림 규칙 (`evaluate_wash_alerts.py fit --protocol holdout --write-policy`) |
 | `history.json` | 에포크별 검증 결과 (합성 val 검출률, 검증 정상 세탁 5회의 창 오탐) |
 | `selected.json` | 에포크 선택 규칙과 결과 (`epoch4`) |
 | `evaluation.json` | 테스트 정상 세탁 10회·합성 test에서 이전/새 모델 비교 |
 
-새 가중치 SHA-256: `f765b9fffff377a8e9a7be6638a73af5d717bc9ed5eed31491eb9c93526393dd`. 재현: `python train_wash_negatives.py features && python train_wash_negatives.py train && python train_wash_negatives.py evaluate` (데이터는 Git 제외 `data/`, CPU 6스레드 에포크당 약 5.6분).
+미세조정 가중치 SHA-256: `f765b9fffff377a8e9a7be6638a73af5d717bc9ed5eed31491eb9c93526393dd`. 재현: `python train_wash_negatives.py features && python train_wash_negatives.py train && python train_wash_negatives.py evaluate` (가중치는 `outputs/wash_negative_finetune/run1/`에 생성) (데이터는 Git 제외 `data/`, CPU 6스레드 에포크당 약 5.6분).
 
 ## 학습
 
-- 출발점: 이전 서비스 가중치. AdamW lr 3e-4, 8에포크, 배치 32, 코사인 감쇠
+- 출발점: 서비스 가중치(CRNN v3 FA). AdamW lr 3e-4, 8에포크, 배치 32, 코사인 감쇠
 - 양성: 합성 데이터셋 v3 train 6,300클립(정답 구간)
 - 음성: CRNN 학습 분할(dataset_v4) 'train' 녹음 28개의 정상 세탁 전체 10초 창 9,073개. 에포크마다 6,300개를 뽑고, 이전 모델이 이상 유형을 출력한 407개 창은 4배 가중. 정상 세탁에서는 이상 6유형만 0으로 학습하고 문·기어 3유형은 손실에서 제외(실제 세탁에 라벨 없는 문·기어 소리가 있음)
 - 증강: 볼륨 ±6dB, FilterAugment(±6dB, 3~6대역), 원형 시간 이동

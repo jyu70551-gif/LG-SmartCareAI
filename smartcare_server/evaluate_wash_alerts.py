@@ -6,15 +6,14 @@ Data (Git-excluded, set SMARTCARE_LABEL_ROOT if elsewhere): data/10초_라벨링
   - SED_모델_CRNN_v3/dataset_v4_summary.json: which recordings the service CRNN used for training/validation/test
 
 Steps
-  python evaluate_wash_alerts.py dump                 # frame probabilities at 0/-6/+6 dB (cache, ~30 min CPU)
-  python evaluate_wash_alerts.py fit --write-policy   # holdout: fit on 'val' washes, report 'test' -> assets/alert_policy.json
-  python evaluate_wash_alerts.py fit --protocol cv    # cross-validation over all washes (only for a CRNN that was not
-                                                      # trained on these washes; the 2026-12-08 CRNN was, see below)
+  python evaluate_wash_alerts.py dump                         # frame probabilities at 0/-6/+6 dB (cache, ~30 min CPU)
+  python evaluate_wash_alerts.py fit --write-policy           # cv: report, refit on all 43 washes -> assets/alert_policy.json
+  python evaluate_wash_alerts.py fit --protocol holdout       # for a CRNN fine-tuned on the 'train' washes
 
-Protocols. holdout (default): the service CRNN (2026-12-08, train_wash_negatives.py) was fine-tuned on the full normal
-washes of the dataset_v4 'train' recordings, so rules are fitted only on its 'val' washes (5) and reported on its
-'test' washes (10), which no model saw. cv: random 5-fold and leave-machine-group-out over all 43 washes, then refit
-on all; used for the previous CRNN. The cache records the weights hash and is refused for other weights.
+Protocols. cv (default, service CRNN): random 5-fold and leave-machine-group-out over all 43 washes, then refit on all.
+holdout: for a CRNN trained on the full normal washes of the dataset_v4 'train' recordings (train_wash_negatives.py,
+docs/model_records/2026-12-08, not applied to the service), rules are fitted only on its 'val' washes (5) and reported
+on its 'test' washes (10), which no model saw. The cache records the weights hash and is refused for other weights.
 
 Policy family: for each abnormal type a threshold, a minimum number of active 40 ms frames in the 10 s window
 (min_frames) and a number of qualifying windows per wash (repeats). Each type is chosen automatically (per fold):
@@ -268,7 +267,7 @@ if __name__ == '__main__':
     sub.add_parser('dump')
     f = sub.add_parser('fit'); f.add_argument('--write-policy', action='store_true')
     f.add_argument('--max-exceed', type=int, default=None, help='default 0 (holdout) / 1 (cv)')
-    f.add_argument('--protocol', choices=('holdout', 'cv'), default='holdout')
+    f.add_argument('--protocol', choices=('holdout', 'cv'), default='cv')
     args = ap.parse_args()
     sys.path.insert(0, str(ROOT))
     dump() if args.cmd == 'dump' else fit(args)
