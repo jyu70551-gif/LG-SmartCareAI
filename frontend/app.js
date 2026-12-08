@@ -51,7 +51,7 @@ function show(panel) {
     ui.messages.insertBefore(ui["customer-report"], ui.choices);
     renderCustomerReport(currentCase?.customer_report);
   }
-  for (const name of ["device", "chat", "history", "reports"]) {
+  for (const name of ["device", "chat", "history", "reports", "videos"]) {
     ui[name + "-panel"].hidden = name !== panel;
     if (name === panel) ui[name + "-tab"].setAttribute("aria-current", "page");
     else ui[name + "-tab"].removeAttribute("aria-current");
@@ -71,37 +71,159 @@ const guidePhotos = {
   "washer-door": "세탁기 문이 테두리에 맞춰 완전히 닫힌 모습입니다.",
   "inlet-tap": "세탁기 급수 호스가 연결된 벽면 수도꼭지의 위치를 보여주는 사진입니다.",
 };
+const actionPhotos = {
+  "inlet-hose": "세탁기 뒤쪽 급수구에서 벽면으로 이어지는 급수 호스",
+  "washer-load": "멈춘 세탁기에서 두꺼운 빨랫감을 한 장 덜어내는 모습",
+  "washer-controls": "세탁기 조작부에 있는 버튼과 잠금 표시의 예시",
+  "washer-clean-tub": "통세척 전에 내용물을 비운 세탁통",
+  "washer-frozen-hose": "배수 호스의 언 부분을 수건으로 감싼 모습",
+  "washer-stopped": "세탁기 문을 닫고 작동을 멈춘 상태",
+  "washer-clear-space": "세탁기에 닿을 수 있는 빨래 바구니를 옆으로 옮기는 모습",
+};
+
+const supportVideos = {
+  "1780183": ["3U-kcy6yRzE", "드럼세탁기 OE 배수 문제"],
+  "1779828": ["9EcZldsvb1w", "세탁기 IE 급수 문제"],
+  "20150465968160": ["4uuUEdBmx-I", "세탁기 탈수 소음"],
+  "20153937067714": ["pNtLfIHhxok", "트롬 세탁기 UE 탈수 문제"],
+};
+
+function supportVideoPlayer(videoId, title, provider = "youtube") {
+  const guide = document.createElement("figure");
+  guide.className = "guide-video";
+  const label = document.createElement("figcaption");
+  label.textContent = "LG전자 동영상 안내 · " + title;
+  const player = document.createElement("iframe");
+  player.title = title;
+  player.referrerPolicy = "strict-origin-when-cross-origin";
+  player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  player.loading = "lazy";
+  const vimeo = provider === "vimeo";
+  player.src = (vimeo ? "https://player.vimeo.com/video/" : "https://www.youtube-nocookie.com/embed/") +
+    encodeURIComponent(videoId) + (vimeo ? "?autoplay=1&muted=1" : "?autoplay=1&mute=1&playsinline=1");
+  const link = document.createElement("a");
+  link.href = (vimeo ? "https://vimeo.com/" : "https://www.youtube.com/watch?v=") + encodeURIComponent(videoId);
+  link.textContent = vimeo ? "Vimeo에서 열기" : "YouTube에서 열기";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  guide.append(label, player, link);
+  return guide;
+}
+
+let videoCatalog;
+function loadVideoCatalog() {
+  videoCatalog ??= api("/support-videos.json").catch(error => {
+    videoCatalog = null;
+    throw error;
+  });
+  return videoCatalog;
+}
+
+async function showVideoCatalog() {
+  show("videos");
+  const filter = document.getElementById("video-search");
+  const list = document.getElementById("video-list");
+  const count = document.getElementById("video-count");
+  count.textContent = "영상 목록을 불러오는 중이에요.";
+  try {
+    const articles = await loadVideoCatalog();
+    const total = new Set(articles.flatMap(article => article.videos.map(video => video.provider + ":" + video.id))).size;
+    function render() {
+      const terms = filter.value.trim().toLowerCase().split(/\s+/);
+      const matches = articles.filter(article => {
+        const text = [article.title, article.symptom, ...article.products, ...article.videos.map(video => video.title)].join(" ").toLowerCase();
+        return terms.every(term => text.includes(term));
+      });
+      count.textContent = `수집 범위 · 도움말 ${articles.length}개, 중복 제외 영상 ${total}개 · 검색 결과 ${matches.length}개`;
+      list.replaceChildren(...matches.map(article => {
+        const item = document.createElement("li");
+        const details = document.createElement("details");
+        const title = document.createElement("summary");
+        title.textContent = article.title;
+        const description = document.createElement("p");
+        description.className = "hint";
+        description.textContent = [...article.products, article.symptom].filter(Boolean).join(" · ");
+        const source = document.createElement("a");
+        source.href = "https://www.lge.co.kr/support/" + article.id;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.textContent = "LG전자 공식 도움말";
+        details.append(title, description, source);
+        details.addEventListener("toggle", () => {
+          if (details.open) details.append(...article.videos.map(video => supportVideoPlayer(video.id, video.title, video.provider)));
+          else details.querySelectorAll(".guide-video").forEach(player => player.remove());
+        });
+        item.append(details);
+        return item;
+      }));
+    }
+    filter.oninput = render;
+    render();
+  } catch {
+    count.textContent = "영상 목록을 불러오지 못했어요. 메뉴에서 다시 열어 주세요.";
+  }
+}
 
 function appendMessage(text, customer = false, illustration) {
   const message = document.createElement("div");
+  let hasVideo = Promise.resolve(false);
   message.className = customer ? "message customer" : "message";
   if (customer) {
     message.textContent = text;
   } else {
     // Earlier consultations may contain the PDF citation in saved messages.
     text = text.replace(/^출처: [^\n]*, PDF \d+쪽\s*\n/gm, "");
-    const parts = text.split(/(https:\/\/www\.lge\.co\.kr\/support\/solutions-\d+)/g);
-    parts.forEach((part, index) => {
-      if (index % 2 === 0) message.append(part);
-      else {
+    const videos = new Set();
+    const articleIds = new Set();
+    const bold = /^(?:[A-Za-z0-9]{2,4} · |자가조치 \d+단계|직전 안내|LG전자 공식 도움말을 바탕으로 확인할게요|매뉴얼에 따라 먼저 확인할게요|이 조치를 해보셨나요|[‘']네[’'])|(?:중 하나로 알려주세요|로 알려주세요)\.$/;
+    for (const line of text.split("\n").filter(line => line.trim())) {
+      const paragraph = document.createElement("p");
+      paragraph.className = line.startsWith("출처:") ? "reply-source" : "reply-paragraph";
+      const contents = bold.test(line) ? document.createElement("strong") : paragraph;
+      const parts = line.split(/(https:\/\/www\.lge\.co\.kr\/support\/solutions-\d+)/g);
+      parts.forEach((part, index) => {
+        if (index % 2 === 0) {
+          contents.append(part);
+          return;
+        }
         const link = document.createElement("a");
         link.href = part;
         link.textContent = "LG전자 공식 도움말";
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        message.append(link);
+        contents.append(link);
+        const video = supportVideos[part.split("-").at(-1)];
+        if (video) videos.add(video);
+        else articleIds.add(part.split("/").at(-1));
+      });
+      if (contents !== paragraph) paragraph.append(contents);
+      message.append(paragraph);
+    }
+    for (const video of videos) message.append(supportVideoPlayer(...video));
+    hasVideo = articleIds.size ? loadVideoCatalog().then(articles => {
+      const displayed = new Set([...videos].map(([id]) => "youtube:" + id));
+      for (const article of articles) {
+        if (!articleIds.has(article.id)) continue;
+        for (const video of article.videos) {
+          const key = video.provider + ":" + video.id;
+          if (displayed.has(key)) continue;
+          displayed.add(key);
+          message.append(supportVideoPlayer(video.id, video.title, video.provider));
+        }
       }
-    });
+      return displayed.size > 0;
+    }).catch(() => videos.size > 0) : Promise.resolve(videos.size > 0);
   }
-  if (!customer && Object.hasOwn(guidePhotos, illustration)) {
+  const jpeg = Object.hasOwn(actionPhotos, illustration);
+  if (!customer && (jpeg || Object.hasOwn(guidePhotos, illustration))) {
     const figure = document.createElement("figure");
     figure.className = "guide-photo";
     const photo = document.createElement("img");
     const officialLabel = illustration === "washer-model-label";
-    photo.src = officialLabel ? "/guides/washer-model-label-official.jpg" : "/guides/" + illustration + ".png";
-    photo.alt = guidePhotos[illustration];
+    photo.src = officialLabel ? "/guides/washer-model-label-official.jpg" : "/guides/" + illustration + (jpeg ? ".jpg" : ".png");
+    photo.alt = jpeg ? actionPhotos[illustration] : guidePhotos[illustration];
     const caption = document.createElement("figcaption");
-    caption.textContent = (officialLabel ? "" : "생성 예시 사진 · ") + photo.alt;
+    caption.textContent = (officialLabel ? "" : "AI 생성 예시 · 모델별 위치가 다를 수 있어요. ") + photo.alt;
     if (officialLabel) {
       const source = document.createElement("a");
       source.href = "https://www.lge.co.kr/support/solutions-1006687";
@@ -112,7 +234,8 @@ function appendMessage(text, customer = false, illustration) {
     }
     photo.onerror = () => figure.remove();
     figure.append(photo, caption);
-    message.append(figure);
+    if (officialLabel || illustration.startsWith("washer-error-display")) message.append(figure);
+    else hasVideo.then(visible => { if (!visible) message.append(figure); });
   }
   ui.transcript.append(message);
   return message;
@@ -1049,6 +1172,11 @@ ui["evidence-form"].onsubmit = event => {
   });
 };
 
+const careMenu = document.querySelector(".care-menu");
+careMenu.addEventListener("click", event => {
+  if (event.target.closest("nav button")) careMenu.open = false;
+});
+
 api("/api/models").then(data => {
   supportedModels = data.models;
   ui["supported-models"].replaceChildren(...supportedModels.map(model => new Option(model, model)));
@@ -1058,4 +1186,7 @@ api("/api/models").then(data => {
 renderDevices();
 // 소리 알림(LG ThinQ)을 누르고 들어오면 주소에 ?sound=<알림 ID>가 붙는다 → 같은 챗봇에서 소리 알림 상담으로 시작한다.
 const soundAlert = new URLSearchParams(window.location.search).get("sound");
-if (soundAlert) startSoundChat(soundAlert); else startChat();
+document.getElementById("videos-tab").onclick = showVideoCatalog;
+if (soundAlert) startSoundChat(soundAlert);
+else if (new URLSearchParams(window.location.search).has("videos")) showVideoCatalog();
+else startChat();

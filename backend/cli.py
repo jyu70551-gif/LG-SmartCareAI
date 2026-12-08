@@ -6,7 +6,7 @@ from zipfile import BadZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ARCHIVE = ROOT / "데이터" / "세탁기 매뉴얼" / "manuals.zip"
+DEFAULT_ARCHIVE = Path(os.environ.get("SMARTCARE_MANUAL_ARCHIVE") or ROOT / "데이터" / "세탁기 매뉴얼" / "manuals.zip")
 SERVICE_OFFER = "자가조치 안내 근거를 찾지 못했습니다. A/S 상담을 권장합니다."
 
 
