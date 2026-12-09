@@ -494,9 +494,9 @@ def to_html(r):
             + f"<span class='visit'>희망 방문 <b>{e((s['preferred_visit_at'] or '-').replace('T', ' ')[:16])}</b></span></div>"
             "<div class='hero-main'><div>"
             f"<div class='model'><b>{e(s['model'] or '모델 미확인')}</b><span class='code'>{e(code) if code else '코드 없음'}</span></div>"
-            f"<div class='cl'>1순위 추정 원인</div><div class='cause'>{e(s['top_cause'])}</div>"
-            f"<div class='conf'><span class='cp'>가능성 {e(s['top_confidence'])}<i><s style='width:{top_score * 100:.0f}%'></s></i>{top_score:.2f}</span>"
-            "<span>규칙 기반 추정 · 최종 진단은 현장에서</span></div></div>"
+            f"<div class='cl'>먼저 확인할 원인</div><div class='cause'>{e(s['top_cause'])}</div>"
+            f"<div class='conf'><span class='cp'>사전 점수 {top_score:.2f}<i><s style='width:{top_score * 100:.0f}%'></s></i></span>"
+            "<span>원인은 현장 점검 후 확정합니다.</span></div></div>"
             f"<div class='urg u-{u}'><span>긴급도</span><b>{e(s['urgency'])}</b><small>{e(s['urgency_reason'])}</small></div></div>"
             "<div class='facts'>"
             f"<div><span>지참 부품</span><b>{part_lines}</b>"
@@ -523,13 +523,13 @@ def to_html(r):
         chip = f"<span class='chip'>원인 {st['rank'] + 1}</span>" if st.get("rank") is not None else ""
         br = ""
         if st.get("found"):
-            br = (f"<div class='br y'><span class='k'>보이면</span><span><b>{e(st['found'])}</b><span class='to'>→</span>{e(st['then'])}</span></div>"
-                  f"<div class='br n'><span class='k'>아니면</span><span>{e(st['else'])}</span></div>")
+            br = (f"<div class='br y'><span class='k'>해당하면</span><span><b>{e(st['found'])}</b><span class='to'>→</span>{e(st['then'])}</span></div>"
+                  f"<div class='br n'><span class='k'>해당 없으면</span><span>{e(st['else'])}</span></div>")
         steps.append(f"<li><div><b class='q'>{e(st['check'])}</b>{chip}{br}</div><input type='checkbox' aria-label='완료'></li>")
     body = "<ol class='steps'>" + "".join(steps) + "</ol>"
     if r["reproduce"]:
         body += "<div class='repro'><b>현장 재현 방법</b><ul>" + "".join(f"<li>{e(x)}</li>" for x in r["reproduce"]) + "</ul></div>"
-    left = [panel("현장 점검 순서", body, "위에서부터 · 해당하면 그 단계에서 종료", len(steps))]
+    left = [panel("현장 점검 순서", body, "위에서부터 확인해 주세요.", len(steps))]
 
     # 왼쪽: 추정 원인
     hyps = []
@@ -552,7 +552,7 @@ def to_html(r):
                     + (f"<details class='more'><summary>근거 {len(hidden)}개 {'보기' if low else '더 보기'}</summary><ul class='ev'>"
                        + "".join(f"<li{c}>{e(x)}</li>" for x, c in hidden) + "</ul></details>" if hidden else "")
                     + (f"<div class='hp'>관련 부품 · {e(hp)}</div>" if hp else "") + "</div>")
-    left.append(panel("추정 원인", "".join(hyps), "규칙 기반 · 점수 높은 순", len(hyps)))
+    left.append(panel("의심되는 원인", "".join(hyps), "먼저 확인할 항목부터", len(hyps)))
 
     # 왼쪽: 소리 감지 기록 (UC2)
     if r.get("sound_groups"):
@@ -587,14 +587,14 @@ def to_html(r):
     right = []
     alerts = []
     if code_c and code_t and code_c != code_t:
-        alerts.append(f"<li><b>고객이 말한 코드 {e(code_c)} ≠ ThinQ 기록 {e(code_t)}</b> — ThinQ 기준으로 판단</li>")
+        alerts.append(f"<li><b>고객이 본 코드 {e(code_c)}와 ThinQ 기록 {e(code_t)}가 다릅니다.</b> 현장에서 표시창과 기록을 함께 확인해 주세요.</li>")
     tri = r.get("triage") or {}
     if tri.get("level") == "corroborated":
         basis = {"manual": "대응 근거: 매뉴얼 에러코드 표", "assumption": "대응 근거: 시연용 가정값"}.get(tri.get("basis"))
-        alerts.append(f"<li><b>소리 + ThinQ 교차 확인</b> — {e(tri['reason'].split(': ', 1)[-1])}"
+        alerts.append(f"<li><b>소리와 ThinQ 기록이 같은 증상을 가리킵니다.</b> {e(tri['reason'].split(': ', 1)[-1])}"
                       + (f" <small>({basis})</small>" if basis else "") + "</li>")
     elif tri.get("level") == "sound_only":
-        alerts.append(f"<li><b>소리만 감지</b> — {e(tri['reason'])}. 녹음을 먼저 들어 오탐인지 확인</li>")
+        alerts.append("<li><b>ThinQ 기록에서는 같은 증상이 확인되지 않았습니다.</b> 녹음을 먼저 듣고, 고객이 들은 소리와 같은지 확인해 주세요.</li>")
     for f in r["revisit"]["flags"]:
         head, _, tail = f.partition(" → ")
         alerts.append(f"<li><b>{e(head)}</b>" + (f" — {e(tail)}" if tail else "") + "</li>")
@@ -607,7 +607,7 @@ def to_html(r):
         right.append("<section class='notice n-hi'><h3>방문 전 꼭 확인</h3><ul>" + "".join(alerts) + "</ul></section>")
     tried = r["self_fix_tried"]
     if tried:
-        right.append("<section class='notice n-mid'><h3>고객이 이미 해본 조치 · 같은 안내 반복 금지</h3><ul>"
+        right.append("<section class='notice n-mid'><h3>고객에게 안내했거나 고객이 해본 조치</h3><ul>"
                      + "".join(f"<li>{e(a['instruction'])} <span class='muted'>· {e(RESULT.get(a['result'], a['result']))}</span></li>" for a in tried)
                      + "</ul></section>")
     sym = ("<ul class='quote'>" + "".join(f"<li>{e(x)}</li>" for x in s["symptom_customer"]) + "</ul>"
@@ -625,7 +625,7 @@ def to_html(r):
         clips = "".join(f"<div class='clip'><span class='tm'>{e(c['mmss'])}</span><span class='why'>{e(c['reason'])} · {match(c)}</span>"
                         f"<div class='meta'>{e(c['pattern'])}</div>{player(c['clip'])}</div>" for c in r["sound_clips"])
     else:
-        clips = "<p class='muted'>녹음 없음 (트리거 없음 또는 고객 미동의)</p>"
+        clips = "<p class='muted'>첨부된 녹음이 없습니다.</p>"
     right.append(panel("녹음", clips, ("소리 감지 녹음 구간" if r.get("source") == "uc2_sound" else "시연용 공개 녹음") if r["sound_clips"] else "", len(r["sound_clips"])))
     hist = r["revisit"]["history"]
     right.append(panel("같은 기기 이전 상담", "<ul class='hist'>" + "".join(

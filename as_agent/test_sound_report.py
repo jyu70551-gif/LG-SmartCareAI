@@ -69,6 +69,10 @@ class SoundChatTest(unittest.TestCase):
             out = sound_chat.answer(ctx, first["q"])
             self.assertEqual((out["source"], out["answer"]), ("rule", first["answer"]))
             self.assertIn("점검", sound_chat.answer(ctx, "냄새도 나요")["answer"])
+            for question in ("dL 에러코드가 떠요", "DL 에러코드가 뜬다고요", "dl"):
+                self.assertTrue(sound_chat.answer(ctx, question)["answer"].startswith("dL · 문 잠금 오류"))
+            self.assertIn("배수 오류", sound_chat.answer(ctx, "OE 에러가 나왔어요")["answer"])
+            self.assertIn("모델명", sound_chat.answer(ctx, "X99 에러코드가 떠요")["answer"])
         for bad in ("", "   ", "가" * 301, None):
             with self.assertRaises(ValueError):
                 sound_chat.answer(ctx, bad)
@@ -126,7 +130,7 @@ class CrossCheckTest(unittest.TestCase):
         pressure = next(h for h in r["hypotheses"] if h["id"] == "pressure")
         self.assertTrue(any("ThinQ" in a["text"] for a in pressure["against"]))
         self.assertNotEqual(r["hypotheses"][0]["id"], "pressure")
-        self.assertIn("소리 + ThinQ 교차 확인", agent.to_html(r))
+        self.assertIn("소리와 ThinQ 기록이 같은 증상을 가리킵니다.", agent.to_html(r))
         self.assertEqual(r["triage"]["basis"], "manual")
         self.assertIn("매뉴얼 에러코드 표", agent.to_html(r))
 

@@ -61,7 +61,7 @@ PERSIST_TEXT = lambda g: ("최근 세탁 3번 중 2번 이상 반복 감지 (서
 RULES = {
     "coin_hits": {
         "hypotheses": [
-            H("foreign_metal", "동전·금속 이물이 드럼과 통 사이에 들어감", 0.45, parts=[("DRAIN_FILTER", "이물이 필터에 걸려 손상됐으면 교체", 1)],
+            H("foreign_metal", "드럼과 세탁통 사이에 동전이나 금속 조각이 낀 경우", 0.45, parts=[("DRAIN_FILTER", "이물질로 필터가 손상됐으면 교체", 1)],
               evidence=[(REPEAT, 0.15, lambda g: f"한 세탁에서 {g['repeat_count']}회 반복 — 회전마다 부딪히는 패턴"),
                         (MANY_WASH, 0.2, lambda g: f"세탁 {g['sessions']}회에 걸쳐 감지 — 세탁물을 바꿔도 남아 있는 이물 가능성"),
                         (PERSISTS, 0.2, "고객이 세탁물을 확인했는데도 계속됨")]),
@@ -71,13 +71,13 @@ RULES = {
                         (MANY_WASH, -0.2, "여러 세탁에 걸쳐 감지됨")]),
             H("drum_damage", "드럼 리프터·드럼 손상", 0.1, parts=[]),
         ],
-        "tree": [T("배수필터를 열어 동전·금속 이물 확인", "이물 있음", "제거 후 시운전", "다음 단계", "foreign_metal"),
-                 T("빈 드럼을 손으로 돌려 금속 걸림음 확인", "걸림음 있음", "드럼·통 사이 이물 → 분해 제거", "다음 단계", "foreign_metal"),
-                 T("드럼 리프터·드럼 표면 확인", "깨짐·찍힘", "리프터 교체", "고객에게 지퍼·단추 세탁물 정리 안내 후 종료", "drum_damage")],
+        "tree": [T("배수 필터에 동전이나 금속 조각이 있는지 확인", "이물질이 있음", "꺼낸 뒤 시운전", "다음 점검으로", "foreign_metal"),
+                 T("빈 드럼을 손으로 돌려 긁히거나 걸리는 소리가 나는지 확인", "긁히거나 걸리는 소리가 남", "드럼과 세탁통 사이를 확인하고 이물질 제거", "다음 점검으로", "foreign_metal"),
+                 T("드럼 리프터와 드럼 표면에 깨지거나 찍힌 곳이 있는지 확인", "리프터가 깨지거나 찍힘", "리프터 교체", "지퍼나 단추가 달린 옷의 세탁 방법을 고객에게 안내", "drum_damage")],
     },
     "unbalance_knock": {
         "hypotheses": [
-            H("load_unbalance", "세탁물 편중 (이불·한쪽 쏠림)", 0.5, visit=False,
+            H("load_unbalance", "이불이나 빨랫감이 한쪽으로 몰린 경우", 0.5, visit=False,
               evidence=[(lambda g: g["sessions"] == 1, 0.1, "이번 세탁 1회에서만 감지"),
                         (PERSISTS, -0.3, "고객이 세탁물을 고르게 정리했는데도 계속됨")]),
             H("level", "설치 수평 불량", 0.25, evidence=[(NEW, 0.2, "구매 3개월 이내 — 설치 상태 확인 필요")]),
@@ -390,9 +390,9 @@ def build(sessions, device, request=None, cross=None):
         "onsite_checks": [t["check"] for t in _tree(gs, hyps)],
         "tree": _tree(gs, hyps),
         "official": {"items": []},
-        "reproduce": [("고객 녹음 단계에서 재현: " + ", ".join(stages) + " 단계") if (stages := sorted({STAGES.get(k, k) for g in gs for k in g["stage_keys"]}))
-                      else "녹음 단계 정보 없음 — 고객이 쓰던 코스로 재현",
-                      "현장에서 재현이 안 되면 녹음 클립으로 판단"],
+        "reproduce": [(f"녹음에 나온 작동 단계({', '.join(stages)})에서 같은 소리가 나는지 확인") if (stages := sorted({STAGES.get(k, k) for g in gs for k in g["stage_keys"]}))
+                      else "작동 단계가 확인되지 않으면 고객이 사용한 코스로 시운전",
+                      "같은 소리가 나지 않으면 고객 녹음을 들어 보고 점검"],
         "visit_form": None,
         "similar_cases": [],
         "data_note": f"소리 감지 기록 {len(sids)}건(첫 기록 {first} UTC)은 "

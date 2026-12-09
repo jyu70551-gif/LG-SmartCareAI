@@ -232,6 +232,37 @@ def _history(history):
     return out
 
 
+DISPLAY_CODE_GUIDES = {
+    "DL": ("dL · 문 잠금 오류",
+           "세탁기 문이 제대로 잠기지 않았다는 뜻이에요. 작동을 멈추고 문과 잠금장치 주변에 빨래나 이물질이 끼어 있는지 눈으로 확인해 주세요. 문이 잠겨 있다면 억지로 열지 마세요. 다시 닫아도 dL이 뜨면 점검을 받아 주세요."),
+    "DE": ("dE · 문 닫힘 오류",
+           "세탁기 문이 제대로 닫히지 않았다는 뜻이에요. 문 사이에 빨래가 끼어 있는지 확인하고 문을 다시 닫아 주세요. 계속 표시되면 점검을 받아 주세요."),
+    "OE": ("OE · 배수 오류",
+           "세탁기 안의 물이 제대로 빠지지 않았다는 뜻이에요. 작동을 멈추고 눈에 보이는 배수 호스가 눌리거나 꺾였는지 확인해 주세요."),
+    "IE": ("IE · 급수 오류",
+           "물이 제대로 들어오지 않았다는 뜻이에요. 세탁기에 연결된 수도꼭지가 열려 있는지, 눈에 보이는 급수 호스가 꺾였는지 확인해 주세요."),
+    "UE": ("UE · 탈수 불균형",
+           "빨랫감이 한쪽에 몰리는 등 균형이 맞지 않아 탈수가 어려운 상태예요. 일시정지하고 세탁통이 멈춰 문 잠금이 풀리면 빨랫감을 고르게 펴 주세요."),
+    "CL": ("CL · 버튼 잠금 표시",
+           "조작 버튼이 잠겼다는 뜻이에요. 해제 방법은 모델에 따라 다르니 조작부의 잠금 표시와 모델별 사용설명서를 확인해 주세요."),
+}
+DISPLAY_CODE_PATTERN = re.compile(
+    r"(?<![A-Z0-9])(?:" + "|".join(DISPLAY_CODE_GUIDES) + r")(?![A-Z0-9])", re.IGNORECASE | re.ASCII)
+CODE_MENTION = re.compile(r"에러\s*코드|오류\s*코드|표시\s*코드|코드가\s*(?:떠|떴|나와)|[A-Za-z0-9]{2,4}\s*(?:에러|오류)")
+
+
+def _display_code_answer(question):
+    codes = list(dict.fromkeys(match.upper() for match in DISPLAY_CODE_PATTERN.findall(question)))
+    if len(codes) > 1:
+        return "코드가 여러 개 보여요. 지금 세탁기 표시창에 떠 있는 코드를 하나씩 알려주세요."
+    if codes:
+        heading, guidance = DISPLAY_CODE_GUIDES[codes[0]]
+        return f"{heading}\n{guidance}"
+    if CODE_MENTION.search(question) or re.fullmatch(r"[A-Za-z]{1,3}[0-9]{1,2}", question):
+        return "말씀하신 코드의 뜻을 확인하려면 표시창의 영문·숫자와 세탁기 모델명이 필요해요. 화면에 나온 그대로 알려주세요."
+    return None
+
+
 def _rule_answer(ctx, question):
     for q in ctx["suggested_questions"]:
         if q["q"] == question:
@@ -251,6 +282,8 @@ def answer(ctx, question, history=None):
     if len(question) > MAX_QUESTION:
         raise ValueError(f"질문은 {MAX_QUESTION}자까지 입력할 수 있어요.")
     past = _history(history)
+    if code_answer := _display_code_answer(question):
+        return {"answer": code_answer, "source": "rule", "reason": "표시 코드 안내"}
     if not os.environ.get("OPENAI_API_KEY", "").strip():
         return {"answer": _rule_answer(ctx, question), "source": "rule", "reason": "OPENAI_API_KEY 없음"}
     try:
@@ -506,6 +539,7 @@ CSS = """
 .ctx b{color:var(--ink)}
 .tri.lo{color:#553260;background:#f1e6f0}
 .bot{max-width:100%;padding:4px 2px;background:transparent;border:0;line-height:1.65}
+.bot .code-answer{white-space:pre-line}
 .bot:not(.reps):not(.book)::before{content:"✦";display:block;margin-bottom:4px;color:#794784}
 .me{color:#34263b;background:#ead4e1}
 .bot a,.chips button{color:#553260}
@@ -571,7 +605,10 @@ function ask(text,fallback){
   fetch('/api/sound-chat',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({scenario:document.body.dataset.scenario,question:text,history:hist.slice(-3)})})
     .then(function(r){return r.json().then(function(j){return [r.ok,j];});})
-    .then(function(x){if(x[0]){wait.innerHTML=esc(x[1].answer)+src(x[1].source);hist.push({q:text,a:x[1].answer});}
+    .then(function(x){if(x[0]){
+        var reply=esc(x[1].answer);
+        wait.innerHTML=(x[1].reason==='표시 코드 안내'?"<div class='code-answer'>"+reply+"</div>":reply)+src(x[1].source);
+        hist.push({q:text,a:x[1].answer});}
       else wait.innerHTML=esc(x[1].error||'답변을 받지 못했어요.');})
     .catch(function(){wait.innerHTML=esc(fallback||'서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.')+src('rule');});
 }
