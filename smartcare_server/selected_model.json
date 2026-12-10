@@ -1,0 +1,9 @@
+{
+  "model": "representative_joint_v1",
+  "bundle": "assets/representative_joint_v1",
+  "bundle_sha256": "2027b0ec664eb2c15b2236d85746cace2a72dc4f4e025279da4fc70ea2997e79",
+  "selection_date": "2026-12-09",
+  "policy": "One representative per 10 seconds; same event in >=3 of 5 windows",
+  "entrypoint": "serve_prerecorded_demo.py",
+  "legacy_realtime_server_updated": false
+}

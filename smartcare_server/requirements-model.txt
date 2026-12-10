@@ -1,0 +1,10 @@
+# Selected representative model and local file-analysis demo only.
+fastapi
+uvicorn[standard]
+numpy
+scipy
+torch
+torchaudio
+soundfile
+scikit-learn
+joblib
