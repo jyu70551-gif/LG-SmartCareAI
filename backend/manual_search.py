@@ -58,7 +58,8 @@ def alerts_for(archive: Path, model: str) -> list[str]:
         return []
     if not entry:
         return []
-    canonical = {label.upper(): label for label in MANUAL_ALERTS}
+    canonical = {**{label.upper(): label for label in MANUAL_ALERTS},
+                 "TC": "tC", "VS": "vS", "US": "uS", "DE1": "dE1", "DE2": "dE2", "DE3": "dE3"}
     return [location[0][1] if re.search(r"[가-힣]", location[0][1]) else canonical.get(code, code)
             for code, location in entry[2].items()]
 

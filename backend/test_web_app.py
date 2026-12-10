@@ -13,6 +13,37 @@ from web_app import KST, SmartCareServer
 
 
 class WebConsultationTest(unittest.TestCase):
+    def test_front_loader_dl_without_model(self):
+        with TemporaryDirectory() as folder, SmartCareServer(
+            ("127.0.0.1", 0), store=JsonCaseStore(Path(folder))
+        ) as server:
+            worker = threading.Thread(target=server.serve_forever)
+            worker.start()
+            conn = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+            owner = {"X-SmartCare-Browser": str(uuid4()), "Content-Type": "application/json"}
+
+            def post(path, payload):
+                conn.request("POST", path, json.dumps(payload), owner)
+                response = conn.getresponse()
+                self.assertIn(response.status, {200, 201})
+                return json.loads(response.read())
+
+            try:
+                started = post("/api/cases", {"washer_type": "front_loader"})
+                message = "/api/cases/" + started["case_id"] + "/message"
+                after_code = post(message, {"text": "dL"})
+                self.assertEqual(after_code["status"], "checking_condition")
+                self.assertIn("dL · 문 잠금 오류", after_code["message"])
+                self.assertIn("solutions-1001208", after_code["message"])
+                action = post(message, {"text": "네"})
+                self.assertEqual(action["status"], "awaiting_action_result")
+                self.assertIn("고무 패킹", action["message"])
+                self.assertEqual(post(message, {"text": "해결됐어요"})["status"], "resolved")
+            finally:
+                conn.close()
+                server.shutdown()
+                worker.join()
+
     def test_device_history_resume_recurrence_and_categories(self):
         browser, device, second_device = (str(uuid4()) for _ in range(3))
         with TemporaryDirectory() as folder:

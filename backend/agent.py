@@ -8,6 +8,7 @@ from case_store import Case, now
 from manual_catalog import LABEL_CODES
 from manual_search import MANUALS, explain_alert, has_manual, reviewed_alert_steps, search_oe, source_location
 from support_knowledge import appliance_type, official_code_reference, official_support_steps
+from washer_guidance import basic_guidance
 
 
 MODEL_LABEL = "제품 라벨에서 ‘모델명’으로 표시된 값을 확인해 알려주시겠어요?"
@@ -63,11 +64,6 @@ ACTION_ILLUSTRATIONS = {
 WASHER_TYPE_PROMPT = "모델명을 몰라도 괜찮아요. 사용 중인 세탁기 유형을 골라 주세요."
 VISIT_PROMPT = "기사님이 방문해서 제품을 점검하도록 신청할까요? ‘네’ 또는 ‘아니요’로 알려주세요."
 CODE_PROMPT = "세탁기 조작부의 디지털 표시창에 에러코드가 있나요? 없으면 ‘코드 없음’이라고 답해 주세요."
-COMMON_WASHER_CODE_MEANINGS = {
-    "OE": "배수 오류. 세탁기 안의 물이 제대로 빠지지 않았다는 뜻이에요.",
-    "IE": "급수 오류. 세탁기에 물이 제대로 들어오지 않았다는 뜻이에요.",
-    "UE": "탈수 불균형. 빨랫감이 한쪽으로 몰리는 등 균형이 맞지 않아 탈수가 어려운 상태예요.",
-}
 OUTCOME_PROMPT = (
     "이 조치를 해보셨나요? ‘해결됐어요’, ‘해봤지만 안 돼요’, "
     "‘아직 안 했어요’, ‘건너뛸래요’ 중 하나로 알려주세요."
@@ -308,19 +304,28 @@ class SelfCareAgent:
             self.asked_code = True
             return CODE_PROMPT
         explanation = None
+        guidance = None
         if self.web and case.error_code:
             explanation = explain_alert(case.model, case.error_code, self.archive) if case.model else None
-            meaning = COMMON_WASHER_CODE_MEANINGS.get(case.error_code.upper())
-            if not explanation and meaning:
-                explanation = f"{case.error_code} · {meaning}"
-        if self.web and case.model and not has_manual(self.archive, case.model):
+            guidance = basic_guidance(case.error_code)
+            if guidance:
+                label, meaning, _, service = guidance
+                heading = f"{label} · {meaning}"
+                if not explanation:
+                    explanation = heading
+                    if case.model:
+                        explanation += "\n이 모델의 매뉴얼에서는 이 표시를 확인하지 못했어요."
+                elif case.model not in MANUALS or service:
+                    explanation = f"{heading}\n{explanation.partition(' · ')[2]}"
+        if (self.web and case.model and not has_manual(self.archive, case.model)
+                and not (guidance and case.guidance_mode == "hybrid")):
             case.status = "collecting_report"
             prompt = f"{case.model} 모델의 매뉴얼은 아직 등록되지 않았어요. 서비스센터가 확인할 증상을 기록해 주세요."
             return f"{explanation}\n\n{prompt}" if explanation else prompt
         if self.web and case.error_code:
             if explanation is None:
                 explanation = (f"{case.error_code} · 이 모델의 매뉴얼에서 코드의 의미를 확인하지 못했어요."
-                               if case.model else f"표시된 코드 {case.error_code}를 기록했어요. 선택한 세탁기 유형의 공식 안내를 확인할게요.")
+                               if case.model else f"{case.error_code} · 등록된 안내에서 뜻을 확인하지 못했어요. 표시가 정확한지 확인해 주세요.")
             return explanation + "\n\n" + self.manual_guidance(" ".join(case.symptoms))
         if case.model not in MANUALS:
             return self.offer_service("unregistered_model", f"{case.model} 모델의 매뉴얼은 아직 등록되지 않았어요.")
@@ -522,6 +527,17 @@ class SelfCareAgent:
             return "매뉴얼에 나온 점검 항목을 하나씩 확인할게요.\n" + self.next_action()
         guidance = "적용할 수 있는 자가조치 근거를 찾지 못했어요."
         if self.web and self.case.category == "washer" and self.case.guidance_mode == "hybrid" and code:
+            basic = basic_guidance(code)
+            if basic:
+                _, _, instruction, service = basic
+                if not service:
+                    return self.offer_action({
+                        "action_id": f"basic_{code.lower()}", "instruction": instruction,
+                        "source": {"manual_name": "세탁기 공통 점검", "general": True},
+                    })
+                return self.request_report_or_service(
+                    "inspection_required", f"먼저 안전하게 확인해 주세요. {instruction}"
+                )
             link = official_code_reference(self.archive, self.case.model, code, self.case.washer_type)
             if link:
                 guidance += f"\n같은 제품 유형과 표시 코드를 다루는 공식 도움말도 확인할 수 있어요. {link}"
@@ -533,6 +549,8 @@ class SelfCareAgent:
         source = action["source"]
         step = sum(item.get("symptom_revision", 0) == self.case.symptom_revision for item in self.case.actions)
         label = "직전 안내" if repeat else f"자가조치 {step}단계"
+        if source.get("general"):
+            return f"{label}. 세탁기 공통 점검이에요. {action['instruction']}\n{OUTCOME_PROMPT}"
         supplement = action.get("supplement")
         extra = (f"\nLG전자 공식 도움말 보충 안내: {supplement['instruction']}\n"
                  f"출처: {supplement['source']['source_url']}" if supplement else "")
