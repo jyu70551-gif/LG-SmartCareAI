@@ -11,14 +11,37 @@ from agent import SelfCareAgent, referenced_actions
 from case_store import JsonCaseStore
 from cli import DEFAULT_ARCHIVE, local_search, openai_demo, run_chat
 from llm import DemoTurn, generate_answer, rank_public_support
-from manual_search import MANUALS, reviewed_alert_steps
-from support_knowledge import official_code_reference
+from manual_search import MANUALS, MANUAL_ALERTS, reviewed_alert_steps
+from support_knowledge import TOP_LOADER_DISPLAY_CODES, official_code_reference
 
 
 class LocalAgentTests(unittest.TestCase):
     def setUp(self):
         self.agent = SelfCareAgent(DEFAULT_ARCHIVE)
         self.agent.start()
+
+    def test_display_buttons_include_meaning_and_a_check_without_model(self):
+        for washer_type in ("front_loader", "top_loader", "wash_tower", "mini_washer", "wash_combo"):
+            codes = TOP_LOADER_DISPLAY_CODES if washer_type == "top_loader" else MANUAL_ALERTS
+            for code in codes:
+                with self.subTest(washer_type=washer_type, code=code):
+                    agent = SelfCareAgent(Path("unavailable-manuals.zip"), web=True)
+                    agent.case.category, agent.case.washer_type = "washer", washer_type
+                    agent.start()
+                    answer = agent.handle(code)
+                    self.assertTrue(answer.casefold().startswith(f"{code.casefold()} · "), answer)
+                    if agent.case.status == "checking_condition":
+                        answer = agent.handle("네")
+                    if agent.case.status == "awaiting_action_result":
+                        self.assertIn("자가조치", answer)
+                    else:
+                        self.assertEqual(agent.case.status, "collecting_report")
+                        self.assertIn("먼저 안전하게 확인해 주세요", answer)
+        agent = SelfCareAgent(Path("unavailable-manuals.zip"), web=True)
+        agent.case.category, agent.case.washer_type = "washer", "front_loader"
+        agent.start()
+        self.assertIn("뜻을 확인하지 못했어요", agent.handle("X99"))
+        self.assertEqual(agent.case.status, "collecting_report")
 
     def test_official_support_adds_no_code_spin_guidance_only_in_hybrid_mode(self):
         public_url = "https://www.lge.co.kr/support/solutions-20150465968160"

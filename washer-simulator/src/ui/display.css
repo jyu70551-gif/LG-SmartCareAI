@@ -1,0 +1,15 @@
+html,
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+  color-scheme: dark;
+}
+
+.error-display {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font: 700 min(40vw, 66vh) / 1 ui-monospace, monospace;
+}

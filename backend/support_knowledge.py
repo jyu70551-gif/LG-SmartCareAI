@@ -26,12 +26,14 @@ TOP_NOISE = "solutions-20150465968160"
 TOP_FILL = "solutions-1779735"
 FRONT_DRAIN = "solutions-1780183"
 FRONT_FILL = "solutions-1779828"
+FRONT_DOOR = "solutions-1001208"
 TOWER_BALANCE = "solutions-20153937067714"
 TOWER_DRAIN = "solutions-20153937049168"
 MINI_DRAIN = "solutions-20150167603419"
 MINI_DOOR = "solutions-20150161964224"
 # These official articles and their chat instructions were verified directly.
-VIDEO_ARTICLES = {TOP_NOISE, FRONT_DRAIN, FRONT_FILL, TOWER_BALANCE}
+REVIEWED_ARTICLES = {TOP_NOISE, FRONT_DRAIN, FRONT_FILL, TOWER_BALANCE, FRONT_DOOR}
+REVIEWED_RULES = {"top_door_lock"}
 V6_PRODUCTS = {"top_loader": "통돌이", "front_loader": "드럼세탁기",
                "wash_tower": "워시타워", "mini_washer": "미니세탁기"}
 RULES = {
@@ -53,6 +55,12 @@ RULES = {
     "top_spin_net": ("top_loader", "UE", TOP_CODES, "cs-tabpanel-04", "세탁망을 사용하셨나요?",
         "세탁망에 넣은 빨랫감만 단독으로 탈수하고 있었나요?",
         "세탁통이 완전히 멈춘 뒤 빨랫감이 한쪽에 몰리지 않도록 고르게 펴 주세요. 세탁망만 단독으로 넣지 말고 일반 의류와 함께 균형 있게 배치해 주세요."),
+    "top_door_lock": ("top_loader", "DL", TOP_CODES, "cs-tabpanel-10", "오른쪽 잠금장치 부분에 이물이",
+        "세탁기가 멈춘 상태에서 뚜껑이 무리 없이 열리나요?",
+        "뚜껑 잠금장치 주변에 보이는 이물질이 있으면 분해 없이 제거해 주세요. 뚜껑을 닫고 다시 작동해 보세요. 잠금장치가 손상됐거나 dL이 다시 뜨면 기사 점검을 받아 주세요."),
+    "front_door_lock": ("front_loader", "DL", FRONT_DOOR, "main", "문과 고무 패킹 사이에 끼어도",
+        "드럼 세탁기의 문 잠금과 닫힘 상태를 확인할게요. 세탁기가 멈춘 상태에서 문이 무리 없이 열리나요?",
+        "문과 고무 패킹 사이에 빨랫감이 끼었으면 빼고 세탁통 안쪽으로 넣어 주세요. 문을 완전히 닫고 다시 시작해 보세요. 문이 잠겨 있으면 억지로 열지 말고, 문이 닫혀도 코드가 반복되면 기사 점검을 받아 주세요."),
     "front_drain_position": ("front_loader", "OE", FRONT_DRAIN, "main", "배수호스를 확인해 보셨나요?",
         "드럼세탁기 뒤에서 배수 호스가 벽이나 본체에 눌려 있나요?",
         "작동을 멈춘 뒤, 손이 닿는 범위에서 배수 호스에 눌리거나 꺾인 곳이 있는지 보고 완만하게 펴 주세요. 본체를 움직이거나 호스를 분리해야 한다면 기사 점검을 요청해 주세요."),
@@ -175,13 +183,16 @@ def official_support_steps(archive: Path, model: str | None, section: str | None
         if not from_v6:
             row = v5.get(f"{source_id}_{suffix}", {})
         from_v5 = row.get("product_type") == kind and source_matches(row, url, marker)
-        if not (from_v6 or from_v5 or source_id in VIDEO_ARTICLES):
+        if not (from_v6 or from_v5 or source_id in REVIEWED_ARTICLES or key in REVIEWED_RULES):
             continue
         candidates[key] = {
             "action_id": key, "condition": condition, "instruction": instruction,
             "source": {"manual_name": "LG전자 공식 스스로 해결", "document_id": source_id,
                        "knowledge_version": "v6" if from_v6 else "v5" if from_v5 else "reviewed",
-                       "source_url": url, "excerpt": "LG전자 공개 안내를 바탕으로 정리한 점검과 조치입니다."},
+                       "source_url": url, "excerpt": (
+                           "LG 드럼 세탁기 dE 계열 공식 안내에서 문이 제대로 닫히는지 확인하는 공통 점검을 가져왔습니다."
+                           if key == "front_door_lock" else "LG전자 공개 안내를 바탕으로 정리한 점검과 조치입니다."
+                       )},
         }
     if not candidates:
         return [], None

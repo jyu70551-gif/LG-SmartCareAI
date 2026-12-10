@@ -25,7 +25,8 @@ LABEL_CODES = {
     "세탁통이 회전하지 않습니다.": "LE1",
     "[L": "CL", "LE~1~LE~1": "LE1", "tc ~ L ~ tc ~ L": "TCL",
 }
-ERROR_CODES = {"OE", "UE", "IE", "DE", "DL", "LE1", "CL", "LE", "FE", "TE", "AE", "FF", "E3", "TCL", "PE"}
+ERROR_CODES = {"OE", "UE", "IE", "DE", "DE1", "DE2", "DE3", "DL", "LE1", "CL", "LE", "FE", "TE",
+               "AE", "FF", "E3", "TCL", "TC", "PE", "PF", "VS", "US"}
 MODEL_NAME = re.compile(r"^[A-Z][A-Z0-9.-]*[0-9][A-Z0-9.-]*$")
 DOC_ID = re.compile(r"MFLR?\d{7,}", re.I)
 TITLE_TAG = re.compile(r'<div\b[^>]*class="troubleshooting-title"[^>]*>(.*?)</div>', re.S | re.I)
