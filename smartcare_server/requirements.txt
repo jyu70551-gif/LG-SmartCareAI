@@ -14,5 +14,6 @@ psycopg[binary]>=3.2,<4
 alembic>=1.14,<2
 # 정상 범위 이탈 판정 (becken_정상범위_이탈_판정기/src)
 scikit-learn
+joblib
 pandas
 librosa
