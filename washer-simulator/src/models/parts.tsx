@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useMemo, useRef } from 'react'
 import { RoundedBox } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, DoubleSide, Group, MathUtils, Path, RepeatWrapping, Shape, SphereGeometry, SRGBColorSpace } from 'three'
-import { courses, formatTime, type Simulator } from '../state/simulator'
+import { courses, displayErrorCode, formatTime, type Simulator } from '../state/simulator'
 
 type Vec = [number, number, number]
 export const enamel = '#d2d6dc'
@@ -164,7 +164,7 @@ export function Panel({ at, state, top = false }: { at: Vec; state: Simulator; t
     ctx.fillRect(537, 38, 295, 160)
     ctx.fillStyle = state.condition === 'normal' ? '#86e5ff' : '#ff859e'
     ctx.font = 'bold 78px monospace'
-    ctx.fillText(state.condition === 'abnormal' ? 'E1' : formatTime(seconds), 562, 131)
+    ctx.fillText(displayErrorCode(state.condition) || formatTime(seconds), 562, 131)
     ctx.font = '25px Arial'
     ctx.fillText(state.condition === 'abnormal' ? 'DEMO ERROR' : state.phase === 'running' ? 'RUNNING' : state.phase === 'done' ? 'COMPLETE' : 'STANDBY', 565, 171)
     const result = new CanvasTexture(canvas)

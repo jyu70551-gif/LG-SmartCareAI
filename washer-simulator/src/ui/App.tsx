@@ -1,9 +1,10 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Activity, ChevronDown, Droplets, Lock, MessageCircle, Mouse, Play, RotateCcw, RotateCw, Search, Square, WashingMachine, Waves, X } from 'lucide-react'
-import { courses, formatTime, useSimulator, type Course, type Washer } from '../state/simulator'
+import { courses, displayErrorCode, formatTime, useSimulator, type Course, type Washer } from '../state/simulator'
 import { connectBoard, disconnectBoard, isWebSerialSupported, sendToBoard, type BoardStatus } from '../board/serial'
 import { playAnomaly, setAudioOutput, startNormal, stopAllAudio, stopAnomaly, stopNormal, supportsOutputSelection, type AnomalyType } from '../audio/mixer'
 import { CONSULT_URL, diagnose, soundChatPath, type Diagnosis } from '../services/smartcare'
+import { usePublishDisplayCode } from '../services/display'
 
 const WasherScene = lazy(() => import('../models/WasherScene'))
 const courseIcons = { wash: Waves, rinse: Droplets, spin: RotateCw }
@@ -290,6 +291,7 @@ export function App() {
   const seconds = Math.ceil(state.remainingMs / 1000)
   const remainingPercent = state.remainingMs / (courses[state.course].seconds * 10)
   const abnormal = state.condition === 'abnormal'
+  usePublishDisplayCode(displayErrorCode(state.condition))
 
   useEffect(() => {
     if (state.phase === 'done') stopNormal()
