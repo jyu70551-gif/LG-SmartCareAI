@@ -166,8 +166,11 @@ class PipelineTests(unittest.TestCase):
                     self.assertEqual(ws.receive()['code'], 1009)
 
     def test_stream_does_not_load_or_run_phase_model(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        phase_model = Mock()
         with patch.dict('os.environ', {'STAGE_MODEL_ENABLED': '1'}), \
-             patch('stage_detector.StageDetector') as phase_model, \
+             patch.dict('sys.modules', {'stage_detector': SimpleNamespace(StageDetector=phase_model)}), \
              patch('server.Detector') as detector, patch('server.Adviser') as adviser:
             detector.return_value.analyze.return_value = ([], np.zeros((250, 9)))
             adviser.return_value.client = None

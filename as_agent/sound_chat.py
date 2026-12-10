@@ -232,6 +232,37 @@ def _history(history):
     return out
 
 
+DISPLAY_CODE_GUIDES = {
+    "DL": ("dL · 문 잠금 오류",
+           "세탁기 문이 제대로 잠기지 않았다는 뜻이에요. 작동을 멈추고 문과 잠금장치 주변에 빨래나 이물질이 끼어 있는지 눈으로 확인해 주세요. 문이 잠겨 있다면 억지로 열지 마세요. 다시 닫아도 dL이 뜨면 점검을 받아 주세요."),
+    "DE": ("dE · 문 닫힘 오류",
+           "세탁기 문이 제대로 닫히지 않았다는 뜻이에요. 문 사이에 빨래가 끼어 있는지 확인하고 문을 다시 닫아 주세요. 계속 표시되면 점검을 받아 주세요."),
+    "OE": ("OE · 배수 오류",
+           "세탁기 안의 물이 제대로 빠지지 않았다는 뜻이에요. 작동을 멈추고 눈에 보이는 배수 호스가 눌리거나 꺾였는지 확인해 주세요."),
+    "IE": ("IE · 급수 오류",
+           "물이 제대로 들어오지 않았다는 뜻이에요. 세탁기에 연결된 수도꼭지가 열려 있는지, 눈에 보이는 급수 호스가 꺾였는지 확인해 주세요."),
+    "UE": ("UE · 탈수 불균형",
+           "빨랫감이 한쪽에 몰리는 등 균형이 맞지 않아 탈수가 어려운 상태예요. 일시정지하고 세탁통이 멈춰 문 잠금이 풀리면 빨랫감을 고르게 펴 주세요."),
+    "CL": ("CL · 버튼 잠금 표시",
+           "조작 버튼이 잠겼다는 뜻이에요. 해제 방법은 모델에 따라 다르니 조작부의 잠금 표시와 모델별 사용설명서를 확인해 주세요."),
+}
+DISPLAY_CODE_PATTERN = re.compile(
+    r"(?<![A-Z0-9])(?:" + "|".join(DISPLAY_CODE_GUIDES) + r")(?![A-Z0-9])", re.IGNORECASE | re.ASCII)
+CODE_MENTION = re.compile(r"에러\s*코드|오류\s*코드|표시\s*코드|코드가\s*(?:떠|떴|나와)|[A-Za-z0-9]{2,4}\s*(?:에러|오류)")
+
+
+def _display_code_answer(question):
+    codes = list(dict.fromkeys(match.upper() for match in DISPLAY_CODE_PATTERN.findall(question)))
+    if len(codes) > 1:
+        return "코드가 여러 개 보여요. 지금 세탁기 표시창에 떠 있는 코드를 하나씩 알려주세요."
+    if codes:
+        heading, guidance = DISPLAY_CODE_GUIDES[codes[0]]
+        return f"{heading}\n{guidance}"
+    if CODE_MENTION.search(question) or re.fullmatch(r"[A-Za-z]{1,3}[0-9]{1,2}", question):
+        return "말씀하신 코드의 뜻을 확인하려면 표시창의 영문·숫자와 세탁기 모델명이 필요해요. 화면에 나온 그대로 알려주세요."
+    return None
+
+
 def _rule_answer(ctx, question):
     for q in ctx["suggested_questions"]:
         if q["q"] == question:
@@ -251,6 +282,8 @@ def answer(ctx, question, history=None):
     if len(question) > MAX_QUESTION:
         raise ValueError(f"질문은 {MAX_QUESTION}자까지 입력할 수 있어요.")
     past = _history(history)
+    if code_answer := _display_code_answer(question):
+        return {"answer": code_answer, "source": "rule", "reason": "표시 코드 안내"}
     if not os.environ.get("OPENAI_API_KEY", "").strip():
         return {"answer": _rule_answer(ctx, question), "source": "rule", "reason": "OPENAI_API_KEY 없음"}
     try:
@@ -390,7 +423,9 @@ def customer_report_html(ctx, res=None):
         heard += f" 최근 세탁 {h['washes']}번에 걸쳐 들렸어요."
     easy = lambda t: t.replace("통 안의 이물", "통 안에 들어간 물건").replace("걸린 이물", "걸린 물건")
     action = easy(action)
-    steps = [x.strip() + ("" if x.strip().endswith(".") else ".") for x in re.split(r"(?<=요\.)\s*", action) if x.strip()]
+    steps = [instruction for _, instruction in SELF_CHECK_IMAGES.get(label, ())]
+    if not steps:
+        steps = [sentence.strip() for sentence in re.split(r"(?<=요\.)\s*", action) if sentence.strip()]
     advised = [easy(a.split(": ", 1)[-1]).replace("이물", "들어간 물건") for a in ctx["already_advised"]]
     sec = []
     sec.append(f"<section><h2>어떤 소리가 들렸나요</h2><p>{e(heard)}</p><p class='soft'>{e(meaning)}</p>"
@@ -399,7 +434,7 @@ def customer_report_html(ctx, res=None):
     if tri.get("thinq"):
         sec.append("<section><h2>세탁기 작동 기록에서도 보였어요</h2><ul>"
                    + "".join(f"<li>{e(_plain_signal(x))}</li>" for x in tri["thinq"]) + "</ul></section>")
-    sec.append("<section><h2>지금 해 볼 수 있어요</h2><ol>" + "".join(f"<li>{e(x)}</li>" for x in steps) + "</ol>"
+    sec.append("<section class='actions'><h2>지금 해 볼 수 있어요</h2><ol>" + "".join(f"<li>{e(x)}</li>" for x in steps) + "</ol>"
                + (f"<p class='soft'>앱 알림으로 이미 안내드렸어요: {e(' / '.join(advised))}</p>" if advised else "") + "</section>")
     sec.append("<section><h2>이럴 땐 점검을 받아 주세요</h2><ul><li>확인해 봤는데도 같은 소리가 계속 나요.</li>"
                "<li>소리가 점점 커지거나 세탁기가 심하게 흔들려요.</li></ul></section>")
@@ -415,17 +450,30 @@ def customer_report_html(ctx, res=None):
         sec.append("<section><h2>방문 점검이 필요하면</h2><p>상담 챗봇에서 '기사 방문 예약하기'를 누르면 원하는 날짜로 요청할 수 있어요.</p></section>")
     return ("<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             "<title>세탁기 소리 안내</title><style>"
-            "body{margin:0;background:#eef1f5;font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;color:#111827}"
-            ".card{max-width:520px;margin:28px auto;background:#fff;border-radius:20px;padding:24px 26px 18px;box-shadow:0 6px 24px rgba(0,0,0,.07)}"
-            ".brand{color:#a50034;font-weight:800;font-size:13px}h1{font-size:21px;margin:4px 0 14px}"
+            "body{margin:0;background:linear-gradient(155deg,#bceaf8,#e2f9f1 42%,#f1f6fb 65%);font-family:Pretendard,'Malgun Gothic',system-ui,sans-serif;color:#142f45}"
+            ".card{max-width:520px;margin:28px auto;background:#ffffffeb;border:1px solid white;border-radius:24px;padding:24px 26px 18px;box-shadow:0 12px 34px #22597616}"
+            ".brand{display:inline-block;padding:4px 9px;border-radius:999px;background:#e0f5fb;color:#145474;font-weight:800;font-size:12px}h1{font-size:21px;margin:8px 0 14px}"
             ".verdict{border-radius:14px;padding:14px 16px;margin-bottom:6px}.verdict b{display:block;font-size:17px;margin-bottom:3px}"
             ".verdict.hi{background:#fdecef;color:#7a0026}.verdict.mid{background:#fff6e5;color:#7a4a00}.verdict.lo{background:#eaf6ee;color:#14532d}"
-            "section{border-top:1px solid #f0f1f4;padding:14px 0 4px}section h2{font-size:15px;margin:0 0 8px}"
+            "section{border-top:1px solid #deedf2;padding:14px 0 4px}section h2{font-size:15px;margin:0 0 8px}"
             "p,li{font-size:14.5px;line-height:1.65;margin:0 0 6px}ol,ul{padding-left:20px;margin:0 0 6px}.soft{color:#6b7280;font-size:13px}"
             "audio{width:100%;margin:6px 0 2px}table{border-collapse:collapse;font-size:14.5px;margin-bottom:8px}"
-            "th{text-align:left;color:#6b7280;font-weight:600;padding:4px 18px 4px 0}.booked{background:#f6f8ff;border-radius:14px;padding:14px 16px;border:0;margin-top:8px}"
-            "footer{color:#9ca3af;font-size:12px;line-height:1.6;margin-top:12px}</style></head><body><div class='card'>"
-            "<div class='brand'>LG ThinQ</div><h1>우리 집 세탁기 소리 안내</h1>"
+            "th{text-align:left;color:#3a5c70;font-weight:600;padding:4px 18px 4px 0}.booked{background:#eaf8fb;border-radius:14px;padding:14px 16px;border:0;margin-top:8px}"
+            "footer{color:#3a5c70;font-size:13px;line-height:1.65;margin-top:14px}"
+            ".actions ol{list-style:none;counter-reset:action;padding:0;display:grid;gap:8px}"
+            ".actions li{counter-increment:action;display:grid;grid-template-columns:25px minmax(0,1fr);gap:8px;"
+            "align-items:start;margin:0;padding:10px;background:#edf8fb;border-radius:12px}"
+            ".actions li::before{content:counter(action);display:grid;place-items:center;width:25px;height:25px;"
+            "border-radius:50%;background:#14668d;color:white;font-size:13px;font-weight:750}"
+            "@media(max-width:480px){"
+            "body{overflow-wrap:anywhere;word-break:keep-all}"
+            ".card{margin:8px;padding:16px;box-shadow:none}h1{font-size:22px;line-height:1.3;margin-bottom:10px}"
+            ".verdict,.booked{padding:13px;line-height:1.6}.verdict b{font-size:17px;margin-bottom:5px}"
+            "section{margin-top:12px;padding-top:15px}section h2{font-size:17px;line-height:1.35;margin-bottom:9px}"
+            "p,li{font-size:15px;line-height:1.7;margin-bottom:8px}.soft{color:#3a5c70;font-size:13px}"
+            "th{padding-right:10px;white-space:nowrap}td{word-break:normal}}"
+            "</style></head><body><div class='card'>"
+            "<div class='brand'>SmartCare</div><h1>우리 집 세탁기 소리 안내</h1>"
             + (f"<p class='soft'>제품 {e(ctx['model'])}</p>" if ctx.get("model") else "")
             + 
 f"<div class='verdict {tone}'><b>{e(head)}</b>{e(sub)}</div>" + "".join(sec)
@@ -491,6 +539,7 @@ CSS = """
 .ctx b{color:var(--ink)}
 .tri.lo{color:#553260;background:#f1e6f0}
 .bot{max-width:100%;padding:4px 2px;background:transparent;border:0;line-height:1.65}
+.bot .code-answer{white-space:pre-line}
 .bot:not(.reps):not(.book)::before{content:"✦";display:block;margin-bottom:4px;color:#794784}
 .me{color:#34263b;background:#ead4e1}
 .bot a,.chips button{color:#553260}
@@ -510,6 +559,11 @@ CSS = """
 .self-check-steps li + li{margin-top:12px}
 .self-check-steps img{display:block;width:100%;margin:6px 0;border-radius:12px}
 .self-check-note{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+.report-view{display:flex;flex:1;min-height:0;flex-direction:column}
+.report-view[hidden],.report-open>.top,.report-open>.chat,.report-open>.input{display:none}
+.report-view header{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#153d54;background:linear-gradient(110deg,#c3eaf9,#bcf0df);border-bottom:1px solid #cce7ee}
+.report-view header button{font:inherit;color:#154c67;background:#fffffff2;border:1px solid white;border-radius:999px;padding:6px 10px;cursor:pointer}
+.report-view iframe{display:block;flex:1;width:100%;min-height:0;border:0}
 """
 IOS_ICONS = ("<svg width='18' height='12' viewBox='0 0 18 12' fill='currentColor'><rect x='0' y='8' width='3' height='4' rx='1'/>"
              "<rect x='5' y='5.5' width='3' height='6.5' rx='1'/><rect x='10' y='3' width='3' height='9' rx='1'/><rect x='15' y='0' width='3' height='12' rx='1'/></svg>"
@@ -520,6 +574,27 @@ JS = """
 <script>
 var Q=JSON.parse(document.getElementById('q').textContent),chat=document.getElementById('chat'),chips=document.getElementById('chips');
 var hist=[],live=location.protocol.indexOf('http')===0,box=document.getElementById('ask'),send=document.getElementById('send');
+var reportView=document.getElementById('report-view'),reportFrame=reportView.querySelector('iframe'),phone=reportView.parentElement,lastReportLink;
+chat.addEventListener('click',function(event){
+  var link=event.target.closest('a.rbtn');
+  if(!link)return;
+  event.preventDefault();
+  var url=new URL(link.href,location.href);
+  lastReportLink=link;
+  var title=link.firstChild.textContent.trim();
+  reportView.querySelector('strong').textContent=title;
+  reportFrame.title=title;
+  reportFrame.src=location.pathname.startsWith('/sound/')&&url.pathname.startsWith('/tech/')?url.pathname:url.href;
+  reportView.hidden=false;
+  phone.classList.add('report-open');
+  reportView.querySelector('button').focus();
+});
+reportView.querySelector('button').onclick=function(){
+  reportView.hidden=true;
+  phone.classList.remove('report-open');
+  reportFrame.removeAttribute('src');
+  lastReportLink?.focus();
+};
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function add(cls,html){var d=document.createElement('div');d.className=cls;d.innerHTML=html;chat.insertBefore(d,chips);chat.scrollTop=chat.scrollHeight;return d;}
 function src(s){return "<span class='src'>"+(s==='openai'?'AI 답변':'LG 안내 기준')+"</span>";}
@@ -530,7 +605,10 @@ function ask(text,fallback){
   fetch('/api/sound-chat',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({scenario:document.body.dataset.scenario,question:text,history:hist.slice(-3)})})
     .then(function(r){return r.json().then(function(j){return [r.ok,j];});})
-    .then(function(x){if(x[0]){wait.innerHTML=esc(x[1].answer)+src(x[1].source);hist.push({q:text,a:x[1].answer});}
+    .then(function(x){if(x[0]){
+        var reply=esc(x[1].answer);
+        wait.innerHTML=(x[1].reason==='표시 코드 안내'?"<div class='code-answer'>"+reply+"</div>":reply)+src(x[1].source);
+        hist.push({q:text,a:x[1].answer});}
       else wait.innerHTML=esc(x[1].error||'답변을 받지 못했어요.');})
     .catch(function(){wait.innerHTML=esc(fallback||'서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.')+src('rule');});
 }
@@ -557,8 +635,8 @@ function bookForm(){
       .then(function(x){if(!x[0]){btn.disabled=false;msg.textContent=x[1].error||'예약 요청을 보내지 못했어요.';return;}
         d.innerHTML='<b>방문 예약 요청을 보냈어요</b><div>'+esc(x[1].preferred_visit_at.replace('T',' '))+' 방문 희망 · 접수 번호 '+esc(x[1].booking_id)
           +'</div><div>센터에서 일정을 확인하고 연락드려요.</div>'
-          +"<a class='rbtn' href='"+esc(x[1].customer_report)+"' target='_blank'>내 리포트 보기<small>예약 내용까지 담았어요</small></a>"
-          +"<a class='rbtn' href='"+esc(x[1].report)+"' target='_blank'>기사님용 리포트<small>방문하실 기사님이 보는 자료</small></a>";
+          +"<a class='rbtn' href='"+esc(x[1].customer_report)+"'>내 리포트 보기<small>예약 내용까지 담았어요</small></a>"
+          +"<a class='rbtn' href='"+esc(x[1].report)+"'>기사님용 리포트<small>방문하실 기사님이 보는 자료</small></a>";
         chat.scrollTop=chat.scrollHeight;})
       .catch(function(){btn.disabled=false;msg.textContent='서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';});
   };
@@ -622,7 +700,10 @@ def preview_html(ctx, session, scenario=""):
             f"<div class='bot'><b>자가조치 안내</b>{self_check_html}</div>"
             "<div class='chips' id='chips'></div></div>"
             "<div class='input'><input id='ask' maxlength='300' placeholder='궁금한 점을 적어 주세요' disabled>"
-            "<button id='send' type='button' disabled>보내기</button></div></div></div>")
+            "<button id='send' type='button' disabled>보내기</button></div>"
+            "<section id='report-view' class='report-view' hidden><header>"
+            "<button type='button'>← 상담</button><strong></strong></header>"
+            "<iframe title='상담 리포트'></iframe></section></div></div>")
     note = ("<div class='note'>시안 미리보기입니다. 알림 문구는 smartcare_server 가 보낸 것입니다. "
             "<b>python sound_chat.py --serve</b>로 열면 OpenAI가 감지 기록과 LG 일반세탁기 소음 안내(lg_noise_guidance.json)의 원인·조치만 근거로 답하고, "
             "키가 없거나 실패하면 같은 안내 문장으로 만든 규칙 답변이 나옵니다. 파일로 직접 열면 규칙 답변만 나옵니다. "

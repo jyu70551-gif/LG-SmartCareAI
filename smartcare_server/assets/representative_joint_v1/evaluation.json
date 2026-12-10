@@ -1,0 +1,261 @@
+{
+  "evaluation": {
+    "train": {
+      "samples": 1520,
+      "argmax_accuracy": 0.9980263157894737,
+      "macro_f1": 0.9986615091355547,
+      "confusion_matrix": [
+        [
+          439,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          192,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          192,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          250,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          192,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          192,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60
+        ]
+      ],
+      "accepted_samples": 1507,
+      "accepted_correct": 1506,
+      "normal_samples": 440,
+      "normal_misclassified_as_event": 0,
+      "per_class_f1": {
+        "normal": 0.996594778660613,
+        "inlet_hiss": 1.0,
+        "unbalance_knock": 1.0,
+        "rattle_buzz": 0.9940357852882704,
+        "coin_hits": 1.0,
+        "snag_squeal": 1.0,
+        "bearing_wear": 1.0
+      }
+    },
+    "validation": {
+      "samples": 540,
+      "argmax_accuracy": 0.9851851851851852,
+      "macro_f1": 0.9890521768490824,
+      "confusion_matrix": [
+        [
+          173,
+          0,
+          1,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          64,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          64,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          1,
+          81,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          64,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          64,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          22
+        ]
+      ],
+      "accepted_samples": 516,
+      "accepted_correct": 512,
+      "normal_samples": 176,
+      "normal_misclassified_as_event": 0,
+      "per_class_f1": {
+        "normal": 0.9801699716713881,
+        "inlet_hiss": 1.0,
+        "unbalance_knock": 0.9846153846153847,
+        "rattle_buzz": 0.9585798816568047,
+        "coin_hits": 1.0,
+        "snag_squeal": 1.0,
+        "bearing_wear": 1.0
+      }
+    },
+    "test": {
+      "samples": 580,
+      "argmax_accuracy": 0.9827586206896551,
+      "macro_f1": 0.9881960893899597,
+      "confusion_matrix": [
+        [
+          194,
+          0,
+          0,
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          64,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          64,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          91,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          63,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          64,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          30
+        ]
+      ],
+      "accepted_samples": 552,
+      "accepted_correct": 545,
+      "normal_samples": 200,
+      "normal_misclassified_as_event": 5,
+      "per_class_f1": {
+        "normal": 0.9773299748110831,
+        "inlet_hiss": 1.0,
+        "unbalance_knock": 1.0,
+        "rattle_buzz": 0.9479166666666666,
+        "coin_hits": 0.9921259842519685,
+        "snag_squeal": 1.0,
+        "bearing_wear": 1.0
+      }
+    }
+  },
+  "selected_epoch": 26,
+  "known_demo_target_only": 8,
+  "known_demo_inputs": 8,
+  "hard_review_correct": 3,
+  "hard_review_hold": 3,
+  "hard_review_wrong": 1,
+  "remaining_error": "Review6: LG rattle reference is selected as metal",
+  "interpretation": "Known-reference development data; not independent washer/fault generalization accuracy."
+}

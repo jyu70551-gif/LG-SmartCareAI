@@ -1,3 +1,0 @@
-# Optional offline PANNs transfer experiments; core server dependencies are separate.
-torchlibrosa==0.1.0
-requests>=2.31,<3
