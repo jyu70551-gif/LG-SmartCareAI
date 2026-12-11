@@ -1,0 +1,1180 @@
+﻿file,group,reliability,window,start_s,state,label,normal,onset,offset,score,would_notify,clip,clip_start_s
+170329_1501.mp3,C_25~50분,낮음(잡음·다른 구조),4,40,급수,snag_squeal,False,0.08,0.16,0.7693,True,clips/01_w0004.wav,30.0
+170329_1501.mp3,C_25~50분,낮음(잡음·다른 구조),27,270,세탁,snag_squeal,False,1.32,1.76,0.9497,False,clips/01_w0027.wav,260.0
+170329_1501.mp3,C_25~50분,낮음(잡음·다른 구조),85,850,세탁,snag_squeal,False,2.92,3.36,0.8608,False,clips/01_w0085.wav,840.0
+170329_1501.mp3,C_25~50분,낮음(잡음·다른 구조),168,1680,탈수,snag_squeal,False,9.12,9.8,0.994,False,clips/01_w0168.wav,1670.0
+170329_1501.mp3,C_25~50분,낮음(잡음·다른 구조),187,1870,탈수,snag_squeal,False,9.16,9.24,0.8468,False,clips/01_w0187.wav,1860.0
+170329_1501.mp3,C_25~50분,낮음(잡음·다른 구조),187,1870,탈수,snag_squeal,False,9.4,9.48,0.8207,False,clips/01_w0187.wav,1860.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),33,330,세탁,coin_hits,False,6.36,6.44,0.7742,True,clips/02_w0033.wav,320.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),34,340,세탁,snag_squeal,False,5.0,5.24,0.911,True,clips/02_w0034.wav,330.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),34,340,세탁,snag_squeal,False,5.64,5.72,0.7361,False,clips/02_w0034.wav,330.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),88,880,세탁,snag_squeal,False,0.0,0.16,0.8641,False,clips/02_w0088.wav,870.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),145,1450,세탁,inlet_hiss,False,0.0,0.32,0.8145,True,clips/02_w0145.wav,1440.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),145,1450,세탁,inlet_hiss,False,3.76,7.24,0.8733,False,clips/02_w0145.wav,1440.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),168,1680,세탁,inlet_hiss,False,0.08,0.64,0.8155,False,clips/02_w0168.wav,1670.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),169,1690,세탁,inlet_hiss,False,0.04,1.72,0.966,False,clips/02_w0169.wav,1680.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),169,1690,세탁,inlet_hiss,False,3.12,4.36,0.7812,False,clips/02_w0169.wav,1680.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),172,1720,세탁,snag_squeal,False,0.2,0.28,0.8815,False,clips/02_w0172.wav,1710.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),195,1950,세탁,snag_squeal,False,0.0,0.2,0.7851,False,clips/02_w0195.wav,1940.0
+170405_1451.mp3,C_25~50분,낮음(잡음·다른 구조),195,1950,세탁,snag_squeal,False,0.6,0.68,0.8943,False,clips/02_w0195.wav,1940.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),62,620,탈수,snag_squeal,False,0.28,0.44,0.8335,True,clips/03_w0062.wav,610.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),89,890,세탁,snag_squeal,False,6.0,6.32,0.8642,False,clips/03_w0089.wav,880.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,세탁,snag_squeal,False,6.32,6.56,0.8025,False,clips/03_w0091.wav,900.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,세탁,snag_squeal,False,6.92,7.0,0.9159,False,clips/03_w0091.wav,900.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,세탁,snag_squeal,False,7.36,7.48,0.7068,False,clips/03_w0091.wav,900.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),168,1680,급수,snag_squeal,False,9.8,10.0,0.9445,False,clips/03_w0168.wav,1670.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),183,1830,탈수,unbalance_knock,False,7.96,8.04,0.7246,True,clips/03_w0183.wav,1820.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),191,1910,탈수,snag_squeal,False,8.4,8.48,0.8862,False,clips/03_w0191.wav,1900.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),193,1930,탈수,snag_squeal,False,5.72,5.8,0.8752,False,clips/03_w0193.wav,1920.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),194,1940,탈수,snag_squeal,False,0.0,0.2,0.8882,False,clips/03_w0194.wav,1930.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),203,2030,세탁,snag_squeal,False,9.84,9.92,0.7379,False,clips/03_w0203.wav,2020.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),221,2210,불림,snag_squeal,False,0.0,0.08,0.8518,False,clips/03_w0221.wav,2200.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),221,2210,불림,snag_squeal,False,0.72,0.88,0.9181,False,clips/03_w0221.wav,2200.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),221,2210,불림,snag_squeal,False,7.8,7.96,0.878,False,clips/03_w0221.wav,2200.0
+170405_2040.mp3,C_25~50분,낮음(잡음·다른 구조),221,2210,불림,snag_squeal,False,9.6,9.72,0.9172,False,clips/03_w0221.wav,2200.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),12,120,탈수,snag_squeal,False,0.0,0.72,0.9092,True,clips/04_w0012.wav,110.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),12,120,탈수,snag_squeal,False,0.96,1.04,0.7423,False,clips/04_w0012.wav,110.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),27,270,급수,snag_squeal,False,7.48,8.72,0.8777,False,clips/04_w0027.wav,260.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),33,330,급수,snag_squeal,False,4.96,5.28,0.7929,False,clips/04_w0033.wav,320.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),33,330,급수,snag_squeal,False,5.4,5.6,0.7635,False,clips/04_w0033.wav,320.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),33,330,급수,snag_squeal,False,5.68,5.76,0.7868,False,clips/04_w0033.wav,320.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),34,340,급수,snag_squeal,False,3.92,7.2,0.9509,False,clips/04_w0034.wav,330.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),34,340,급수,snag_squeal,False,7.4,7.76,0.8086,False,clips/04_w0034.wav,330.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),34,340,급수,snag_squeal,False,7.84,7.96,0.8794,False,clips/04_w0034.wav,330.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),35,350,급수,snag_squeal,False,0.0,0.84,0.9195,False,clips/04_w0035.wav,340.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),35,350,급수,snag_squeal,False,1.0,3.84,0.9904,False,clips/04_w0035.wav,340.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),92,920,세탁,snag_squeal,False,0.0,1.88,0.9443,False,clips/04_w0092.wav,910.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,세탁,snag_squeal,False,3.84,3.92,0.7236,False,clips/04_w0095.wav,940.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,세탁,snag_squeal,False,7.92,8.0,0.8435,False,clips/04_w0095.wav,940.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,세탁,snag_squeal,False,0.0,0.52,0.8377,False,clips/04_w0096.wav,950.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,세탁,snag_squeal,False,0.96,1.92,0.8766,False,clips/04_w0096.wav,950.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,세탁,snag_squeal,False,2.4,2.48,0.8355,False,clips/04_w0096.wav,950.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,세탁,snag_squeal,False,6.24,7.44,0.9391,False,clips/04_w0096.wav,950.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),101,1010,세탁,snag_squeal,False,8.52,8.64,0.7861,False,clips/04_w0101.wav,1000.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),101,1010,세탁,snag_squeal,False,8.76,8.84,0.826,False,clips/04_w0101.wav,1000.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),113,1130,전환:1137.8s 불림→세탁,coin_hits,False,3.28,3.36,0.7675,True,clips/04_w0113.wav,1120.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),113,1130,전환:1137.8s 불림→세탁,coin_hits,False,3.48,3.6,0.896,False,clips/04_w0113.wav,1120.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),140,1400,세탁,inlet_hiss,False,0.0,6.2,0.9942,True,clips/04_w0140.wav,1390.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),142,1420,세탁,inlet_hiss,False,0.0,10.0,0.9921,False,clips/04_w0142.wav,1410.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),143,1430,세탁,inlet_hiss,False,0.0,0.24,0.78,False,clips/04_w0143.wav,1420.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),143,1430,세탁,inlet_hiss,False,9.28,10.0,0.8244,False,clips/04_w0143.wav,1420.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),161,1610,세탁,inlet_hiss,False,0.0,10.0,0.999,False,clips/04_w0161.wav,1600.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),164,1640,급수,inlet_hiss,False,0.0,0.24,0.8667,False,clips/04_w0164.wav,1630.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),164,1640,급수,inlet_hiss,False,0.4,1.04,0.8495,False,clips/04_w0164.wav,1630.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),164,1640,급수,inlet_hiss,False,3.0,3.48,0.8311,False,clips/04_w0164.wav,1630.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),164,1640,급수,inlet_hiss,False,3.8,4.6,0.7743,False,clips/04_w0164.wav,1630.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),164,1640,급수,inlet_hiss,False,4.88,10.0,0.9424,False,clips/04_w0164.wav,1630.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),165,1650,급수,inlet_hiss,False,0.0,10.0,0.994,False,clips/04_w0165.wav,1640.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),166,1660,급수,inlet_hiss,False,0.04,10.0,0.9901,False,clips/04_w0166.wav,1650.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,급수,inlet_hiss,False,0.0,10.0,0.9495,False,clips/04_w0167.wav,1660.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),206,2060,세탁,coin_hits,False,9.8,9.88,0.9154,False,clips/04_w0206.wav,2050.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),210,2100,전환:2105.8s 세탁→불림,snag_squeal,False,0.0,0.28,0.7792,False,clips/04_w0210.wav,2090.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),215,2150,세탁,snag_squeal,False,0.16,0.24,0.8325,False,clips/04_w0215.wav,2140.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),215,2150,세탁,snag_squeal,False,0.4,0.52,0.7712,False,clips/04_w0215.wav,2140.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),217,2170,세탁,snag_squeal,False,7.72,10.0,0.9904,False,clips/04_w0217.wav,2160.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),218,2180,세탁,coin_hits,False,0.88,1.04,0.9979,False,clips/04_w0218.wav,2170.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),219,2190,세탁,snag_squeal,False,0.2,0.4,0.7515,False,clips/04_w0219.wav,2180.0
+170918_0816.mp3,C_25~50분,낮음(잡음·다른 구조),239,2390,탈수,coin_hits,False,0.72,0.8,0.7203,False,clips/04_w0239.wav,2380.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),37,370,탈수,snag_squeal,False,3.28,3.64,0.914,True,clips/05_w0037.wav,360.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),37,370,탈수,snag_squeal,False,3.72,5.16,0.9546,False,clips/05_w0037.wav,360.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),41,410,급수,snag_squeal,False,0.2,0.32,0.8912,False,clips/05_w0041.wav,400.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),44,440,급수,inlet_hiss,False,0.0,10.0,0.9956,True,clips/05_w0044.wav,430.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),45,450,급수,inlet_hiss,False,0.0,10.0,0.9736,False,clips/05_w0045.wav,440.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),53,530,탈수,snag_squeal,False,9.48,9.6,0.8858,False,clips/05_w0053.wav,520.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),62,620,탈수,snag_squeal,False,4.68,5.0,0.9803,False,clips/05_w0062.wav,610.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),90,900,세탁,snag_squeal,False,0.44,1.8,0.9095,False,clips/05_w0090.wav,890.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,세탁,coin_hits,False,4.04,4.2,0.9571,True,clips/05_w0096.wav,950.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,세탁,coin_hits,False,8.64,8.76,0.9384,False,clips/05_w0096.wav,950.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),98,980,세탁,inlet_hiss,False,0.0,0.44,0.885,False,clips/05_w0098.wav,970.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),99,990,세탁,inlet_hiss,False,0.0,10.0,0.9731,False,clips/05_w0099.wav,980.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),172,1720,급수,snag_squeal,False,0.28,0.36,0.7802,False,clips/05_w0172.wav,1710.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),203,2030,불림,coin_hits,False,7.92,8.2,0.9968,False,clips/05_w0203.wav,2020.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),203,2030,불림,coin_hits,False,8.92,9.08,0.9978,False,clips/05_w0203.wav,2020.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),208,2080,세탁,snag_squeal,False,0.04,0.16,0.737,False,clips/05_w0208.wav,2070.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),208,2080,세탁,snag_squeal,False,0.28,0.4,0.7358,False,clips/05_w0208.wav,2070.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),208,2080,세탁,snag_squeal,False,0.64,3.44,0.9646,False,clips/05_w0208.wav,2070.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),230,2300,탈수,snag_squeal,False,1.92,2.0,0.7382,False,clips/05_w0230.wav,2290.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),234,2340,불림,snag_squeal,False,0.0,0.8,0.9975,False,clips/05_w0234.wav,2330.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),234,2340,불림,snag_squeal,False,0.92,1.16,0.8818,False,clips/05_w0234.wav,2330.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),249,2490,세탁,inlet_hiss,False,0.0,10.0,0.999,False,clips/05_w0249.wav,2480.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),287,2870,전환:2875.2s 불림→탈수,bearing_wear,False,6.16,6.28,0.4999,True,clips/05_w0287.wav,2860.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),299,2990,전환:2993.2s 불림→탈수,snag_squeal,False,1.0,1.52,0.973,False,clips/05_w0299.wav,2980.0
+170919_0806.mp3,C_25~50분,낮음(잡음·다른 구조),300,3000,탈수,snag_squeal,False,0.72,0.88,0.9221,False,clips/05_w0300.wav,2990.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),77,770,불림,snag_squeal,False,4.04,4.24,0.8128,True,clips/06_w0077.wav,760.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),77,770,불림,snag_squeal,False,4.36,4.48,0.9507,False,clips/06_w0077.wav,760.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),77,770,불림,snag_squeal,False,6.24,6.68,0.9001,False,clips/06_w0077.wav,760.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),77,770,불림,snag_squeal,False,8.12,8.4,0.9864,False,clips/06_w0077.wav,760.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),77,770,불림,snag_squeal,False,8.88,9.0,0.8837,False,clips/06_w0077.wav,760.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),77,770,불림,snag_squeal,False,9.32,9.44,0.7467,False,clips/06_w0077.wav,760.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),78,780,불림,snag_squeal,False,2.64,2.72,0.7976,False,clips/06_w0078.wav,770.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),78,780,불림,snag_squeal,False,3.32,3.44,0.9057,False,clips/06_w0078.wav,770.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),79,790,전환:796.8s 불림→탈수,snag_squeal,False,6.96,7.08,0.9137,False,clips/06_w0079.wav,780.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),79,790,전환:796.8s 불림→탈수,snag_squeal,False,7.2,7.64,0.8666,False,clips/06_w0079.wav,780.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),79,790,전환:796.8s 불림→탈수,snag_squeal,False,9.44,9.52,0.7274,False,clips/06_w0079.wav,780.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),82,820,전환:826.8s 탈수→불림,snag_squeal,False,0.36,0.44,0.7668,False,clips/06_w0082.wav,810.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),82,820,전환:826.8s 탈수→불림,snag_squeal,False,0.52,0.64,0.7389,False,clips/06_w0082.wav,810.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),82,820,전환:826.8s 탈수→불림,snag_squeal,False,4.12,4.4,0.9269,False,clips/06_w0082.wav,810.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),82,820,전환:826.8s 탈수→불림,snag_squeal,False,6.8,7.28,0.9078,False,clips/06_w0082.wav,810.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),85,850,불림,snag_squeal,False,6.72,8.28,0.9992,False,clips/06_w0085.wav,840.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),86,860,전환:861.2s 불림→세탁,snag_squeal,False,1.04,1.12,0.8578,False,clips/06_w0086.wav,850.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),86,860,전환:861.2s 불림→세탁,snag_squeal,False,9.0,9.4,0.8641,False,clips/06_w0086.wav,850.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),90,900,세탁,snag_squeal,False,1.56,1.96,0.8464,False,clips/06_w0090.wav,890.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),90,900,세탁,snag_squeal,False,2.04,2.36,0.8238,False,clips/06_w0090.wav,890.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),90,900,세탁,snag_squeal,False,5.12,5.64,0.9556,False,clips/06_w0090.wav,890.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),92,920,세탁,snag_squeal,False,4.44,4.52,0.8873,False,clips/06_w0092.wav,910.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),93,930,세탁,snag_squeal,False,8.44,8.6,0.8867,False,clips/06_w0093.wav,920.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),93,930,세탁,snag_squeal,False,8.68,10.0,0.9721,False,clips/06_w0093.wav,920.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),108,1080,세탁,coin_hits,False,6.84,7.0,0.9973,True,clips/06_w0108.wav,1070.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),116,1160,세탁,snag_squeal,False,0.0,0.96,0.9637,False,clips/06_w0116.wav,1150.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),116,1160,세탁,snag_squeal,False,1.08,1.4,0.736,False,clips/06_w0116.wav,1150.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),116,1160,세탁,snag_squeal,False,1.52,1.72,0.7423,False,clips/06_w0116.wav,1150.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),116,1160,세탁,snag_squeal,False,2.04,2.12,0.7675,False,clips/06_w0116.wav,1150.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),116,1160,세탁,snag_squeal,False,2.2,3.04,0.9335,False,clips/06_w0116.wav,1150.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),116,1160,세탁,snag_squeal,False,5.16,6.0,0.9707,False,clips/06_w0116.wav,1150.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),116,1160,세탁,snag_squeal,False,6.08,6.88,0.8644,False,clips/06_w0116.wav,1150.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),130,1300,세탁,snag_squeal,False,9.4,9.48,0.7636,False,clips/06_w0130.wav,1290.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),135,1350,세탁,snag_squeal,False,0.0,0.24,0.9491,False,clips/06_w0135.wav,1340.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),135,1350,세탁,snag_squeal,False,0.48,0.6,0.7648,False,clips/06_w0135.wav,1340.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,탈수,snag_squeal,False,4.56,4.84,0.9009,False,clips/06_w0167.wav,1660.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,탈수,snag_squeal,False,4.92,5.12,0.9775,False,clips/06_w0167.wav,1660.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),170,1700,전환:1700.2s 탈수→불림,snag_squeal,False,1.08,1.92,0.9987,False,clips/06_w0170.wav,1690.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),171,1710,불림,snag_squeal,False,3.72,3.92,0.9668,False,clips/06_w0171.wav,1700.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),173,1730,전환:1733.8s 불림→탈수,snag_squeal,False,0.0,0.08,0.7651,False,clips/06_w0173.wav,1720.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),173,1730,전환:1733.8s 불림→탈수,snag_squeal,False,0.28,2.04,0.9967,False,clips/06_w0173.wav,1720.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),175,1750,탈수,snag_squeal,False,0.84,2.2,0.998,False,clips/06_w0175.wav,1740.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),177,1770,전환:1776.8s 탈수→세탁,snag_squeal,False,8.44,8.92,0.9456,False,clips/06_w0177.wav,1760.0
+180204_0922.mp3,C_25~50분,낮음(잡음·다른 구조),186,1860,불림,bearing_wear,False,0.0,0.12,0.6254,True,clips/06_w0186.wav,1850.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),113,1130,세탁,snag_squeal,False,1.84,2.48,0.9773,True,clips/07_w0113.wav,1120.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),113,1130,세탁,snag_squeal,False,2.6,2.68,0.7913,False,clips/07_w0113.wav,1120.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),191,1910,세탁,bearing_wear,False,2.8,2.96,0.7399,True,clips/07_w0191.wav,1900.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),191,1910,세탁,bearing_wear,False,3.08,4.92,0.9976,False,clips/07_w0191.wav,1900.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),191,1910,세탁,bearing_wear,False,5.24,5.76,0.9836,False,clips/07_w0191.wav,1900.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),191,1910,세탁,bearing_wear,False,6.44,6.84,0.9625,False,clips/07_w0191.wav,1900.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),191,1910,세탁,bearing_wear,False,7.96,8.32,0.9703,False,clips/07_w0191.wav,1900.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),191,1910,세탁,bearing_wear,False,8.36,8.4,0.4077,False,clips/07_w0191.wav,1900.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),253,2530,탈수,snag_squeal,False,8.64,9.48,0.9853,False,clips/07_w0253.wav,2520.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),253,2530,탈수,snag_squeal,False,9.6,10.0,0.8325,False,clips/07_w0253.wav,2520.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),271,2710,급수,inlet_hiss,False,0.0,6.4,0.9543,True,clips/07_w0271.wav,2700.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),271,2710,급수,inlet_hiss,False,6.8,7.96,0.7712,False,clips/07_w0271.wav,2700.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),272,2720,급수,inlet_hiss,False,0.0,0.6,0.8957,False,clips/07_w0272.wav,2710.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),272,2720,급수,inlet_hiss,False,2.6,8.12,0.8864,False,clips/07_w0272.wav,2710.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),273,2730,급수,inlet_hiss,False,0.0,10.0,0.9991,False,clips/07_w0273.wav,2720.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),275,2750,급수,inlet_hiss,False,0.4,0.96,0.7844,False,clips/07_w0275.wav,2740.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),333,3330,탈수,snag_squeal,False,0.64,3.28,0.9995,False,clips/07_w0333.wav,3320.0
+180227_1821.mp3,A_71분(표준20구간),높음(정답 검증),333,3330,탈수,snag_squeal,False,3.4,3.52,0.7057,False,clips/07_w0333.wav,3320.0
+180303_Thick coat2.3kg.mp3,A_71분(표준20구간),높음(정답 검증),66,660,불림,snag_squeal,False,0.84,0.92,0.8904,True,clips/08_w0066.wav,650.0
+180303_Thick coat2.3kg.mp3,A_71분(표준20구간),높음(정답 검증),89,890,세탁,snag_squeal,False,9.8,10.0,0.9905,False,clips/08_w0089.wav,880.0
+180303_Thick coat2.3kg.mp3,A_71분(표준20구간),높음(정답 검증),92,920,세탁,snag_squeal,False,3.68,3.76,0.7938,False,clips/08_w0092.wav,910.0
+180303_Thick coat2.3kg.mp3,A_71분(표준20구간),높음(정답 검증),181,1810,세탁,snag_squeal,False,1.12,1.2,0.8347,False,clips/08_w0181.wav,1800.0
+180303_Thick coat2.3kg.mp3,A_71분(표준20구간),높음(정답 검증),191,1910,세탁,snag_squeal,False,6.68,6.96,0.8249,False,clips/08_w0191.wav,1900.0
+180303_Thick coat2.3kg.mp3,A_71분(표준20구간),높음(정답 검증),196,1960,세탁,snag_squeal,False,9.72,10.0,0.9897,False,clips/08_w0196.wav,1950.0
+180303_Thick coat2.3kg.mp3,A_71분(표준20구간),높음(정답 검증),296,2960,세탁,snag_squeal,False,3.8,3.88,0.8572,False,clips/08_w0296.wav,2950.0
+180303_Thick coat2.3kg.mp3,A_71분(표준20구간),높음(정답 검증),341,3410,탈수,snag_squeal,False,6.68,6.76,0.7799,False,clips/08_w0341.wav,3400.0
+180303_Thick coat2.3kg.mp3,A_71분(표준20구간),높음(정답 검증),385,3850,세탁,snag_squeal,False,5.04,5.12,0.8837,False,clips/08_w0385.wav,3840.0
+180304_underwear1.8kg.mp3,A_71분(표준20구간),높음(정답 검증),2,20,급수,coin_hits,False,2.44,2.8,0.978,True,clips/09_w0002.wav,10.0
+180304_underwear1.8kg.mp3,A_71분(표준20구간),높음(정답 검증),132,1320,불림,unbalance_knock,False,4.72,4.8,0.765,True,clips/09_w0132.wav,1310.0
+180304_underwear1.8kg.mp3,A_71분(표준20구간),높음(정답 검증),132,1320,불림,unbalance_knock,False,5.0,5.36,0.9394,False,clips/09_w0132.wav,1310.0
+180304_underwear1.8kg.mp3,A_71분(표준20구간),높음(정답 검증),215,2150,세탁,snag_squeal,False,0.0,0.52,0.9487,True,clips/09_w0215.wav,2140.0
+180304_underwear1.8kg.mp3,A_71분(표준20구간),높음(정답 검증),306,3060,세탁,snag_squeal,False,0.28,0.36,0.8552,False,clips/09_w0306.wav,3050.0
+180304_underwear1.8kg.mp3,A_71분(표준20구간),높음(정답 검증),325,3250,불림,snag_squeal,False,9.4,9.52,0.7776,False,clips/09_w0325.wav,3240.0
+180304_underwear1.8kg.mp3,A_71분(표준20구간),높음(정답 검증),364,3640,급수,snag_squeal,False,0.0,0.44,0.9542,False,clips/09_w0364.wav,3630.0
+180304_underwear1.8kg.mp3,A_71분(표준20구간),높음(정답 검증),371,3710,세탁,snag_squeal,False,1.8,1.92,0.7447,False,clips/09_w0371.wav,3700.0
+180304_underwear1.8kg.mp3,A_71분(표준20구간),높음(정답 검증),371,3710,세탁,snag_squeal,False,2.16,2.24,0.8054,False,clips/09_w0371.wav,3700.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),2,20,급수,coin_hits,False,6.16,6.32,0.9696,True,clips/10_w0002.wav,10.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),31,310,세탁,snag_squeal,False,5.6,5.68,0.8922,True,clips/10_w0031.wav,300.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),173,1730,세탁,snag_squeal,False,5.12,5.32,0.8077,False,clips/10_w0173.wav,1720.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),200,2000,세탁,snag_squeal,False,5.88,6.52,0.9832,False,clips/10_w0200.wav,1990.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),267,2670,급수,snag_squeal,False,0.44,0.52,0.8557,False,clips/10_w0267.wav,2660.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),267,2670,급수,snag_squeal,False,1.6,2.88,0.9772,False,clips/10_w0267.wav,2660.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),267,2670,급수,snag_squeal,False,3.2,3.56,0.8229,False,clips/10_w0267.wav,2660.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),267,2670,급수,snag_squeal,False,3.72,3.8,0.8258,False,clips/10_w0267.wav,2660.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),345,3450,급수,inlet_hiss,False,0.04,0.52,0.7965,True,clips/10_w0345.wav,3440.0
+180305_quilt cover2.65kg.mp3,A_71분(표준20구간),높음(정답 검증),346,3460,급수,inlet_hiss,False,1.2,4.76,0.7931,False,clips/10_w0346.wav,3450.0
+180306_quilt cover1.3kg.mp3,A_71분(표준20구간),높음(정답 검증),44,440,불림,snag_squeal,False,5.88,5.96,0.8123,True,clips/11_w0044.wav,430.0
+180306_quilt cover1.3kg.mp3,A_71분(표준20구간),높음(정답 검증),92,920,세탁,snag_squeal,False,2.84,3.48,0.9301,False,clips/11_w0092.wav,910.0
+180306_quilt cover1.3kg.mp3,A_71분(표준20구간),높음(정답 검증),93,930,세탁,snag_squeal,False,9.08,9.16,0.9239,False,clips/11_w0093.wav,920.0
+180306_quilt cover1.3kg.mp3,A_71분(표준20구간),높음(정답 검증),99,990,전환:990.8s 세탁→불림,snag_squeal,False,5.76,5.84,0.7522,False,clips/11_w0099.wav,980.0
+180306_quilt cover1.3kg.mp3,A_71분(표준20구간),높음(정답 검증),180,1800,세탁,coin_hits,False,3.92,4.04,0.9853,True,clips/11_w0180.wav,1790.0
+180306_quilt cover1.3kg.mp3,A_71분(표준20구간),높음(정답 검증),308,3080,세탁,snag_squeal,False,0.68,1.12,0.896,False,clips/11_w0308.wav,3070.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),274,2740,급수,inlet_hiss,False,0.0,6.0,0.8873,True,clips/12_w0274.wav,2730.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),274,2740,급수,inlet_hiss,False,6.88,7.8,0.7816,False,clips/12_w0274.wav,2730.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),274,2740,급수,inlet_hiss,False,8.2,8.64,0.7581,False,clips/12_w0274.wav,2730.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),275,2750,급수,inlet_hiss,False,0.04,0.36,0.7816,False,clips/12_w0275.wav,2740.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),275,2750,급수,inlet_hiss,False,1.52,1.76,0.7276,False,clips/12_w0275.wav,2740.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),292,2920,급수,inlet_hiss,False,0.0,6.04,0.9867,False,clips/12_w0292.wav,2910.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),292,2920,급수,inlet_hiss,False,6.64,7.24,0.7652,False,clips/12_w0292.wav,2910.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),292,2920,급수,inlet_hiss,False,8.96,9.72,0.7649,False,clips/12_w0292.wav,2910.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),293,2930,급수,inlet_hiss,False,0.0,6.2,0.99,False,clips/12_w0293.wav,2920.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),350,3500,급수,inlet_hiss,False,0.0,1.72,0.8673,False,clips/12_w0350.wav,3490.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),352,3520,급수,inlet_hiss,False,0.04,1.24,0.9068,False,clips/12_w0352.wav,3510.0
+180309 sheet1kg.mp3,A_71분(표준20구간),높음(정답 검증),352,3520,급수,inlet_hiss,False,3.88,5.32,0.87,False,clips/12_w0352.wav,3510.0
+180311cotton sweater pants2KG.mp3,A_71분(표준20구간),높음(정답 검증),20,200,급수,inlet_hiss,False,0.04,0.24,0.7951,True,clips/13_w0020.wav,190.0
+180311cotton sweater pants2KG.mp3,A_71분(표준20구간),높음(정답 검증),305,3050,세탁,snag_squeal,False,0.4,0.8,0.92,True,clips/13_w0305.wav,3040.0
+180311cotton sweater pants2KG.mp3,A_71분(표준20구간),높음(정답 검증),381,3810,세탁,snag_squeal,False,0.6,1.32,0.9595,False,clips/13_w0381.wav,3800.0
+180311cotton sweater pants2KG.mp3,A_71분(표준20구간),높음(정답 검증),421,4210,탈수,rattle_buzz,False,1.36,1.64,0.9315,True,clips/13_w0421.wav,4200.0
+180313_quilt cover2KG.mp3,A_71분(표준20구간),높음(정답 검증),2,20,급수,coin_hits,False,9.8,10.0,0.8889,True,clips/14_w0002.wav,10.0
+180313_quilt cover2KG.mp3,A_71분(표준20구간),높음(정답 검증),2,20,급수,snag_squeal,False,9.8,9.88,0.8397,True,clips/14_w0002.wav,10.0
+180313_quilt cover2KG.mp3,A_71분(표준20구간),높음(정답 검증),3,30,급수,coin_hits,False,0.16,0.28,0.97,False,clips/14_w0003.wav,20.0
+180313_quilt cover2KG.mp3,A_71분(표준20구간),높음(정답 검증),3,30,급수,coin_hits,False,8.08,8.2,0.9573,False,clips/14_w0003.wav,20.0
+180313_quilt cover2KG.mp3,A_71분(표준20구간),높음(정답 검증),162,1620,세탁,snag_squeal,False,3.76,4.16,0.9563,False,clips/14_w0162.wav,1610.0
+180313_quilt cover2KG.mp3,A_71분(표준20구간),높음(정답 검증),162,1620,세탁,snag_squeal,False,4.24,4.32,0.7559,False,clips/14_w0162.wav,1610.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),3,30,급수,gear_click,True,1.6,2.48,0.9959,False,,
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),26,260,급수,coin_hits,False,6.44,6.52,0.7608,True,clips/15_w0026.wav,250.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),43,430,불림,gear_click,True,7.2,7.76,0.9991,False,,
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),112,1120,불림,rattle_buzz,False,9.2,9.28,0.7514,True,clips/15_w0112.wav,1110.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),132,1320,불림,snag_squeal,False,0.0,0.12,0.9011,True,clips/15_w0132.wav,1310.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),132,1320,불림,snag_squeal,False,4.6,4.68,0.85,False,clips/15_w0132.wav,1310.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),132,1320,불림,snag_squeal,False,8.68,8.76,0.8097,False,clips/15_w0132.wav,1310.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),133,1330,불림,snag_squeal,False,2.6,2.68,0.8784,False,clips/15_w0133.wav,1320.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),133,1330,불림,snag_squeal,False,3.48,3.6,0.9257,False,clips/15_w0133.wav,1320.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),133,1330,불림,snag_squeal,False,4.48,4.56,0.8102,False,clips/15_w0133.wav,1320.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),133,1330,불림,snag_squeal,False,5.48,5.6,0.9504,False,clips/15_w0133.wav,1320.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),134,1340,불림,snag_squeal,False,3.68,3.76,0.8569,False,clips/15_w0134.wav,1330.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),160,1600,세탁,snag_squeal,False,9.8,10.0,0.9684,False,clips/15_w0160.wav,1590.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),161,1610,세탁,snag_squeal,False,2.12,2.24,0.9104,False,clips/15_w0161.wav,1600.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),161,1610,세탁,snag_squeal,False,3.64,3.72,0.9457,False,clips/15_w0161.wav,1600.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),161,1610,세탁,snag_squeal,False,5.88,6.16,0.9977,False,clips/15_w0161.wav,1600.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),161,1610,세탁,snag_squeal,False,7.04,7.12,0.9262,False,clips/15_w0161.wav,1600.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),162,1620,세탁,snag_squeal,False,2.04,2.12,0.8473,False,clips/15_w0162.wav,1610.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),162,1620,세탁,snag_squeal,False,6.76,6.84,0.8226,False,clips/15_w0162.wav,1610.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),162,1620,세탁,snag_squeal,False,9.6,10.0,0.9615,False,clips/15_w0162.wav,1610.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),163,1630,세탁,snag_squeal,False,0.8,0.88,0.9346,False,clips/15_w0163.wav,1620.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),163,1630,세탁,snag_squeal,False,2.72,2.84,0.9665,False,clips/15_w0163.wav,1620.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),163,1630,세탁,snag_squeal,False,2.92,4.28,0.9962,False,clips/15_w0163.wav,1620.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),163,1630,세탁,snag_squeal,False,5.0,5.36,0.9911,False,clips/15_w0163.wav,1620.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),163,1630,세탁,snag_squeal,False,5.44,5.52,0.7081,False,clips/15_w0163.wav,1620.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),163,1630,세탁,snag_squeal,False,5.6,5.68,0.7192,False,clips/15_w0163.wav,1620.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),163,1630,세탁,snag_squeal,False,9.32,9.6,0.9827,False,clips/15_w0163.wav,1620.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),164,1640,세탁,snag_squeal,False,0.8,1.72,0.9886,False,clips/15_w0164.wav,1630.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),164,1640,세탁,snag_squeal,False,1.84,1.96,0.9455,False,clips/15_w0164.wav,1630.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),194,1940,세탁,snag_squeal,False,3.2,3.28,0.8615,False,clips/15_w0194.wav,1930.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),197,1970,세탁,coin_hits,False,6.08,6.28,0.9944,False,clips/15_w0197.wav,1960.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),197,1970,세탁,coin_hits,False,7.32,7.4,0.8316,False,clips/15_w0197.wav,1960.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),197,1970,세탁,snag_squeal,False,8.84,8.92,0.8073,False,clips/15_w0197.wav,1960.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),197,1970,세탁,snag_squeal,False,9.52,9.64,0.9693,False,clips/15_w0197.wav,1960.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),199,1990,세탁,gear_click,True,7.44,7.72,0.9338,False,,
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),203,2030,세탁,snag_squeal,False,0.0,0.12,0.83,False,clips/15_w0203.wav,2020.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),203,2030,세탁,snag_squeal,False,0.2,0.32,0.862,False,clips/15_w0203.wav,2020.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),203,2030,세탁,snag_squeal,False,8.24,8.36,0.9545,False,clips/15_w0203.wav,2020.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),203,2030,세탁,snag_squeal,False,9.8,10.0,0.8286,False,clips/15_w0203.wav,2020.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),204,2040,세탁,snag_squeal,False,4.0,4.36,0.9257,False,clips/15_w0204.wav,2030.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),204,2040,세탁,snag_squeal,False,7.4,7.68,0.9283,False,clips/15_w0204.wav,2030.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),204,2040,세탁,snag_squeal,False,9.32,9.48,0.981,False,clips/15_w0204.wav,2030.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),204,2040,세탁,snag_squeal,False,9.76,10.0,0.7759,False,clips/15_w0204.wav,2030.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),206,2060,세탁,coin_hits,False,1.68,1.88,0.9987,False,clips/15_w0206.wav,2050.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),206,2060,세탁,snag_squeal,False,9.56,10.0,0.9238,False,clips/15_w0206.wav,2050.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),305,3050,세탁,snag_squeal,False,4.28,4.36,0.7885,False,clips/15_w0305.wav,3040.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),305,3050,세탁,snag_squeal,False,5.6,6.04,0.9708,False,clips/15_w0305.wav,3040.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),305,3050,세탁,snag_squeal,False,6.2,6.64,0.913,False,clips/15_w0305.wav,3040.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),305,3050,세탁,snag_squeal,False,6.76,6.88,0.949,False,clips/15_w0305.wav,3040.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),321,3210,탈수,inlet_hiss,False,0.0,0.56,0.8559,True,clips/15_w0321.wav,3200.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),322,3220,탈수,inlet_hiss,False,0.0,8.0,0.9774,False,clips/15_w0322.wav,3210.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),322,3220,탈수,inlet_hiss,False,8.88,9.08,0.7434,False,clips/15_w0322.wav,3210.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),323,3230,탈수,inlet_hiss,False,0.0,10.0,0.9936,False,clips/15_w0323.wav,3220.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),324,3240,탈수,inlet_hiss,False,0.0,0.32,0.8102,False,clips/15_w0324.wav,3230.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),325,3250,탈수,inlet_hiss,False,0.12,0.28,0.7034,False,clips/15_w0325.wav,3240.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),394,3940,탈수,inlet_hiss,False,0.0,2.8,0.8344,False,clips/15_w0394.wav,3930.0
+180316towel quilt2.4KG.mp3,A_71분(표준20구간),높음(정답 검증),394,3940,탈수,inlet_hiss,False,3.4,4.12,0.7671,False,clips/15_w0394.wav,3930.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),76,760,불림,snag_squeal,False,3.36,3.44,0.8839,True,clips/16_w0076.wav,750.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),119,1190,세탁,gear_click,True,8.96,9.56,0.8371,False,,
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),164,1640,세탁,snag_squeal,False,0.0,0.44,0.9223,False,clips/16_w0164.wav,1630.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),164,1640,세탁,snag_squeal,False,0.56,0.64,0.903,False,clips/16_w0164.wav,1630.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),205,2050,세탁,snag_squeal,False,0.0,0.08,0.7766,False,clips/16_w0205.wav,2040.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),225,2250,세탁,snag_squeal,False,0.0,0.16,0.8416,False,clips/16_w0225.wav,2240.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),286,2860,급수,inlet_hiss,False,0.16,2.52,0.9064,True,clips/16_w0286.wav,2850.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),287,2870,급수,inlet_hiss,False,0.0,4.56,0.9487,False,clips/16_w0287.wav,2860.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),287,2870,급수,inlet_hiss,False,5.88,6.16,0.7271,False,clips/16_w0287.wav,2860.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),327,3270,탈수,gear_click,True,7.48,7.84,0.8325,False,,
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),351,3510,급수,inlet_hiss,False,0.0,1.76,0.8507,False,clips/16_w0351.wav,3500.0
+180318_cotton sweater pants1.5KG.mp3,A_71분(표준20구간),높음(정답 검증),378,3780,세탁,snag_squeal,False,0.04,0.12,0.7942,False,clips/16_w0378.wav,3770.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),4,40,세탁,inlet_hiss,False,0.0,10.0,0.9968,True,clips/17_w0004.wav,30.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),11,110,세탁,snag_squeal,False,8.88,8.96,0.8004,True,clips/17_w0011.wav,100.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),11,110,세탁,snag_squeal,False,9.08,9.4,0.8828,False,clips/17_w0011.wav,100.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),19,190,세탁,snag_squeal,False,9.48,10.0,0.9833,False,clips/17_w0019.wav,180.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),31,310,세탁,unbalance_knock,False,3.64,3.72,0.8034,True,clips/17_w0031.wav,300.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),34,340,세탁,snag_squeal,False,7.8,7.92,0.8251,False,clips/17_w0034.wav,330.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),34,340,세탁,snag_squeal,False,8.08,8.92,0.9861,False,clips/17_w0034.wav,330.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),34,340,세탁,snag_squeal,False,9.08,9.24,0.9676,False,clips/17_w0034.wav,330.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),56,560,세탁,coin_hits,False,2.04,2.16,0.9831,True,clips/17_w0056.wav,550.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),56,560,세탁,coin_hits,False,2.28,2.4,0.8181,False,clips/17_w0056.wav,550.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),56,560,세탁,coin_hits,False,2.48,2.6,0.909,False,clips/17_w0056.wav,550.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),62,620,세탁,coin_hits,False,9.52,9.64,0.7989,False,clips/17_w0062.wav,610.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),80,800,세탁,snag_squeal,False,7.28,7.8,0.9193,False,clips/17_w0080.wav,790.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),81,810,세탁,snag_squeal,False,0.0,0.28,0.8691,False,clips/17_w0081.wav,800.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),81,810,세탁,snag_squeal,False,0.64,0.72,0.731,False,clips/17_w0081.wav,800.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),83,830,세탁,unbalance_knock,False,9.92,10.0,0.8679,False,clips/17_w0083.wav,820.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),84,840,세탁,snag_squeal,False,0.0,0.12,0.8084,False,clips/17_w0084.wav,830.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),84,840,세탁,snag_squeal,False,9.48,9.6,0.9026,False,clips/17_w0084.wav,830.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),85,850,세탁,unbalance_knock,False,7.56,8.04,0.9792,False,clips/17_w0085.wav,840.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),85,850,세탁,snag_squeal,False,8.52,8.76,0.9915,False,clips/17_w0085.wav,840.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),85,850,세탁,snag_squeal,False,9.56,10.0,0.9893,False,clips/17_w0085.wav,840.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),86,860,세탁,snag_squeal,False,3.08,3.48,0.8837,False,clips/17_w0086.wav,850.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),100,1000,전환:1001.2s 탈수→세탁,inlet_hiss,False,0.0,10.0,0.901,False,clips/17_w0100.wav,990.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),101,1010,세탁,inlet_hiss,False,0.0,10.0,0.9966,False,clips/17_w0101.wav,1000.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),102,1020,세탁,inlet_hiss,False,0.0,10.0,0.999,False,clips/17_w0102.wav,1010.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),103,1030,세탁,inlet_hiss,False,0.0,10.0,0.9992,False,clips/17_w0103.wav,1020.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),115,1150,급수,inlet_hiss,False,0.0,5.44,0.8978,False,clips/17_w0115.wav,1140.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),115,1150,급수,inlet_hiss,False,5.64,10.0,0.8302,False,clips/17_w0115.wav,1140.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),130,1300,세탁,snag_squeal,False,0.8,2.16,0.9501,False,clips/17_w0130.wav,1290.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),130,1300,세탁,snag_squeal,False,3.16,3.24,0.7431,False,clips/17_w0130.wav,1290.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),142,1420,세탁,snag_squeal,False,0.0,1.0,0.9925,False,clips/17_w0142.wav,1410.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),142,1420,세탁,snag_squeal,False,1.2,1.28,0.7838,False,clips/17_w0142.wav,1410.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),148,1480,세탁,unbalance_knock,False,2.32,2.52,0.7864,False,clips/17_w0148.wav,1470.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),152,1520,세탁,inlet_hiss,False,1.04,10.0,0.9567,False,clips/17_w0152.wav,1510.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),153,1530,세탁,inlet_hiss,False,0.0,3.64,0.9221,False,clips/17_w0153.wav,1520.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),153,1530,세탁,inlet_hiss,False,5.16,5.56,0.7734,False,clips/17_w0153.wav,1520.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),153,1530,세탁,inlet_hiss,False,5.76,9.2,0.8649,False,clips/17_w0153.wav,1520.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),153,1530,세탁,inlet_hiss,False,9.44,10.0,0.7923,False,clips/17_w0153.wav,1520.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),163,1630,세탁,inlet_hiss,False,0.64,1.44,0.7323,False,clips/17_w0163.wav,1620.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),163,1630,세탁,inlet_hiss,False,1.64,1.84,0.7134,False,clips/17_w0163.wav,1620.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),163,1630,세탁,inlet_hiss,False,2.44,2.92,0.7743,False,clips/17_w0163.wav,1620.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),181,1810,세탁,inlet_hiss,False,0.0,6.52,0.9502,False,clips/17_w0181.wav,1800.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),182,1820,세탁,rattle_buzz,False,0.0,0.16,0.8264,True,clips/17_w0182.wav,1810.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),185,1850,불림,snag_squeal,False,1.16,1.24,0.8465,False,clips/17_w0185.wav,1840.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),188,1880,전환:1883.8s 불림→급수,inlet_hiss,False,1.48,1.96,0.7457,False,clips/17_w0188.wav,1870.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),189,1890,급수,inlet_hiss,False,0.0,10.0,0.9816,False,clips/17_w0189.wav,1880.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),190,1900,급수,inlet_hiss,False,0.0,10.0,0.9983,False,clips/17_w0190.wav,1890.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),191,1910,급수,inlet_hiss,False,0.0,10.0,0.9897,False,clips/17_w0191.wav,1900.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),192,1920,급수,inlet_hiss,False,0.0,10.0,0.9855,False,clips/17_w0192.wav,1910.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),193,1930,급수,inlet_hiss,False,0.0,10.0,0.9726,False,clips/17_w0193.wav,1920.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),194,1940,급수,inlet_hiss,False,4.36,5.8,0.7674,False,clips/17_w0194.wav,1930.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),194,1940,급수,inlet_hiss,False,6.0,6.76,0.7377,False,clips/17_w0194.wav,1930.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),222,2220,전환:2228.8s 세탁→탈수,unbalance_knock,False,5.28,5.64,0.9078,False,clips/17_w0222.wav,2210.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),223,2230,탈수,unbalance_knock,False,5.08,5.2,0.7836,False,clips/17_w0223.wav,2220.0
+190921_0914.mp3,C_25~50분,낮음(잡음·다른 구조),238,2380,세탁,inlet_hiss,False,8.64,8.68,0.6773,False,clips/17_w0238.wav,2370.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),58,580,탈수,snag_squeal,False,6.56,6.64,0.7255,True,clips/18_w0058.wav,570.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),66,660,세탁,rattle_buzz,False,0.04,0.2,0.6911,True,clips/18_w0066.wav,650.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),66,660,세탁,rattle_buzz,False,0.36,0.84,0.8843,False,clips/18_w0066.wav,650.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),88,880,세탁,inlet_hiss,False,0.0,10.0,0.9979,True,clips/18_w0088.wav,870.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),89,890,전환:890.8s 세탁→급수,inlet_hiss,False,0.0,10.0,0.9941,False,clips/18_w0089.wav,880.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),90,900,급수,inlet_hiss,False,0.0,10.0,0.9994,False,clips/18_w0090.wav,890.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,급수,inlet_hiss,False,0.0,10.0,0.9804,False,clips/18_w0091.wav,900.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),93,930,급수,inlet_hiss,False,0.0,10.0,0.9686,False,clips/18_w0093.wav,920.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),94,940,급수,inlet_hiss,False,0.0,10.0,0.9854,False,clips/18_w0094.wav,930.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,전환:950.8s 급수→세탁,inlet_hiss,False,0.0,10.0,0.9876,False,clips/18_w0095.wav,940.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,세탁,inlet_hiss,False,0.68,1.0,0.722,False,clips/18_w0096.wav,950.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,세탁,inlet_hiss,False,5.16,8.44,0.8456,False,clips/18_w0096.wav,950.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,세탁,inlet_hiss,False,8.6,10.0,0.8587,False,clips/18_w0096.wav,950.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),106,1060,세탁,snag_squeal,False,0.12,0.64,0.9767,False,clips/18_w0106.wav,1050.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),107,1070,세탁,inlet_hiss,False,0.0,10.0,0.9667,False,clips/18_w0107.wav,1060.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),107,1070,세탁,snag_squeal,False,0.92,1.4,0.9448,False,clips/18_w0107.wav,1060.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),115,1150,급수,rattle_buzz,False,1.68,1.96,0.9713,False,clips/18_w0115.wav,1140.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),116,1160,급수,inlet_hiss,False,0.0,10.0,0.9817,False,clips/18_w0116.wav,1150.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),117,1170,전환:1178.8s 급수→세탁,inlet_hiss,False,0.0,6.6,0.935,False,clips/18_w0117.wav,1160.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),117,1170,전환:1178.8s 급수→세탁,inlet_hiss,False,9.48,10.0,0.8026,False,clips/18_w0117.wav,1160.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),118,1180,세탁,inlet_hiss,False,0.0,10.0,0.9776,False,clips/18_w0118.wav,1170.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),119,1190,세탁,inlet_hiss,False,0.12,1.8,0.8117,False,clips/18_w0119.wav,1180.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),119,1190,세탁,inlet_hiss,False,3.76,4.36,0.7282,False,clips/18_w0119.wav,1180.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),119,1190,세탁,inlet_hiss,False,4.48,9.68,0.853,False,clips/18_w0119.wav,1180.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),120,1200,세탁,inlet_hiss,False,0.0,10.0,0.9934,False,clips/18_w0120.wav,1190.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),121,1210,전환:1211.8s 세탁→급수,inlet_hiss,False,0.0,10.0,0.9957,False,clips/18_w0121.wav,1200.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),122,1220,급수,inlet_hiss,False,0.0,6.6,0.9454,False,clips/18_w0122.wav,1210.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),122,1220,급수,inlet_hiss,False,6.8,7.0,0.7217,False,clips/18_w0122.wav,1210.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),122,1220,급수,inlet_hiss,False,7.96,10.0,0.8501,False,clips/18_w0122.wav,1210.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),123,1230,급수,inlet_hiss,False,0.0,10.0,0.9531,False,clips/18_w0123.wav,1220.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),124,1240,급수,inlet_hiss,False,0.0,10.0,0.9952,False,clips/18_w0124.wav,1230.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),126,1260,전환:1266.2s 급수→세탁,inlet_hiss,False,0.0,4.48,0.9719,False,clips/18_w0126.wav,1250.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),126,1260,전환:1266.2s 급수→세탁,inlet_hiss,False,4.72,6.96,0.773,False,clips/18_w0126.wav,1250.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),126,1260,전환:1266.2s 급수→세탁,inlet_hiss,False,7.0,7.64,0.7318,False,clips/18_w0126.wav,1250.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),126,1260,전환:1266.2s 급수→세탁,inlet_hiss,False,8.36,9.2,0.7764,False,clips/18_w0126.wav,1250.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),127,1270,세탁,inlet_hiss,False,0.16,0.6,0.7661,False,clips/18_w0127.wav,1260.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),127,1270,세탁,inlet_hiss,False,1.32,1.88,0.7538,False,clips/18_w0127.wav,1260.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),127,1270,세탁,inlet_hiss,False,2.24,4.44,0.8312,False,clips/18_w0127.wav,1260.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),131,1310,세탁,inlet_hiss,False,0.0,10.0,0.9517,False,clips/18_w0131.wav,1300.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),132,1320,세탁,inlet_hiss,False,0.0,10.0,0.9389,False,clips/18_w0132.wav,1310.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),133,1330,세탁,inlet_hiss,False,0.0,2.48,0.8839,False,clips/18_w0133.wav,1320.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),133,1330,세탁,inlet_hiss,False,3.28,3.48,0.7188,False,clips/18_w0133.wav,1320.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),133,1330,세탁,inlet_hiss,False,4.4,4.76,0.7209,False,clips/18_w0133.wav,1320.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),133,1330,세탁,inlet_hiss,False,6.68,6.96,0.7574,False,clips/18_w0133.wav,1320.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),133,1330,세탁,rattle_buzz,False,2.64,2.92,0.7099,False,clips/18_w0133.wav,1320.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),133,1330,세탁,rattle_buzz,False,3.56,4.0,0.8891,False,clips/18_w0133.wav,1320.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),140,1400,세탁,coin_hits,False,7.4,7.92,0.996,True,clips/18_w0140.wav,1390.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),140,1400,세탁,coin_hits,False,9.72,10.0,0.9937,False,clips/18_w0140.wav,1390.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),142,1420,세탁,coin_hits,False,9.28,9.36,0.8142,False,clips/18_w0142.wav,1410.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),142,1420,세탁,snag_squeal,False,9.8,10.0,0.8102,False,clips/18_w0142.wav,1410.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),143,1430,세탁,coin_hits,False,4.24,4.36,0.9462,False,clips/18_w0143.wav,1420.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),144,1440,세탁,coin_hits,False,7.36,7.44,0.84,False,clips/18_w0144.wav,1430.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),145,1450,세탁,coin_hits,False,0.76,0.88,0.8873,False,clips/18_w0145.wav,1440.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),145,1450,세탁,snag_squeal,False,5.44,6.56,0.9209,False,clips/18_w0145.wav,1440.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),148,1480,세탁,snag_squeal,False,7.04,8.04,0.9871,False,clips/18_w0148.wav,1470.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),149,1490,세탁,snag_squeal,False,4.96,5.04,0.7816,False,clips/18_w0149.wav,1480.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),150,1500,세탁,snag_squeal,False,8.64,9.44,0.9853,False,clips/18_w0150.wav,1490.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),151,1510,세탁,coin_hits,False,0.0,0.24,0.9903,False,clips/18_w0151.wav,1500.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),151,1510,세탁,coin_hits,False,0.52,0.64,0.9397,False,clips/18_w0151.wav,1500.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),165,1650,탈수,rattle_buzz,False,8.8,10.0,0.9699,False,clips/18_w0165.wav,1640.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),166,1660,탈수,rattle_buzz,False,0.16,0.32,0.7711,False,clips/18_w0166.wav,1650.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),170,1700,탈수,unbalance_knock,False,4.72,4.88,0.8774,True,clips/18_w0170.wav,1690.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),172,1720,탈수,rattle_buzz,False,2.88,3.16,0.8942,False,clips/18_w0172.wav,1710.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),172,1720,탈수,coin_hits,False,9.6,9.92,0.9722,False,clips/18_w0172.wav,1710.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),172,1720,탈수,bearing_wear,False,7.0,7.36,0.7638,True,clips/18_w0172.wav,1710.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),177,1770,세탁,rattle_buzz,False,7.4,7.52,0.8874,False,clips/18_w0177.wav,1760.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),189,1890,탈수,snag_squeal,False,1.0,1.92,0.9334,False,clips/18_w0189.wav,1880.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),189,1890,탈수,snag_squeal,False,2.48,2.76,0.8611,False,clips/18_w0189.wav,1880.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),189,1890,탈수,snag_squeal,False,3.0,3.2,0.8939,False,clips/18_w0189.wav,1880.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),189,1890,탈수,snag_squeal,False,3.52,3.6,0.9116,False,clips/18_w0189.wav,1880.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),192,1920,세탁,coin_hits,False,0.2,0.36,0.9863,False,clips/18_w0192.wav,1910.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),213,2130,급수,inlet_hiss,False,0.0,10.0,0.9666,False,clips/18_w0213.wav,2120.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),214,2140,급수,inlet_hiss,False,4.2,4.4,0.71,False,clips/18_w0214.wav,2130.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),214,2140,급수,inlet_hiss,False,5.24,5.44,0.7323,False,clips/18_w0214.wav,2130.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),231,2310,탈수,snag_squeal,False,9.88,10.0,0.7234,False,clips/18_w0231.wav,2300.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),250,2500,탈수,unbalance_knock,False,2.36,2.4,0.6572,False,clips/18_w0250.wav,2490.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),251,2510,탈수,snag_squeal,False,4.88,5.24,0.8741,False,clips/18_w0251.wav,2500.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),254,2540,탈수,unbalance_knock,False,0.0,0.12,0.9157,False,clips/18_w0254.wav,2530.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),257,2570,전환:2571.2s 탈수→세탁,inlet_hiss,False,3.8,9.64,0.8981,False,clips/18_w0257.wav,2560.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),258,2580,세탁,inlet_hiss,False,0.0,10.0,0.9998,False,clips/18_w0258.wav,2570.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),259,2590,세탁,inlet_hiss,False,0.0,10.0,0.9979,False,clips/18_w0259.wav,2580.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),260,2600,세탁,inlet_hiss,False,0.0,10.0,0.9944,False,clips/18_w0260.wav,2590.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),262,2620,세탁,rattle_buzz,False,0.04,0.32,0.7082,False,clips/18_w0262.wav,2610.0
+190921_1003.mp3,C_25~50분,낮음(잡음·다른 구조),263,2630,세탁,unbalance_knock,False,3.48,4.16,0.9109,False,clips/18_w0263.wav,2620.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),3,30,세탁,unbalance_knock,False,7.76,7.88,0.7569,True,clips/19_w0003.wav,20.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),3,30,세탁,unbalance_knock,False,8.04,9.32,0.9695,False,clips/19_w0003.wav,20.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),10,100,급수,coin_hits,False,9.12,9.68,0.9969,True,clips/19_w0010.wav,90.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),12,120,전환:122.2s 급수→세탁,coin_hits,False,7.72,7.84,0.8607,False,clips/19_w0012.wav,110.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),18,180,급수,inlet_hiss,False,0.04,1.08,0.8366,True,clips/19_w0018.wav,170.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),18,180,급수,inlet_hiss,False,1.48,1.64,0.7152,False,clips/19_w0018.wav,170.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),18,180,급수,inlet_hiss,False,3.68,4.76,0.8152,False,clips/19_w0018.wav,170.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),24,240,세탁,rattle_buzz,False,0.0,0.48,0.9272,True,clips/19_w0024.wav,230.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),27,270,세탁,unbalance_knock,False,3.56,3.76,0.9046,False,clips/19_w0027.wav,260.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),27,270,세탁,unbalance_knock,False,5.44,5.52,0.8223,False,clips/19_w0027.wav,260.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),27,270,세탁,unbalance_knock,False,5.6,5.72,0.8479,False,clips/19_w0027.wav,260.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),31,310,세탁,unbalance_knock,False,1.24,1.32,0.7575,False,clips/19_w0031.wav,300.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),32,320,세탁,unbalance_knock,False,9.32,10.0,0.963,False,clips/19_w0032.wav,310.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),42,420,세탁,rattle_buzz,False,0.08,0.28,0.7331,False,clips/19_w0042.wav,410.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),55,550,세탁,snag_squeal,False,9.28,9.36,0.7921,True,clips/19_w0055.wav,540.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),55,550,세탁,snag_squeal,False,9.44,9.64,0.7695,False,clips/19_w0055.wav,540.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),68,680,전환:689.8s 탈수→세탁,unbalance_knock,False,2.64,3.2,0.981,False,clips/19_w0068.wav,670.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),69,690,세탁,unbalance_knock,False,0.44,0.56,0.8134,False,clips/19_w0069.wav,680.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),69,690,세탁,unbalance_knock,False,0.68,0.76,0.7683,False,clips/19_w0069.wav,680.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),72,720,세탁,unbalance_knock,False,9.84,10.0,0.9184,False,clips/19_w0072.wav,710.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),75,750,세탁,unbalance_knock,False,4.64,4.88,0.848,False,clips/19_w0075.wav,740.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),77,770,세탁,unbalance_knock,False,5.48,5.64,0.7706,False,clips/19_w0077.wav,760.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),80,800,세탁,unbalance_knock,False,1.12,1.48,0.9745,False,clips/19_w0080.wav,790.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),81,810,세탁,inlet_hiss,False,0.0,4.4,0.9113,False,clips/19_w0081.wav,800.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),84,840,탈수,unbalance_knock,False,0.52,0.64,0.7666,False,clips/19_w0084.wav,830.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),85,850,탈수,unbalance_knock,False,5.68,5.76,0.7668,False,clips/19_w0085.wav,840.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,전환:911.8s 탈수→불림,rattle_buzz,False,0.0,0.16,0.8486,False,clips/19_w0091.wav,900.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,전환:911.8s 탈수→불림,rattle_buzz,False,1.0,2.36,0.9689,False,clips/19_w0091.wav,900.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,전환:911.8s 탈수→불림,rattle_buzz,False,2.56,4.84,0.9887,False,clips/19_w0091.wav,900.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,전환:911.8s 탈수→불림,rattle_buzz,False,5.08,5.2,0.7628,False,clips/19_w0091.wav,900.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,탈수,unbalance_knock,False,7.84,7.92,0.7517,False,clips/19_w0095.wav,940.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,탈수,rattle_buzz,False,5.84,6.12,0.8394,False,clips/19_w0095.wav,940.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,탈수,coin_hits,False,2.36,2.56,0.9917,False,clips/19_w0095.wav,940.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,탈수,coin_hits,False,3.0,4.04,0.9988,False,clips/19_w0095.wav,940.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,탈수,coin_hits,False,8.72,8.84,0.8382,False,clips/19_w0095.wav,940.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),101,1010,탈수,unbalance_knock,False,6.24,6.52,0.8737,False,clips/19_w0101.wav,1000.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),104,1040,탈수,coin_hits,False,8.12,8.76,0.9966,False,clips/19_w0104.wav,1030.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),107,1070,세탁,snag_squeal,False,6.16,10.0,0.9972,False,clips/19_w0107.wav,1060.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),108,1080,세탁,snag_squeal,False,1.0,2.6,0.8782,False,clips/19_w0108.wav,1070.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),113,1130,불림,rattle_buzz,False,1.28,1.48,0.8265,False,clips/19_w0113.wav,1120.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),116,1160,세탁,rattle_buzz,False,9.44,9.52,0.6146,False,clips/19_w0116.wav,1150.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),117,1170,세탁,snag_squeal,False,2.96,3.04,0.864,False,clips/19_w0117.wav,1160.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),118,1180,전환:1181.2s 세탁→급수,unbalance_knock,False,0.84,0.92,0.7795,False,clips/19_w0118.wav,1170.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),120,1200,급수,unbalance_knock,False,2.04,2.92,0.9883,False,clips/19_w0120.wav,1190.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),121,1210,급수,rattle_buzz,False,1.76,1.84,0.6522,False,clips/19_w0121.wav,1200.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),122,1220,급수,unbalance_knock,False,0.0,0.08,0.9275,False,clips/19_w0122.wav,1210.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),135,1350,탈수,unbalance_knock,False,5.28,5.96,0.9884,False,clips/19_w0135.wav,1340.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),136,1360,탈수,snag_squeal,False,7.92,8.04,0.9017,False,clips/19_w0136.wav,1350.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),139,1390,세탁,unbalance_knock,False,1.52,1.88,0.9651,False,clips/19_w0139.wav,1380.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),145,1450,탈수,rattle_buzz,False,0.16,0.56,0.8432,False,clips/19_w0145.wav,1440.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,탈수,unbalance_knock,False,2.08,2.28,0.8648,False,clips/19_w0146.wav,1450.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),147,1470,탈수,coin_hits,False,9.36,10.0,0.9973,False,clips/19_w0147.wav,1460.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),147,1470,탈수,bearing_wear,False,9.84,9.92,0.5853,True,clips/19_w0147.wav,1460.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,탈수,unbalance_knock,False,1.36,1.48,0.7972,False,clips/19_w0167.wav,1660.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),169,1690,탈수,unbalance_knock,False,8.76,9.0,0.9355,False,clips/19_w0169.wav,1680.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),172,1720,탈수,unbalance_knock,False,3.24,3.4,0.8312,False,clips/19_w0172.wav,1710.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),176,1760,탈수,unbalance_knock,False,0.0,0.64,0.8999,False,clips/19_w0176.wav,1750.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),178,1780,세탁,coin_hits,False,4.52,5.2,0.9859,False,clips/19_w0178.wav,1770.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),179,1790,세탁,coin_hits,False,3.12,3.4,0.9888,False,clips/19_w0179.wav,1780.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),180,1800,전환:1804.2s 세탁→탈수,coin_hits,False,9.76,10.0,0.9283,False,clips/19_w0180.wav,1790.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),182,1820,탈수,unbalance_knock,False,5.52,5.84,0.8581,False,clips/19_w0182.wav,1810.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),201,2010,전환:2013.8s 세탁→급수,inlet_hiss,False,0.36,0.8,0.7439,False,clips/19_w0201.wav,2000.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),202,2020,급수,inlet_hiss,False,3.08,3.32,0.727,False,clips/19_w0202.wav,2010.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),202,2020,급수,inlet_hiss,False,4.56,4.96,0.7289,False,clips/19_w0202.wav,2010.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),202,2020,급수,inlet_hiss,False,5.16,5.4,0.7218,False,clips/19_w0202.wav,2010.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),211,2110,급수,inlet_hiss,False,0.0,10.0,0.9777,False,clips/19_w0211.wav,2100.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),213,2130,급수,inlet_hiss,False,2.68,3.56,0.729,False,clips/19_w0213.wav,2120.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),213,2130,급수,inlet_hiss,False,4.08,4.2,0.7001,False,clips/19_w0213.wav,2120.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),214,2140,급수,inlet_hiss,False,4.76,5.92,0.8383,False,clips/19_w0214.wav,2130.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),221,2210,세탁,snag_squeal,False,0.12,0.2,0.8285,False,clips/19_w0221.wav,2200.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),223,2230,세탁,coin_hits,False,6.8,6.96,0.9789,False,clips/19_w0223.wav,2220.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),223,2230,세탁,coin_hits,False,7.2,7.28,0.9065,False,clips/19_w0223.wav,2220.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),223,2230,세탁,coin_hits,False,8.64,8.8,0.995,False,clips/19_w0223.wav,2220.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),228,2280,세탁,unbalance_knock,False,1.32,1.4,0.917,False,clips/19_w0228.wav,2270.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),228,2280,세탁,unbalance_knock,False,1.52,1.6,0.7696,False,clips/19_w0228.wav,2270.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),228,2280,세탁,unbalance_knock,False,2.6,2.84,0.8391,False,clips/19_w0228.wav,2270.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),228,2280,세탁,unbalance_knock,False,2.92,3.12,0.7646,False,clips/19_w0228.wav,2270.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),228,2280,세탁,unbalance_knock,False,3.2,3.28,0.7325,False,clips/19_w0228.wav,2270.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),231,2310,세탁,rattle_buzz,False,9.12,9.28,0.7798,False,clips/19_w0231.wav,2300.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),231,2310,세탁,snag_squeal,False,9.0,9.08,0.8491,False,clips/19_w0231.wav,2300.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),247,2470,세탁,snag_squeal,False,6.6,6.8,0.9742,False,clips/19_w0247.wav,2460.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),247,2470,세탁,snag_squeal,False,9.4,9.72,0.968,False,clips/19_w0247.wav,2460.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),247,2470,세탁,snag_squeal,False,9.8,10.0,0.9086,False,clips/19_w0247.wav,2460.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),248,2480,세탁,coin_hits,False,0.0,0.16,0.9484,False,clips/19_w0248.wav,2470.0
+190921_1048.mp3,C_25~50분,낮음(잡음·다른 구조),248,2480,세탁,snag_squeal,False,8.92,9.0,0.8078,False,clips/19_w0248.wav,2470.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),29,290,전환:291.2s 탈수→세탁,coin_hits,False,7.56,7.76,0.9806,True,clips/20_w0029.wav,280.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),50,500,세탁,snag_squeal,False,4.32,4.4,0.7742,True,clips/20_w0050.wav,490.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),55,550,세탁,snag_squeal,False,7.6,7.68,0.7233,False,clips/20_w0055.wav,540.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),55,550,세탁,snag_squeal,False,9.56,10.0,0.8866,False,clips/20_w0055.wav,540.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),59,590,세탁,snag_squeal,False,4.52,4.64,0.8763,False,clips/20_w0059.wav,580.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),72,720,세탁,snag_squeal,False,4.04,4.44,0.8676,False,clips/20_w0072.wav,710.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),83,830,탈수,rattle_buzz,False,3.88,10.0,0.9998,True,clips/20_w0083.wav,820.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),84,840,탈수,rattle_buzz,False,0.0,5.96,1.0,False,clips/20_w0084.wav,830.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),84,840,탈수,rattle_buzz,False,6.12,6.32,0.7753,False,clips/20_w0084.wav,830.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),86,860,탈수,unbalance_knock,False,0.0,0.08,0.8382,True,clips/20_w0086.wav,850.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),110,1100,세탁,snag_squeal,False,7.32,7.44,0.8685,False,clips/20_w0110.wav,1090.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),138,1380,탈수,snag_squeal,False,7.76,7.84,0.7868,False,clips/20_w0138.wav,1370.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),194,1940,탈수,inlet_hiss,False,7.92,9.08,0.7972,True,clips/20_w0194.wav,1930.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),225,2250,탈수,snag_squeal,False,9.36,10.0,0.9184,False,clips/20_w0225.wav,2240.0
+190923_1936.mp3,C_25~50분,낮음(잡음·다른 구조),281,2810,세탁,unbalance_knock,False,0.0,0.08,0.735,False,clips/20_w0281.wav,2800.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),2,20,세탁,inlet_hiss,False,4.08,4.92,0.7685,True,clips/21_w0002.wav,10.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),2,20,세탁,inlet_hiss,False,5.52,5.64,0.6966,False,clips/21_w0002.wav,10.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),4,40,급수,inlet_hiss,False,0.48,0.72,0.7743,False,clips/21_w0004.wav,30.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),4,40,급수,inlet_hiss,False,1.08,1.44,0.7177,False,clips/21_w0004.wav,30.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),5,50,급수,inlet_hiss,False,0.0,8.6,0.9014,False,clips/21_w0005.wav,40.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),10,100,급수,inlet_hiss,False,3.16,5.12,0.8051,False,clips/21_w0010.wav,90.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),10,100,급수,inlet_hiss,False,7.04,7.12,0.7138,False,clips/21_w0010.wav,90.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),11,110,급수,inlet_hiss,False,0.0,6.56,0.8347,False,clips/21_w0011.wav,100.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),11,110,급수,inlet_hiss,False,9.56,9.64,0.7011,False,clips/21_w0011.wav,100.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),99,990,세탁,inlet_hiss,False,1.2,10.0,0.9427,False,clips/21_w0099.wav,980.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),100,1000,세탁,inlet_hiss,False,0.32,1.2,0.7689,False,clips/21_w0100.wav,990.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),100,1000,세탁,inlet_hiss,False,2.36,2.76,0.7487,False,clips/21_w0100.wav,990.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),108,1080,불림,snag_squeal,False,6.12,6.56,0.9406,True,clips/21_w0108.wav,1070.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),225,2250,세탁,coin_hits,False,9.4,9.48,0.8751,True,clips/21_w0225.wav,2240.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),232,2320,세탁,snag_squeal,False,9.24,9.36,0.8277,False,clips/21_w0232.wav,2310.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),232,2320,세탁,snag_squeal,False,9.64,10.0,0.8659,False,clips/21_w0232.wav,2310.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),233,2330,세탁,snag_squeal,False,0.0,0.12,0.8349,False,clips/21_w0233.wav,2320.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),234,2340,세탁,snag_squeal,False,0.0,0.32,0.846,False,clips/21_w0234.wav,2330.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),236,2360,세탁,snag_squeal,False,0.16,0.28,0.9238,False,clips/21_w0236.wav,2350.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),243,2430,세탁,inlet_hiss,False,0.28,5.48,0.8297,False,clips/21_w0243.wav,2420.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),243,2430,세탁,inlet_hiss,False,9.12,9.56,0.8197,False,clips/21_w0243.wav,2420.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),258,2580,탈수,snag_squeal,False,7.68,7.8,0.8795,False,clips/21_w0258.wav,2570.0
+190923_2030.mp3,C_25~50분,낮음(잡음·다른 구조),267,2670,세탁,unbalance_knock,False,0.0,0.08,0.7929,True,clips/21_w0267.wav,2660.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),58,580,급수,coin_hits,False,4.36,4.44,0.8427,True,clips/22_w0058.wav,570.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),59,590,급수,snag_squeal,False,1.68,2.28,0.8713,True,clips/22_w0059.wav,580.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),59,590,급수,snag_squeal,False,4.16,4.32,0.7892,False,clips/22_w0059.wav,580.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),59,590,급수,bearing_wear,False,4.64,4.76,0.4923,True,clips/22_w0059.wav,580.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),59,590,급수,bearing_wear,False,6.0,6.04,0.4792,False,clips/22_w0059.wav,580.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),60,600,전환:608.8s 급수→세탁,coin_hits,False,4.08,4.2,0.9042,False,clips/22_w0060.wav,590.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),85,850,탈수,snag_squeal,False,0.12,0.24,0.9465,False,clips/22_w0085.wav,840.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),85,850,탈수,snag_squeal,False,1.28,1.36,0.8657,False,clips/22_w0085.wav,840.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),90,900,탈수,unbalance_knock,False,0.0,0.28,0.8196,True,clips/22_w0090.wav,890.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,세탁,snag_squeal,False,1.36,1.44,0.817,False,clips/22_w0095.wav,940.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,세탁,snag_squeal,False,1.92,3.28,0.8269,False,clips/22_w0095.wav,940.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),104,1040,세탁,inlet_hiss,False,2.8,3.6,0.8014,True,clips/22_w0104.wav,1030.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),105,1050,세탁,inlet_hiss,False,0.0,2.0,0.8053,False,clips/22_w0105.wav,1040.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),105,1050,세탁,inlet_hiss,False,2.36,5.2,0.8379,False,clips/22_w0105.wav,1040.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),105,1050,세탁,inlet_hiss,False,5.44,7.76,0.8285,False,clips/22_w0105.wav,1040.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),105,1050,세탁,inlet_hiss,False,8.72,9.24,0.7432,False,clips/22_w0105.wav,1040.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),106,1060,세탁,inlet_hiss,False,0.0,10.0,0.9954,False,clips/22_w0106.wav,1050.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),110,1100,급수,inlet_hiss,False,0.0,1.96,0.8219,False,clips/22_w0110.wav,1090.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),110,1100,급수,inlet_hiss,False,2.52,2.64,0.7138,False,clips/22_w0110.wav,1090.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),114,1140,급수,coin_hits,False,8.8,8.92,0.9038,False,clips/22_w0114.wav,1130.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),118,1180,세탁,rattle_buzz,False,4.84,5.08,0.8784,True,clips/22_w0118.wav,1170.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),119,1190,세탁,snag_squeal,False,7.8,7.92,0.7728,False,clips/22_w0119.wav,1180.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),138,1380,세탁,bearing_wear,False,8.24,8.32,0.5022,False,clips/22_w0138.wav,1370.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),138,1380,세탁,bearing_wear,False,9.64,10.0,0.8798,False,clips/22_w0138.wav,1370.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),139,1390,세탁,bearing_wear,False,0.04,0.08,0.4763,False,clips/22_w0139.wav,1380.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),140,1400,세탁,coin_hits,False,3.56,3.64,0.7056,False,clips/22_w0140.wav,1390.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,세탁,coin_hits,False,7.32,7.4,0.7767,False,clips/22_w0146.wav,1450.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,세탁,coin_hits,False,8.96,9.04,0.889,False,clips/22_w0146.wav,1450.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,세탁,coin_hits,False,9.16,9.32,0.8099,False,clips/22_w0146.wav,1450.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,세탁,coin_hits,False,9.4,9.56,0.9667,False,clips/22_w0146.wav,1450.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,세탁,snag_squeal,False,0.72,0.8,0.7206,False,clips/22_w0146.wav,1450.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,세탁,snag_squeal,False,4.04,4.28,0.8406,False,clips/22_w0146.wav,1450.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,세탁,snag_squeal,False,4.84,6.84,0.9981,False,clips/22_w0146.wav,1450.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,세탁,snag_squeal,False,6.92,7.32,0.8651,False,clips/22_w0146.wav,1450.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),146,1460,세탁,snag_squeal,False,8.88,9.24,0.8052,False,clips/22_w0146.wav,1450.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),147,1470,세탁,snag_squeal,False,9.24,9.32,0.8051,False,clips/22_w0147.wav,1460.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),147,1470,세탁,snag_squeal,False,9.88,10.0,0.8041,False,clips/22_w0147.wav,1460.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),148,1480,세탁,snag_squeal,False,1.96,2.12,0.9321,False,clips/22_w0148.wav,1470.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),148,1480,세탁,snag_squeal,False,6.56,8.0,0.989,False,clips/22_w0148.wav,1470.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),148,1480,세탁,snag_squeal,False,9.8,10.0,0.9497,False,clips/22_w0148.wav,1470.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),149,1490,세탁,coin_hits,False,7.04,7.24,0.9942,False,clips/22_w0149.wav,1480.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),149,1490,세탁,coin_hits,False,7.52,7.68,0.9975,False,clips/22_w0149.wav,1480.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),161,1610,탈수,snag_squeal,False,9.84,9.92,0.848,False,clips/22_w0161.wav,1600.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),162,1620,탈수,rattle_buzz,False,0.08,0.24,0.8148,False,clips/22_w0162.wav,1610.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),174,1740,탈수,bearing_wear,False,5.04,5.36,0.8916,False,clips/22_w0174.wav,1730.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),202,2020,탈수,snag_squeal,False,0.96,1.04,0.9203,False,clips/22_w0202.wav,2010.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),202,2020,탈수,snag_squeal,False,9.16,9.28,0.9058,False,clips/22_w0202.wav,2010.0
+191016_1928.mp3,C_25~50분,낮음(잡음·다른 구조),203,2030,탈수,snag_squeal,False,0.88,0.96,0.8426,False,clips/22_w0203.wav,2020.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),1,10,세탁,inlet_hiss,False,1.12,5.64,0.8589,True,clips/23_w0001.wav,0.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),2,20,세탁,inlet_hiss,False,0.0,10.0,0.9523,False,clips/23_w0002.wav,10.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),45,450,전환:450.2s 탈수→불림,snag_squeal,False,1.36,1.44,0.8776,True,clips/23_w0045.wav,440.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),53,530,불림,rattle_buzz,False,2.04,4.16,0.9805,True,clips/23_w0053.wav,520.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),74,740,탈수,unbalance_knock,False,0.24,0.36,0.8013,True,clips/23_w0074.wav,730.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),75,750,탈수,unbalance_knock,False,0.36,1.6,0.9931,False,clips/23_w0075.wav,740.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),76,760,탈수,bearing_wear,False,0.68,0.96,0.6559,True,clips/23_w0076.wav,750.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),76,760,탈수,bearing_wear,False,1.08,1.44,0.8938,False,clips/23_w0076.wav,750.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),78,780,탈수,snag_squeal,False,2.04,2.2,0.9056,False,clips/23_w0078.wav,770.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),78,780,탈수,snag_squeal,False,7.28,7.4,0.9542,False,clips/23_w0078.wav,770.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),78,780,탈수,snag_squeal,False,9.0,9.08,0.7229,False,clips/23_w0078.wav,770.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,탈수,snag_squeal,False,0.0,0.6,0.9464,False,clips/23_w0091.wav,900.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,탈수,snag_squeal,False,0.96,1.64,0.8919,False,clips/23_w0091.wav,900.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),91,910,탈수,snag_squeal,False,9.92,10.0,0.7566,False,clips/23_w0091.wav,900.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,탈수,snag_squeal,False,0.0,0.64,0.8167,False,clips/23_w0095.wav,940.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,탈수,snag_squeal,False,0.84,1.48,0.9769,False,clips/23_w0095.wav,940.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),95,950,탈수,snag_squeal,False,8.28,8.36,0.7865,False,clips/23_w0095.wav,940.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),106,1060,급수,inlet_hiss,False,0.0,10.0,0.9953,False,clips/23_w0106.wav,1050.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),107,1070,급수,inlet_hiss,False,0.0,10.0,0.9687,False,clips/23_w0107.wav,1060.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),110,1100,급수,inlet_hiss,False,0.0,9.16,0.9311,False,clips/23_w0110.wav,1090.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),111,1110,급수,inlet_hiss,False,5.24,10.0,0.94,False,clips/23_w0111.wav,1100.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),112,1120,급수,inlet_hiss,False,7.52,10.0,0.8497,False,clips/23_w0112.wav,1110.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),113,1130,급수,inlet_hiss,False,0.0,10.0,0.9509,False,clips/23_w0113.wav,1120.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),125,1250,전환:1257.2s 급수→세탁,inlet_hiss,False,0.2,0.52,0.7177,False,clips/23_w0125.wav,1240.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),126,1260,세탁,rattle_buzz,False,1.6,2.2,0.977,False,clips/23_w0126.wav,1250.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),127,1270,세탁,inlet_hiss,False,0.08,0.88,0.7859,False,clips/23_w0127.wav,1260.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),149,1490,세탁,rattle_buzz,False,4.0,5.52,0.9938,False,clips/23_w0149.wav,1480.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),149,1490,세탁,rattle_buzz,False,6.72,7.76,0.9726,False,clips/23_w0149.wav,1480.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),149,1490,세탁,rattle_buzz,False,9.6,9.68,0.6831,False,clips/23_w0149.wav,1480.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),154,1540,세탁,unbalance_knock,False,9.56,10.0,0.9968,False,clips/23_w0154.wav,1530.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),164,1640,전환:1644.2s 탈수→세탁,rattle_buzz,False,9.8,9.96,0.7491,False,clips/23_w0164.wav,1630.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),165,1650,세탁,rattle_buzz,False,0.0,3.96,1.0,False,clips/23_w0165.wav,1640.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),170,1700,탈수,snag_squeal,False,7.44,7.56,0.9286,False,clips/23_w0170.wav,1690.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),171,1710,탈수,snag_squeal,False,2.44,2.52,0.9249,False,clips/23_w0171.wav,1700.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),174,1740,탈수,coin_hits,False,2.56,2.68,0.8889,True,clips/23_w0174.wav,1730.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),178,1780,탈수,snag_squeal,False,4.28,4.36,0.8976,False,clips/23_w0178.wav,1770.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),179,1790,탈수,snag_squeal,False,6.44,6.52,0.868,False,clips/23_w0179.wav,1780.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),195,1950,세탁,snag_squeal,False,0.28,0.64,0.9198,False,clips/23_w0195.wav,1940.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),195,1950,세탁,snag_squeal,False,0.8,0.88,0.764,False,clips/23_w0195.wav,1940.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),195,1950,세탁,snag_squeal,False,2.68,3.0,0.7849,False,clips/23_w0195.wav,1940.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),195,1950,세탁,snag_squeal,False,3.24,3.64,0.8005,False,clips/23_w0195.wav,1940.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),195,1950,세탁,snag_squeal,False,4.44,4.6,0.7672,False,clips/23_w0195.wav,1940.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),201,2010,전환:2012.2s 세탁→탈수,snag_squeal,False,1.36,1.44,0.835,False,clips/23_w0201.wav,2000.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),202,2020,탈수,snag_squeal,False,5.04,5.36,0.9131,False,clips/23_w0202.wav,2010.0
+191016_2011.mp3,C_25~50분,낮음(잡음·다른 구조),203,2030,탈수,snag_squeal,False,8.44,8.52,0.9043,False,clips/23_w0203.wav,2020.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),5,50,급수,inlet_hiss,False,0.0,10.0,0.9749,True,clips/24_w0005.wav,40.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),25,250,전환:253.2s 급수→세탁,rattle_buzz,False,6.84,7.24,0.9196,True,clips/24_w0025.wav,240.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),25,250,전환:253.2s 급수→세탁,rattle_buzz,False,7.4,8.76,0.9974,False,clips/24_w0025.wav,240.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),25,250,전환:253.2s 급수→세탁,rattle_buzz,False,8.84,8.96,0.6855,False,clips/24_w0025.wav,240.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),32,320,세탁,snag_squeal,False,0.08,0.16,0.8076,True,clips/24_w0032.wav,310.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),32,320,세탁,snag_squeal,False,2.64,2.72,0.8931,False,clips/24_w0032.wav,310.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),32,320,세탁,snag_squeal,False,3.04,3.36,0.8775,False,clips/24_w0032.wav,310.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),38,380,세탁,snag_squeal,False,9.68,10.0,0.8846,False,clips/24_w0038.wav,370.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),51,510,불림,snag_squeal,False,9.16,9.24,0.8724,False,clips/24_w0051.wav,500.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),53,530,불림,snag_squeal,False,6.96,7.08,0.7712,False,clips/24_w0053.wav,520.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),53,530,불림,snag_squeal,False,8.8,8.92,0.9351,False,clips/24_w0053.wav,520.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),53,530,불림,snag_squeal,False,9.44,9.52,0.9082,False,clips/24_w0053.wav,520.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),58,580,전환:585.2s 불림→탈수,coin_hits,False,8.76,8.96,0.839,True,clips/24_w0058.wav,570.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),58,580,전환:585.2s 불림→탈수,bearing_wear,False,7.52,7.96,0.9627,True,clips/24_w0058.wav,570.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),58,580,전환:585.2s 불림→탈수,bearing_wear,False,8.32,9.16,0.9876,False,clips/24_w0058.wav,570.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),69,690,탈수,unbalance_knock,False,5.6,5.72,0.7987,True,clips/24_w0069.wav,680.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),75,750,탈수,unbalance_knock,False,0.0,1.2,0.9573,False,clips/24_w0075.wav,740.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),84,840,탈수,snag_squeal,False,9.56,9.76,0.9299,False,clips/24_w0084.wav,830.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),88,880,탈수,snag_squeal,False,1.52,1.6,0.9196,False,clips/24_w0088.wav,870.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),90,900,탈수,snag_squeal,False,2.64,2.72,0.8847,False,clips/24_w0090.wav,890.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),90,900,탈수,snag_squeal,False,3.0,3.12,0.936,False,clips/24_w0090.wav,890.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),92,920,전환:920.2s 탈수→세탁,snag_squeal,False,3.16,3.24,0.745,False,clips/24_w0092.wav,910.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),96,960,전환:963.2s 세탁→탈수,snag_squeal,False,3.56,3.68,0.9572,False,clips/24_w0096.wav,950.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),119,1190,급수,snag_squeal,False,9.84,10.0,0.8158,False,clips/24_w0119.wav,1180.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),179,1790,탈수,snag_squeal,False,8.24,8.32,0.7348,False,clips/24_w0179.wav,1780.0
+191016_2053.mp3,C_25~50분,낮음(잡음·다른 구조),180,1800,탈수,snag_squeal,False,0.08,0.16,0.866,False,clips/24_w0180.wav,1790.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),24,240,급수,unbalance_knock,False,8.88,9.52,0.9866,True,clips/25_w0024.wav,230.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),25,250,전환:259.8s 급수→세탁,rattle_buzz,False,2.24,2.56,0.9746,True,clips/25_w0025.wav,240.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),26,260,세탁,rattle_buzz,False,7.48,7.64,0.9175,False,clips/25_w0026.wav,250.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),29,290,세탁,snag_squeal,False,9.72,9.8,0.8092,True,clips/25_w0029.wav,280.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),33,330,세탁,bearing_wear,False,4.92,5.16,0.7771,True,clips/25_w0033.wav,320.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),33,330,세탁,bearing_wear,False,5.28,5.32,0.4358,False,clips/25_w0033.wav,320.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),35,350,세탁,snag_squeal,False,9.72,9.84,0.9248,False,clips/25_w0035.wav,340.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),39,390,세탁,snag_squeal,False,7.32,7.4,0.768,False,clips/25_w0039.wav,380.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),41,410,세탁,snag_squeal,False,7.2,7.28,0.7855,False,clips/25_w0041.wav,400.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),63,630,세탁,snag_squeal,False,1.36,1.48,0.9384,False,clips/25_w0063.wav,620.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),63,630,세탁,snag_squeal,False,1.96,2.16,0.9797,False,clips/25_w0063.wav,620.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),79,790,탈수,snag_squeal,False,1.44,1.52,0.7276,False,clips/25_w0079.wav,780.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),79,790,탈수,snag_squeal,False,1.96,2.08,0.9336,False,clips/25_w0079.wav,780.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),79,790,탈수,snag_squeal,False,2.24,2.32,0.7184,False,clips/25_w0079.wav,780.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),98,980,불림,snag_squeal,False,3.96,4.04,0.8972,False,clips/25_w0098.wav,970.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),109,1090,세탁,coin_hits,False,1.2,1.32,0.8105,True,clips/25_w0109.wav,1080.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),109,1090,세탁,coin_hits,False,9.88,10.0,0.9383,False,clips/25_w0109.wav,1080.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),114,1140,급수,snag_squeal,False,0.0,0.2,0.8376,False,clips/25_w0114.wav,1130.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),114,1140,급수,snag_squeal,False,1.16,1.28,0.7976,False,clips/25_w0114.wav,1130.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),123,1230,급수,rattle_buzz,False,4.36,4.44,0.7553,False,clips/25_w0123.wav,1220.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),140,1400,세탁,coin_hits,False,0.04,0.12,0.7619,False,clips/25_w0140.wav,1390.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),140,1400,세탁,coin_hits,False,0.88,1.04,0.9717,False,clips/25_w0140.wav,1390.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),151,1510,세탁,snag_squeal,False,6.48,6.56,0.8324,False,clips/25_w0151.wav,1500.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),151,1510,세탁,snag_squeal,False,6.72,7.28,0.9231,False,clips/25_w0151.wav,1500.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),155,1550,세탁,coin_hits,False,8.08,8.24,0.982,False,clips/25_w0155.wav,1540.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),157,1570,세탁,coin_hits,False,5.24,5.32,0.7981,False,clips/25_w0157.wav,1560.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),157,1570,세탁,coin_hits,False,6.32,6.48,0.9894,False,clips/25_w0157.wav,1560.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),159,1590,전환:1595.8s 세탁→급수,coin_hits,False,1.92,2.12,0.9672,False,clips/25_w0159.wav,1580.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),159,1590,전환:1595.8s 세탁→급수,coin_hits,False,3.04,3.48,0.9943,False,clips/25_w0159.wav,1580.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),161,1610,급수,coin_hits,False,8.04,8.2,0.926,False,clips/25_w0161.wav,1600.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),164,1640,탈수,coin_hits,False,6.96,7.08,0.8573,False,clips/25_w0164.wav,1630.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),166,1660,전환:1661.2s 탈수→세탁,bearing_wear,False,4.64,6.04,0.9934,False,clips/25_w0166.wav,1650.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),166,1660,전환:1661.2s 탈수→세탁,bearing_wear,False,6.4,7.12,0.9751,False,clips/25_w0166.wav,1650.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),166,1660,전환:1661.2s 탈수→세탁,bearing_wear,False,7.44,7.64,0.7667,False,clips/25_w0166.wav,1650.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),166,1660,전환:1661.2s 탈수→세탁,bearing_wear,False,7.76,10.0,0.9982,False,clips/25_w0166.wav,1650.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,세탁,snag_squeal,False,0.0,1.0,0.9424,False,clips/25_w0167.wav,1660.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,세탁,bearing_wear,False,0.0,1.6,0.9836,False,clips/25_w0167.wav,1660.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,세탁,bearing_wear,False,7.08,7.16,0.5466,False,clips/25_w0167.wav,1660.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,세탁,bearing_wear,False,7.28,7.32,0.4086,False,clips/25_w0167.wav,1660.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),168,1680,세탁,snag_squeal,False,9.72,9.8,0.8213,False,clips/25_w0168.wav,1670.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),173,1730,세탁,rattle_buzz,False,9.8,9.92,0.753,False,clips/25_w0173.wav,1720.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),177,1770,전환:1779.8s 세탁→탈수,snag_squeal,False,3.96,4.16,0.7252,False,clips/25_w0177.wav,1760.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),177,1770,전환:1779.8s 세탁→탈수,snag_squeal,False,4.24,4.32,0.7632,False,clips/25_w0177.wav,1760.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),182,1820,탈수,coin_hits,False,0.28,0.52,0.9582,False,clips/25_w0182.wav,1810.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),182,1820,탈수,coin_hits,False,1.2,1.8,0.9933,False,clips/25_w0182.wav,1810.0
+191017_0850.mp3,C_25~50분,낮음(잡음·다른 구조),187,1870,세탁,unbalance_knock,False,0.0,0.08,0.8167,False,clips/25_w0187.wav,1860.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),2,20,세탁,inlet_hiss,False,0.0,0.72,0.814,True,clips/26_w0002.wav,10.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),2,20,세탁,inlet_hiss,False,4.16,4.36,0.7208,False,clips/26_w0002.wav,10.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),2,20,세탁,inlet_hiss,False,4.96,9.76,0.8579,False,clips/26_w0002.wav,10.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),3,30,세탁,inlet_hiss,False,0.0,10.0,0.9609,False,clips/26_w0003.wav,20.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),4,40,전환:44.2s 세탁→급수,inlet_hiss,False,0.0,10.0,0.9621,False,clips/26_w0004.wav,30.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),5,50,급수,inlet_hiss,False,0.04,1.08,0.7742,False,clips/26_w0005.wav,40.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),6,60,급수,inlet_hiss,False,0.32,3.72,0.8117,False,clips/26_w0006.wav,50.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),6,60,급수,inlet_hiss,False,4.28,8.6,0.8773,False,clips/26_w0006.wav,50.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),7,70,급수,inlet_hiss,False,0.0,6.76,0.9545,False,clips/26_w0007.wav,60.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),8,80,급수,inlet_hiss,False,0.0,0.2,0.786,False,clips/26_w0008.wav,70.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),8,80,급수,inlet_hiss,False,0.44,0.8,0.7659,False,clips/26_w0008.wav,70.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),8,80,급수,inlet_hiss,False,1.08,2.04,0.7538,False,clips/26_w0008.wav,70.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),8,80,급수,inlet_hiss,False,2.32,3.04,0.7798,False,clips/26_w0008.wav,70.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),8,80,급수,inlet_hiss,False,3.2,8.04,0.8424,False,clips/26_w0008.wav,70.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),21,210,세탁,snag_squeal,False,9.92,10.0,0.733,True,clips/26_w0021.wav,200.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),33,330,세탁,snag_squeal,False,9.88,9.96,0.7753,False,clips/26_w0033.wav,320.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),97,970,탈수,snag_squeal,False,8.64,8.72,0.8886,False,clips/26_w0097.wav,960.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),112,1120,급수,inlet_hiss,False,0.0,10.0,0.9425,False,clips/26_w0112.wav,1110.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),113,1130,급수,inlet_hiss,False,0.0,5.2,0.8741,False,clips/26_w0113.wav,1120.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),114,1140,급수,inlet_hiss,False,0.04,1.12,0.7743,False,clips/26_w0114.wav,1130.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),122,1220,전환:1222.2s 급수→세탁,snag_squeal,False,2.52,2.88,0.8008,False,clips/26_w0122.wav,1210.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),122,1220,전환:1222.2s 급수→세탁,snag_squeal,False,4.0,5.4,0.856,False,clips/26_w0122.wav,1210.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),126,1260,세탁,snag_squeal,False,3.64,3.72,0.7273,False,clips/26_w0126.wav,1250.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),161,1610,탈수,snag_squeal,False,2.8,3.28,0.9861,False,clips/26_w0161.wav,1600.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),161,1610,탈수,snag_squeal,False,7.64,7.72,0.8206,False,clips/26_w0161.wav,1600.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),161,1610,탈수,snag_squeal,False,8.68,8.76,0.7649,False,clips/26_w0161.wav,1600.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),161,1610,탈수,snag_squeal,False,8.96,9.12,0.8118,False,clips/26_w0161.wav,1600.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,세탁,inlet_hiss,False,0.0,10.0,0.9929,False,clips/26_w0167.wav,1660.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),238,2380,탈수,snag_squeal,False,5.44,5.52,0.8616,False,clips/26_w0238.wav,2370.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),267,2670,탈수,snag_squeal,False,2.08,2.36,0.7675,False,clips/26_w0267.wav,2660.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),267,2670,탈수,snag_squeal,False,2.8,2.88,0.9088,False,clips/26_w0267.wav,2660.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),267,2670,탈수,snag_squeal,False,7.92,8.08,0.9805,False,clips/26_w0267.wav,2660.0
+191105_1956.mp3,C_25~50분,낮음(잡음·다른 구조),268,2680,탈수,snag_squeal,False,6.16,6.24,0.9625,False,clips/26_w0268.wav,2670.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),46,460,전환:461.2s 세탁→탈수,coin_hits,False,5.64,5.72,0.8762,True,clips/27_w0046.wav,450.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),47,470,탈수,snag_squeal,False,0.0,0.76,0.9433,True,clips/27_w0047.wav,460.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),56,560,세탁,snag_squeal,False,4.04,4.12,0.8703,False,clips/27_w0056.wav,550.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),115,1150,급수,inlet_hiss,False,0.0,10.0,0.9693,True,clips/27_w0115.wav,1140.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),117,1170,급수,inlet_hiss,False,0.04,10.0,0.8844,False,clips/27_w0117.wav,1160.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),119,1190,급수,inlet_hiss,False,0.0,10.0,0.9662,False,clips/27_w0119.wav,1180.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),125,1250,급수,inlet_hiss,False,0.0,6.56,0.962,False,clips/27_w0125.wav,1240.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),125,1250,급수,inlet_hiss,False,6.8,10.0,0.8864,False,clips/27_w0125.wav,1240.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),126,1260,급수,inlet_hiss,False,6.12,7.16,0.7675,False,clips/27_w0126.wav,1250.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),126,1260,급수,inlet_hiss,False,9.2,10.0,0.7971,False,clips/27_w0126.wav,1250.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),133,1330,전환:1336.2s 세탁→탈수,coin_hits,False,2.4,2.48,0.9043,False,clips/27_w0133.wav,1320.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,탈수,snag_squeal,False,6.48,6.84,0.8874,False,clips/27_w0167.wav,1660.0
+191105_2043.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,탈수,snag_squeal,False,7.24,7.32,0.7324,False,clips/27_w0167.wav,1660.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),12,120,세탁,coin_hits,False,8.88,8.96,0.7101,True,clips/28_w0012.wav,110.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),25,250,세탁,coin_hits,False,7.52,7.68,0.9477,False,clips/28_w0025.wav,240.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),29,290,세탁,snag_squeal,False,9.08,9.16,0.792,True,clips/28_w0029.wav,280.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),48,480,세탁,coin_hits,False,9.6,9.72,0.9676,False,clips/28_w0048.wav,470.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),70,700,세탁,snag_squeal,False,0.0,1.64,0.9867,False,clips/28_w0070.wav,690.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),97,970,탈수,snag_squeal,False,4.72,5.04,0.8529,False,clips/28_w0097.wav,960.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),138,1380,세탁,snag_squeal,False,5.84,5.92,0.7798,False,clips/28_w0138.wav,1370.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),139,1390,세탁,snag_squeal,False,0.24,0.32,0.7546,False,clips/28_w0139.wav,1380.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),152,1520,세탁,snag_squeal,False,9.0,9.32,0.8926,False,clips/28_w0152.wav,1510.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),163,1630,탈수,snag_squeal,False,9.92,10.0,0.7795,False,clips/28_w0163.wav,1620.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),167,1670,탈수,coin_hits,False,4.84,4.96,0.9499,False,clips/28_w0167.wav,1660.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),193,1930,전환:1938.8s 탈수→불림,coin_hits,False,0.76,1.08,0.9987,False,clips/28_w0193.wav,1920.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),193,1930,전환:1938.8s 탈수→불림,coin_hits,False,1.8,2.44,0.9971,False,clips/28_w0193.wav,1920.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),203,2030,급수,inlet_hiss,False,0.0,10.0,0.9701,True,clips/28_w0203.wav,2020.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),215,2150,세탁,snag_squeal,False,6.04,6.56,0.9817,False,clips/28_w0215.wav,2140.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),215,2150,세탁,snag_squeal,False,7.56,8.68,0.9959,False,clips/28_w0215.wav,2140.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),216,2160,세탁,snag_squeal,False,0.0,0.28,0.766,False,clips/28_w0216.wav,2150.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),216,2160,세탁,snag_squeal,False,0.4,1.16,0.9569,False,clips/28_w0216.wav,2150.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),216,2160,세탁,snag_squeal,False,1.44,1.64,0.7238,False,clips/28_w0216.wav,2150.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),216,2160,세탁,snag_squeal,False,1.76,1.84,0.7493,False,clips/28_w0216.wav,2150.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),216,2160,세탁,snag_squeal,False,7.2,7.36,0.8836,False,clips/28_w0216.wav,2150.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),217,2170,세탁,snag_squeal,False,0.0,0.6,0.9726,False,clips/28_w0217.wav,2160.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),235,2350,세탁,snag_squeal,False,9.56,10.0,0.9299,False,clips/28_w0235.wav,2340.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),242,2420,세탁,coin_hits,False,4.88,4.96,0.7835,False,clips/28_w0242.wav,2410.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),243,2430,세탁,coin_hits,False,7.52,7.96,0.9832,False,clips/28_w0243.wav,2420.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),253,2530,세탁,coin_hits,False,2.12,2.64,0.9988,False,clips/28_w0253.wav,2520.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),253,2530,세탁,coin_hits,False,7.88,8.08,0.9699,False,clips/28_w0253.wav,2520.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),253,2530,세탁,bearing_wear,False,2.64,2.72,0.4425,True,clips/28_w0253.wav,2520.0
+191115_1505.mp3,C_25~50분,낮음(잡음·다른 구조),260,2600,탈수,coin_hits,False,7.96,8.24,0.9039,False,clips/28_w0260.wav,2590.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),3,30,전환:30.2s 불림→급수,coin_hits,False,2.68,3.36,0.939,True,clips/29_w0003.wav,20.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),3,30,전환:30.2s 불림→급수,coin_hits,False,3.64,3.96,0.9245,False,clips/29_w0003.wav,20.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),3,30,전환:30.2s 불림→급수,coin_hits,False,4.32,4.48,0.9208,False,clips/29_w0003.wav,20.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),3,30,전환:30.2s 불림→급수,coin_hits,False,9.52,9.64,0.8574,False,clips/29_w0003.wav,20.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),3,30,전환:30.2s 불림→급수,snag_squeal,False,2.44,3.52,0.9758,True,clips/29_w0003.wav,20.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),3,30,전환:30.2s 불림→급수,snag_squeal,False,3.64,3.96,0.9103,False,clips/29_w0003.wav,20.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),3,30,전환:30.2s 불림→급수,snag_squeal,False,4.24,4.36,0.7836,False,clips/29_w0003.wav,20.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),3,30,전환:30.2s 불림→급수,snag_squeal,False,4.64,7.68,0.9991,False,clips/29_w0003.wav,20.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),3,30,전환:30.2s 불림→급수,snag_squeal,False,8.12,9.96,0.9914,False,clips/29_w0003.wav,20.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),5,50,급수,gear_click,True,2.6,3.28,0.9517,False,,
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),37,370,세탁,unbalance_knock,False,9.6,10.0,0.96,True,clips/29_w0037.wav,360.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),124,1240,세탁,snag_squeal,False,6.56,6.96,0.8982,False,clips/29_w0124.wav,1230.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),145,1450,전환:1454.8s 불림→급수,snag_squeal,False,4.08,4.16,0.8858,False,clips/29_w0145.wav,1440.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),181,1810,탈수,snag_squeal,False,3.64,5.44,0.9901,False,clips/29_w0181.wav,1800.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),185,1850,불림,coin_hits,False,5.68,5.84,0.9954,False,clips/29_w0185.wav,1840.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),185,1850,불림,coin_hits,False,7.0,7.08,0.8086,False,clips/29_w0185.wav,1840.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),189,1890,세탁,snag_squeal,False,9.8,10.0,0.9836,False,clips/29_w0189.wav,1880.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),189,1890,세탁,gear_click,True,3.36,3.96,0.9959,False,,
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),265,2650,탈수,snag_squeal,False,2.8,4.2,0.9912,False,clips/29_w0265.wav,2640.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),274,2740,급수,snag_squeal,False,9.68,10.0,0.9324,False,clips/29_w0274.wav,2730.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),274,2740,급수,gear_click,True,8.08,8.56,0.9747,False,,
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),276,2760,세탁,snag_squeal,False,5.28,5.36,0.8123,False,clips/29_w0276.wav,2750.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),276,2760,세탁,snag_squeal,False,5.52,5.88,0.8551,False,clips/29_w0276.wav,2750.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),293,2930,세탁,coin_hits,False,2.0,2.12,0.9846,False,clips/29_w0293.wav,2920.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),293,2930,세탁,snag_squeal,False,0.0,0.08,0.8326,False,clips/29_w0293.wav,2920.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),312,3120,세탁,coin_hits,False,1.2,1.28,0.838,False,clips/29_w0312.wav,3110.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),322,3220,급수,coin_hits,False,4.16,4.28,0.9648,False,clips/29_w0322.wav,3210.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),323,3230,급수,snag_squeal,False,3.44,3.52,0.8602,False,clips/29_w0323.wav,3220.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),354,3540,급수,snag_squeal,False,7.28,8.72,0.9969,False,clips/29_w0354.wav,3530.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),358,3580,탈수,snag_squeal,False,0.0,0.08,0.7508,False,clips/29_w0358.wav,3570.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),365,3650,불림,bearing_wear,False,0.0,1.52,0.9398,True,clips/29_w0365.wav,3640.0
+5.28bed quilt cover2.5KG.mp3,B_60분,낮음(다른 기종/코스),365,3650,불림,bearing_wear,False,2.08,4.0,0.9327,False,clips/29_w0365.wav,3640.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),1,10,탈수,snag_squeal,False,9.0,9.08,0.7622,True,clips/30_w0001.wav,0.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),60,600,세탁,coin_hits,False,1.96,2.04,0.8021,True,clips/30_w0060.wav,590.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),145,1450,불림,coin_hits,False,2.84,3.0,0.9895,False,clips/30_w0145.wav,1440.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),145,1450,불림,coin_hits,False,8.24,8.32,0.9051,False,clips/30_w0145.wav,1440.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),177,1770,세탁,snag_squeal,False,9.92,10.0,0.8366,False,clips/30_w0177.wav,1760.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),185,1850,전환:1850.2s 불림→세탁,snag_squeal,False,7.56,7.64,0.8867,False,clips/30_w0185.wav,1840.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),188,1880,세탁,snag_squeal,False,1.72,1.8,0.9018,False,clips/30_w0188.wav,1870.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),188,1880,세탁,snag_squeal,False,2.12,2.2,0.8809,False,clips/30_w0188.wav,1870.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),216,2160,불림,coin_hits,False,0.12,0.24,0.9722,False,clips/30_w0216.wav,2150.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),216,2160,불림,coin_hits,False,0.36,0.48,0.7862,False,clips/30_w0216.wav,2150.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),261,2610,탈수,snag_squeal,False,8.76,10.0,0.933,False,clips/30_w0261.wav,2600.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),262,2620,전환:2628.2s 탈수→불림,snag_squeal,False,0.0,0.08,0.7799,False,clips/30_w0262.wav,2610.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),262,2620,전환:2628.2s 탈수→불림,snag_squeal,False,0.28,0.36,0.827,False,clips/30_w0262.wav,2610.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),266,2660,불림,snag_squeal,False,0.0,0.16,0.8646,False,clips/30_w0266.wav,2650.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),266,2660,불림,snag_squeal,False,0.4,1.28,0.994,False,clips/30_w0266.wav,2650.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),266,2660,불림,snag_squeal,False,2.12,2.48,0.8175,False,clips/30_w0266.wav,2650.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),266,2660,불림,snag_squeal,False,2.68,3.12,0.8843,False,clips/30_w0266.wav,2650.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),283,2830,세탁,snag_squeal,False,4.2,5.08,0.9822,False,clips/30_w0283.wav,2820.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),283,2830,세탁,snag_squeal,False,8.04,8.88,0.9793,False,clips/30_w0283.wav,2820.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),286,2860,세탁,snag_squeal,False,6.68,8.6,0.9953,False,clips/30_w0286.wav,2850.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),286,2860,세탁,snag_squeal,False,9.84,10.0,0.8143,False,clips/30_w0286.wav,2850.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),292,2920,세탁,snag_squeal,False,6.8,6.92,0.7375,False,clips/30_w0292.wav,2910.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),292,2920,세탁,snag_squeal,False,8.08,8.32,0.9496,False,clips/30_w0292.wav,2910.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),293,2930,세탁,snag_squeal,False,0.0,0.08,0.7722,False,clips/30_w0293.wav,2920.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),293,2930,세탁,snag_squeal,False,0.16,0.84,0.9324,False,clips/30_w0293.wav,2920.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),293,2930,세탁,snag_squeal,False,7.6,7.96,0.9856,False,clips/30_w0293.wav,2920.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),294,2940,세탁,snag_squeal,False,1.52,1.6,0.7371,False,clips/30_w0294.wav,2930.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),300,3000,세탁,snag_squeal,False,5.36,9.44,0.9988,False,clips/30_w0300.wav,2990.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),300,3000,세탁,snag_squeal,False,9.6,10.0,0.9612,False,clips/30_w0300.wav,2990.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),301,3010,세탁,snag_squeal,False,0.0,6.68,0.9999,False,clips/30_w0301.wav,3000.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),303,3030,전환:3035.2s 세탁→불림,snag_squeal,False,5.16,5.6,0.9798,False,clips/30_w0303.wav,3020.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),303,3030,전환:3035.2s 세탁→불림,snag_squeal,False,8.24,8.48,0.8714,False,clips/30_w0303.wav,3020.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),303,3030,전환:3035.2s 세탁→불림,snag_squeal,False,9.16,9.32,0.8527,False,clips/30_w0303.wav,3020.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),303,3030,전환:3035.2s 세탁→불림,snag_squeal,False,9.44,9.52,0.7693,False,clips/30_w0303.wav,3020.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),305,3050,불림,snag_squeal,False,7.96,8.04,0.8069,False,clips/30_w0305.wav,3040.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),305,3050,불림,snag_squeal,False,8.16,8.24,0.7267,False,clips/30_w0305.wav,3040.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),306,3060,전환:3069.8s 불림→세탁,snag_squeal,False,7.64,8.0,0.9813,False,clips/30_w0306.wav,3050.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),312,3120,불림,snag_squeal,False,2.24,2.36,0.8314,False,clips/30_w0312.wav,3110.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),312,3120,불림,snag_squeal,False,5.56,6.0,0.7549,False,clips/30_w0312.wav,3110.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),312,3120,불림,snag_squeal,False,6.56,6.64,0.7846,False,clips/30_w0312.wav,3110.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),319,3190,급수,snag_squeal,False,0.84,3.52,0.9994,False,clips/30_w0319.wav,3180.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),322,3220,탈수,snag_squeal,False,0.0,1.56,0.9989,False,clips/30_w0322.wav,3210.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),331,3310,탈수,snag_squeal,False,7.68,7.96,0.842,False,clips/30_w0331.wav,3300.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),331,3310,탈수,snag_squeal,False,8.24,8.32,0.8352,False,clips/30_w0331.wav,3300.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),359,3590,탈수,snag_squeal,False,7.6,7.76,0.8755,False,clips/30_w0359.wav,3580.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),359,3590,탈수,snag_squeal,False,7.8,10.0,0.9992,False,clips/30_w0359.wav,3580.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),366,3660,불림,bearing_wear,False,8.56,8.68,0.5448,True,clips/30_w0366.wav,3650.0
+6.14bed quilt cover2.3KG.mp3,B_60분,낮음(다른 기종/코스),367,3670,불림,bearing_wear,False,0.0,1.92,0.9208,False,clips/30_w0367.wav,3660.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),2,20,세탁,snag_squeal,False,7.12,7.92,0.9947,True,clips/31_w0002.wav,10.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),11,110,세탁,coin_hits,False,9.36,9.48,0.8181,True,clips/31_w0011.wav,100.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),12,120,세탁,snag_squeal,False,0.36,0.64,0.7937,False,clips/31_w0012.wav,110.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),12,120,세탁,snag_squeal,False,0.76,0.84,0.8475,False,clips/31_w0012.wav,110.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),14,140,세탁,coin_hits,False,2.72,2.84,0.8749,False,clips/31_w0014.wav,130.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),64,640,세탁,coin_hits,False,0.64,0.76,0.9628,False,clips/31_w0064.wav,630.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),84,840,세탁,snag_squeal,False,0.0,0.32,0.8472,False,clips/31_w0084.wav,830.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),84,840,세탁,snag_squeal,False,0.72,1.08,0.9237,False,clips/31_w0084.wav,830.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),84,840,세탁,snag_squeal,False,1.2,1.28,0.8807,False,clips/31_w0084.wav,830.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),135,1350,불림,snag_squeal,False,4.68,4.96,0.7719,False,clips/31_w0135.wav,1340.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),135,1350,불림,snag_squeal,False,5.2,5.28,0.7288,False,clips/31_w0135.wav,1340.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),135,1350,불림,snag_squeal,False,6.64,7.0,0.7761,False,clips/31_w0135.wav,1340.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),135,1350,불림,snag_squeal,False,7.2,8.04,0.9889,False,clips/31_w0135.wav,1340.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),135,1350,불림,snag_squeal,False,8.4,8.68,0.7945,False,clips/31_w0135.wav,1340.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),135,1350,불림,snag_squeal,False,8.92,9.32,0.7794,False,clips/31_w0135.wav,1340.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),138,1380,불림,snag_squeal,False,0.44,1.72,0.9751,False,clips/31_w0138.wav,1370.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),142,1420,전환:1423.8s 불림→세탁,snag_squeal,False,9.76,9.88,0.8147,False,clips/31_w0142.wav,1410.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),169,1690,탈수,bearing_wear,False,0.04,0.08,0.4176,True,clips/31_w0169.wav,1680.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),179,1790,탈수,snag_squeal,False,1.6,1.68,0.8645,False,clips/31_w0179.wav,1780.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),179,1790,탈수,snag_squeal,False,1.84,2.6,0.9123,False,clips/31_w0179.wav,1780.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),187,1870,세탁,gear_click,True,4.48,5.68,0.9996,False,,
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),189,1890,세탁,snag_squeal,False,9.12,9.2,0.7853,False,clips/31_w0189.wav,1880.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),263,2630,전환:2638.2s 탈수→불림,snag_squeal,False,0.56,0.64,0.7464,False,clips/31_w0263.wav,2620.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),269,2690,불림,coin_hits,False,2.56,3.0,0.9983,False,clips/31_w0269.wav,2680.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),283,2830,세탁,snag_squeal,False,9.92,10.0,0.7426,False,clips/31_w0283.wav,2820.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),289,2890,세탁,snag_squeal,False,5.32,5.44,0.7397,False,clips/31_w0289.wav,2880.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),289,2890,세탁,snag_squeal,False,5.6,5.88,0.8595,False,clips/31_w0289.wav,2880.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),291,2910,세탁,snag_squeal,False,5.56,6.36,0.9642,False,clips/31_w0291.wav,2900.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),291,2910,세탁,snag_squeal,False,7.12,7.28,0.8322,False,clips/31_w0291.wav,2900.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),341,3410,세탁,inlet_hiss,False,0.0,3.2,0.9135,True,clips/31_w0341.wav,3400.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),341,3410,세탁,inlet_hiss,False,3.28,3.68,0.7422,False,clips/31_w0341.wav,3400.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),341,3410,세탁,inlet_hiss,False,4.6,5.12,0.7605,False,clips/31_w0341.wav,3400.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),366,3660,불림,bearing_wear,False,9.36,9.64,0.7885,False,clips/31_w0366.wav,3650.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),366,3660,불림,bearing_wear,False,9.8,10.0,0.5688,False,clips/31_w0366.wav,3650.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),367,3670,불림,bearing_wear,False,0.0,0.24,0.9428,False,clips/31_w0367.wav,3660.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),367,3670,불림,bearing_wear,False,0.8,0.92,0.4895,False,clips/31_w0367.wav,3660.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),367,3670,불림,bearing_wear,False,1.2,1.64,0.4844,False,clips/31_w0367.wav,3660.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),367,3670,불림,bearing_wear,False,1.72,1.84,0.5714,False,clips/31_w0367.wav,3660.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),367,3670,불림,bearing_wear,False,1.88,2.04,0.5794,False,clips/31_w0367.wav,3660.0
+6.21Thin coat2.1KG.mp3,B_60분,낮음(다른 기종/코스),367,3670,불림,bearing_wear,False,2.12,2.72,0.8758,False,clips/31_w0367.wav,3660.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),38,380,세탁,bearing_wear,False,3.84,3.96,0.7128,True,clips/32_w0038.wav,370.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),187,1870,세탁,coin_hits,False,4.64,4.72,0.8264,True,clips/32_w0187.wav,1860.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),188,1880,세탁,snag_squeal,False,2.44,2.6,0.8886,True,clips/32_w0188.wav,1870.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),263,2630,전환:2638.2s 탈수→불림,snag_squeal,False,1.16,3.68,0.9973,False,clips/32_w0263.wav,2620.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),263,2630,전환:2638.2s 탈수→불림,snag_squeal,False,3.76,4.2,0.9171,False,clips/32_w0263.wav,2620.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),265,2650,불림,snag_squeal,False,0.72,1.68,0.9778,False,clips/32_w0265.wav,2640.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),265,2650,불림,snag_squeal,False,2.8,4.64,0.9988,False,clips/32_w0265.wav,2640.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),265,2650,불림,snag_squeal,False,5.88,6.16,0.8969,False,clips/32_w0265.wav,2640.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),274,2740,세탁,snag_squeal,False,1.44,2.08,0.9703,False,clips/32_w0274.wav,2730.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),274,2740,세탁,snag_squeal,False,2.2,2.32,0.911,False,clips/32_w0274.wav,2730.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),321,3210,탈수,snag_squeal,False,1.76,2.6,0.8889,False,clips/32_w0321.wav,3200.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),329,3290,급수,inlet_hiss,False,0.0,10.0,0.9577,True,clips/32_w0329.wav,3280.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),360,3600,불림,bearing_wear,False,3.44,3.52,0.457,False,clips/32_w0360.wav,3590.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),360,3600,불림,bearing_wear,False,4.24,4.68,0.8014,False,clips/32_w0360.wav,3590.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),360,3600,불림,bearing_wear,False,4.88,5.28,0.7467,False,clips/32_w0360.wav,3590.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),360,3600,불림,bearing_wear,False,5.92,5.96,0.4409,False,clips/32_w0360.wav,3590.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),360,3600,불림,bearing_wear,False,6.04,6.12,0.4186,False,clips/32_w0360.wav,3590.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),360,3600,불림,bearing_wear,False,7.4,7.44,0.5586,False,clips/32_w0360.wav,3590.0
+6.25Thin coat2.85KG.mp3,B_60분,낮음(다른 기종/코스),360,3600,불림,bearing_wear,False,7.6,7.68,0.4769,False,clips/32_w0360.wav,3590.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),102,1020,세탁,coin_hits,False,4.32,4.4,0.8854,True,clips/33_w0102.wav,1010.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),177,1770,탈수,coin_hits,False,7.8,7.92,0.9012,False,clips/33_w0177.wav,1760.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),177,1770,탈수,coin_hits,False,8.96,9.08,0.8672,False,clips/33_w0177.wav,1760.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),188,1880,세탁,snag_squeal,False,3.48,4.64,0.9774,True,clips/33_w0188.wav,1870.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),190,1900,세탁,coin_hits,False,2.36,2.44,0.802,False,clips/33_w0190.wav,1890.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),313,3130,불림,snag_squeal,False,0.0,0.08,0.7261,False,clips/33_w0313.wav,3120.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),349,3490,탈수,snag_squeal,False,9.92,10.0,0.7712,False,clips/33_w0349.wav,3480.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),350,3500,전환:3506.8s 탈수→불림,snag_squeal,False,0.0,1.32,0.979,False,clips/33_w0350.wav,3490.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),357,3570,불림,bearing_wear,False,0.0,0.12,0.7995,True,clips/33_w0357.wav,3560.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),357,3570,불림,bearing_wear,False,0.24,1.32,0.9136,False,clips/33_w0357.wav,3560.0
+6.27shirt2KG.mp3,B_60분,낮음(다른 기종/코스),357,3570,불림,bearing_wear,False,1.84,3.76,0.9288,False,clips/33_w0357.wav,3560.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),1,10,세탁,gear_click,True,9.72,10.0,0.9678,False,,
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),21,210,세탁,snag_squeal,False,0.32,0.4,0.842,True,clips/34_w0021.wav,200.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),30,300,세탁,coin_hits,False,3.76,3.92,0.9828,True,clips/34_w0030.wav,290.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),178,1780,탈수,snag_squeal,False,1.56,1.64,0.7634,False,clips/34_w0178.wav,1770.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),178,1780,탈수,snag_squeal,False,1.76,3.96,0.9959,False,clips/34_w0178.wav,1770.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),178,1780,탈수,snag_squeal,False,4.08,4.16,0.7325,False,clips/34_w0178.wav,1770.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),178,1780,탈수,snag_squeal,False,4.28,4.36,0.7304,False,clips/34_w0178.wav,1770.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),189,1890,세탁,snag_squeal,False,0.16,0.24,0.8481,False,clips/34_w0189.wav,1880.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),262,2620,전환:2628.2s 탈수→불림,snag_squeal,False,0.92,2.64,0.9979,False,clips/34_w0262.wav,2610.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,0.0,0.96,0.7187,True,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,1.08,2.08,0.7208,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,2.32,2.36,0.4056,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,2.92,3.0,0.4763,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,3.24,3.84,0.557,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,4.04,4.4,0.83,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,4.56,4.72,0.579,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,5.04,5.12,0.4843,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,6.12,6.16,0.4502,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,6.28,6.32,0.4087,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,6.4,7.32,0.7724,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),295,2950,불림,bearing_wear,False,7.8,7.96,0.5681,False,clips/34_w0295.wav,2940.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),355,3550,세탁,snag_squeal,False,8.92,9.36,0.9485,False,clips/34_w0355.wav,3540.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),355,3550,세탁,snag_squeal,False,9.56,10.0,0.83,False,clips/34_w0355.wav,3540.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),362,3620,불림,bearing_wear,False,9.8,9.84,0.5188,False,clips/34_w0362.wav,3610.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),363,3630,불림,bearing_wear,False,0.16,0.64,0.6555,False,clips/34_w0363.wav,3620.0
+6.5bed quilt cover2.25KGmp3,B_60분,낮음(다른 기종/코스),363,3630,불림,bearing_wear,False,1.16,3.08,0.8604,False,clips/34_w0363.wav,3620.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),30,300,세탁,snag_squeal,False,5.56,5.64,0.7904,True,clips/35_w0030.wav,290.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),168,1680,탈수,bearing_wear,False,9.88,9.96,0.6052,True,clips/35_w0168.wav,1670.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),177,1770,탈수,snag_squeal,False,6.28,9.32,0.983,False,clips/35_w0177.wav,1760.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),261,2610,탈수,snag_squeal,False,5.44,7.12,0.9969,False,clips/35_w0261.wav,2600.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),271,2710,급수,gear_click,True,4.24,4.6,0.994,False,,
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),292,2920,불림,coin_hits,False,5.12,5.28,0.9916,True,clips/35_w0292.wav,2910.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),305,3050,불림,snag_squeal,False,0.28,0.72,0.9829,False,clips/35_w0305.wav,3040.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),327,3270,전환:3278.8s 세탁→탈수,snag_squeal,False,9.04,9.4,0.9745,False,clips/35_w0327.wav,3260.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),328,3280,탈수,snag_squeal,False,1.0,1.08,0.8336,False,clips/35_w0328.wav,3270.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),349,3490,세탁,snag_squeal,False,0.0,0.2,0.7785,False,clips/35_w0349.wav,3480.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),349,3490,세탁,snag_squeal,False,0.32,0.4,0.7793,False,clips/35_w0349.wav,3480.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),385,3850,세탁,snag_squeal,False,9.92,10.0,0.8483,False,clips/35_w0385.wav,3840.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),386,3860,전환:3868.8s 세탁→불림,snag_squeal,False,0.0,0.96,0.8855,False,clips/35_w0386.wav,3850.0
+6.8clothes2.3KG .mp3,B_60분,낮음(다른 기종/코스),386,3860,전환:3868.8s 세탁→불림,snag_squeal,False,1.04,1.52,0.9523,False,clips/35_w0386.wav,3850.0
+6.8mixed wash.mp3,C_25~50분,낮음(잡음·다른 구조),2,20,급수,inlet_hiss,False,3.6,4.64,0.8402,True,clips/36_w0002.wav,10.0
+6.8mixed wash.mp3,C_25~50분,낮음(잡음·다른 구조),4,40,전환:45.2s 급수→불림,snag_squeal,False,4.8,4.88,0.876,True,clips/36_w0004.wav,30.0
+6.8mixed wash.mp3,C_25~50분,낮음(잡음·다른 구조),34,340,세탁,snag_squeal,False,2.48,3.08,0.9961,False,clips/36_w0034.wav,330.0
+6.8mixed wash.mp3,C_25~50분,낮음(잡음·다른 구조),75,750,세탁,snag_squeal,False,4.32,4.4,0.8802,False,clips/36_w0075.wav,740.0
+6.8mixed wash.mp3,C_25~50분,낮음(잡음·다른 구조),139,1390,불림,snag_squeal,False,3.32,3.44,0.8996,False,clips/36_w0139.wav,1380.0
+6.8mixed wash.mp3,C_25~50분,낮음(잡음·다른 구조),145,1450,급수,snag_squeal,False,6.32,6.72,0.8106,False,clips/36_w0145.wav,1440.0
+6.8mixed wash.mp3,C_25~50분,낮음(잡음·다른 구조),145,1450,급수,snag_squeal,False,6.92,7.0,0.7133,False,clips/36_w0145.wav,1440.0
+6.8mixed wash.mp3,C_25~50분,낮음(잡음·다른 구조),145,1450,급수,snag_squeal,False,7.8,8.12,0.7911,False,clips/36_w0145.wav,1440.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),5,50,불림,inlet_hiss,False,0.0,10.0,0.9727,True,clips/37_w0005.wav,40.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),6,60,불림,inlet_hiss,False,0.0,5.64,0.9312,False,clips/37_w0006.wav,50.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),23,230,전환:239.8s 불림→세탁,inlet_hiss,False,0.04,2.44,0.8611,False,clips/37_w0023.wav,220.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),23,230,전환:239.8s 불림→세탁,inlet_hiss,False,2.72,3.2,0.8077,False,clips/37_w0023.wav,220.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),29,290,세탁,inlet_hiss,False,0.0,0.2,0.8091,False,clips/37_w0029.wav,280.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),29,290,세탁,inlet_hiss,False,4.32,7.24,0.9149,False,clips/37_w0029.wav,280.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),35,350,세탁,inlet_hiss,False,5.76,7.8,0.8799,False,clips/37_w0035.wav,340.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),35,350,세탁,inlet_hiss,False,8.0,8.44,0.7454,False,clips/37_w0035.wav,340.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),50,500,세탁,snag_squeal,False,3.28,3.36,0.9314,True,clips/37_w0050.wav,490.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),92,920,세탁,inlet_hiss,False,0.0,0.48,0.9324,False,clips/37_w0092.wav,910.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),92,920,세탁,inlet_hiss,False,1.96,2.4,0.7658,False,clips/37_w0092.wav,910.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),92,920,세탁,inlet_hiss,False,2.88,8.84,0.9641,False,clips/37_w0092.wav,910.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),92,920,세탁,inlet_hiss,False,9.44,10.0,0.7747,False,clips/37_w0092.wav,910.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),104,1040,세탁,snag_squeal,False,7.24,7.64,0.8888,False,clips/37_w0104.wav,1030.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),104,1040,세탁,snag_squeal,False,7.72,8.08,0.9739,False,clips/37_w0104.wav,1030.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),114,1140,세탁,inlet_hiss,False,0.0,10.0,0.9957,False,clips/37_w0114.wav,1130.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),128,1280,세탁,inlet_hiss,False,0.0,10.0,0.9977,False,clips/37_w0128.wav,1270.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),131,1310,전환:1319.2s 세탁→불림,snag_squeal,False,4.16,5.04,0.8895,False,clips/37_w0131.wav,1300.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),131,1310,전환:1319.2s 세탁→불림,snag_squeal,False,5.16,5.24,0.7892,False,clips/37_w0131.wav,1300.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),132,1320,불림,snag_squeal,False,0.36,0.68,0.7656,False,clips/37_w0132.wav,1310.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),144,1440,전환:1443.2s 세탁→탈수,inlet_hiss,False,0.0,10.0,0.9999,False,clips/37_w0144.wav,1430.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),145,1450,탈수,inlet_hiss,False,0.0,4.52,0.9606,False,clips/37_w0145.wav,1440.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),147,1470,탈수,snag_squeal,False,5.04,5.48,0.9858,False,clips/37_w0147.wav,1460.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),149,1490,탈수,inlet_hiss,False,2.88,3.44,0.8067,False,clips/37_w0149.wav,1480.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),149,1490,탈수,inlet_hiss,False,9.52,10.0,0.8353,False,clips/37_w0149.wav,1480.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),150,1500,탈수,inlet_hiss,False,2.12,5.16,0.875,False,clips/37_w0150.wav,1490.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),150,1500,탈수,inlet_hiss,False,8.84,10.0,0.8778,False,clips/37_w0150.wav,1490.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),153,1530,탈수,snag_squeal,False,0.0,0.12,0.9338,False,clips/37_w0153.wav,1520.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),153,1530,탈수,snag_squeal,False,9.84,10.0,0.8805,False,clips/37_w0153.wav,1520.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),155,1550,탈수,snag_squeal,False,3.2,3.44,0.8449,False,clips/37_w0155.wav,1540.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),155,1550,탈수,snag_squeal,False,9.8,10.0,0.8496,False,clips/37_w0155.wav,1540.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),156,1560,전환:1565.8s 탈수→급수,inlet_hiss,False,7.04,9.72,0.8877,False,clips/37_w0156.wav,1550.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),157,1570,급수,inlet_hiss,False,0.0,10.0,0.9999,False,clips/37_w0157.wav,1560.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),158,1580,급수,inlet_hiss,False,0.0,10.0,0.9999,False,clips/37_w0158.wav,1570.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),161,1610,탈수,inlet_hiss,False,0.0,0.28,0.8935,False,clips/37_w0161.wav,1600.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),161,1610,탈수,inlet_hiss,False,5.88,10.0,0.9642,False,clips/37_w0161.wav,1600.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),162,1620,전환:1625.8s 탈수→급수,inlet_hiss,False,0.0,10.0,0.9998,False,clips/37_w0162.wav,1610.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),163,1630,급수,inlet_hiss,False,0.0,10.0,0.9972,False,clips/37_w0163.wav,1620.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),165,1650,급수,inlet_hiss,False,0.0,6.28,0.9869,False,clips/37_w0165.wav,1640.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),166,1660,전환:1663.2s 급수→탈수,inlet_hiss,False,0.0,7.2,0.9284,False,clips/37_w0166.wav,1650.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),166,1660,전환:1663.2s 급수→탈수,inlet_hiss,False,8.04,10.0,0.8302,False,clips/37_w0166.wav,1650.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),167,1670,탈수,inlet_hiss,False,0.0,2.12,0.8991,False,clips/37_w0167.wav,1660.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),170,1700,불림,inlet_hiss,False,0.0,0.24,0.8865,False,clips/37_w0170.wav,1690.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),171,1710,불림,inlet_hiss,False,0.0,10.0,0.9973,False,clips/37_w0171.wav,1700.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),173,1730,탈수,inlet_hiss,False,0.0,10.0,0.9931,False,clips/37_w0173.wav,1720.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),174,1740,탈수,inlet_hiss,False,1.48,1.68,0.732,False,clips/37_w0174.wav,1730.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),174,1740,탈수,inlet_hiss,False,1.88,2.48,0.7386,False,clips/37_w0174.wav,1730.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),174,1740,탈수,inlet_hiss,False,9.44,10.0,0.8187,False,clips/37_w0174.wav,1730.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),175,1750,탈수,inlet_hiss,False,4.12,5.6,0.7583,False,clips/37_w0175.wav,1740.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),175,1750,탈수,inlet_hiss,False,5.8,6.52,0.7661,False,clips/37_w0175.wav,1740.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),175,1750,탈수,inlet_hiss,False,6.84,7.04,0.7184,False,clips/37_w0175.wav,1740.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),182,1820,급수,inlet_hiss,False,0.0,10.0,0.9959,False,clips/37_w0182.wav,1810.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),183,1830,급수,inlet_hiss,False,0.24,7.44,0.8848,False,clips/37_w0183.wav,1820.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),184,1840,전환:1842.2s 급수→세탁,snag_squeal,False,0.0,0.88,0.9603,False,clips/37_w0184.wav,1830.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),184,1840,전환:1842.2s 급수→세탁,snag_squeal,False,6.4,6.72,0.907,False,clips/37_w0184.wav,1830.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),192,1920,세탁,inlet_hiss,False,0.0,10.0,0.9958,False,clips/37_w0192.wav,1910.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),204,2040,탈수,inlet_hiss,False,0.0,10.0,0.9994,False,clips/37_w0204.wav,2030.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),211,2110,세탁,inlet_hiss,False,0.0,10.0,0.9972,False,clips/37_w0211.wav,2100.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),224,2240,세탁,inlet_hiss,False,0.0,10.0,0.9906,False,clips/37_w0224.wav,2230.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),229,2290,급수,inlet_hiss,False,0.0,10.0,0.9979,False,clips/37_w0229.wav,2280.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),230,2300,급수,inlet_hiss,False,0.0,10.0,0.9935,False,clips/37_w0230.wav,2290.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),231,2310,전환:2315.2s 급수→탈수,inlet_hiss,False,0.08,0.32,0.789,False,clips/37_w0231.wav,2300.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),231,2310,전환:2315.2s 급수→탈수,inlet_hiss,False,2.56,3.04,0.8049,False,clips/37_w0231.wav,2300.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),231,2310,전환:2315.2s 급수→탈수,inlet_hiss,False,8.64,8.76,0.7775,False,clips/37_w0231.wav,2300.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),231,2310,전환:2315.2s 급수→탈수,inlet_hiss,False,9.64,10.0,0.8158,False,clips/37_w0231.wav,2300.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),233,2330,탈수,inlet_hiss,False,0.0,10.0,0.9947,False,clips/37_w0233.wav,2320.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),234,2340,탈수,inlet_hiss,False,0.0,10.0,0.9995,False,clips/37_w0234.wav,2330.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),238,2380,전환:2384.2s 세탁→탈수,inlet_hiss,False,0.0,0.88,0.8829,False,clips/37_w0238.wav,2370.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),238,2380,전환:2384.2s 세탁→탈수,inlet_hiss,False,1.4,2.0,0.8113,False,clips/37_w0238.wav,2370.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),238,2380,전환:2384.2s 세탁→탈수,inlet_hiss,False,5.96,6.8,0.7562,False,clips/37_w0238.wav,2370.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),239,2390,탈수,inlet_hiss,False,0.0,10.0,0.9997,False,clips/37_w0239.wav,2380.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),245,2450,탈수,inlet_hiss,False,3.6,3.96,0.7309,False,clips/37_w0245.wav,2440.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),245,2450,탈수,inlet_hiss,False,4.0,5.64,0.8505,False,clips/37_w0245.wav,2440.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),246,2460,탈수,inlet_hiss,False,4.84,6.96,0.9365,False,clips/37_w0246.wav,2450.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),254,2540,급수,inlet_hiss,False,0.0,10.0,0.9999,False,clips/37_w0254.wav,2530.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),255,2550,급수,inlet_hiss,False,0.0,10.0,0.9999,False,clips/37_w0255.wav,2540.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),256,2560,전환:2569.2s 급수→탈수,inlet_hiss,False,0.0,10.0,0.9865,False,clips/37_w0256.wav,2550.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),263,2630,전환:2634.8s 불림→급수,snag_squeal,False,0.0,0.08,0.7524,False,clips/37_w0263.wav,2620.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),263,2630,전환:2634.8s 불림→급수,snag_squeal,False,2.88,3.16,0.8408,False,clips/37_w0263.wav,2620.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),263,2630,전환:2634.8s 불림→급수,snag_squeal,False,3.28,3.84,0.9848,False,clips/37_w0263.wav,2620.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),264,2640,급수,inlet_hiss,False,0.0,10.0,0.9998,False,clips/37_w0264.wav,2630.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),265,2650,급수,inlet_hiss,False,0.0,10.0,0.9962,False,clips/37_w0265.wav,2640.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),266,2660,전환:2664.8s 급수→세탁,bearing_wear,False,6.56,6.8,0.6775,True,clips/37_w0266.wav,2650.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),267,2670,세탁,coin_hits,False,4.52,4.68,0.9967,True,clips/37_w0267.wav,2660.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),267,2670,세탁,snag_squeal,False,2.56,2.64,0.7806,False,clips/37_w0267.wav,2660.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),272,2720,전환:2720.2s 세탁→탈수,inlet_hiss,False,0.0,10.0,0.9995,False,clips/37_w0272.wav,2710.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),276,2760,급수,inlet_hiss,False,0.0,1.36,0.9474,False,clips/37_w0276.wav,2750.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),276,2760,급수,inlet_hiss,False,1.6,4.08,0.8906,False,clips/37_w0276.wav,2750.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),290,2900,세탁,coin_hits,False,1.48,1.64,0.9947,False,clips/37_w0290.wav,2890.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),294,2940,세탁,coin_hits,False,0.96,1.08,0.977,False,clips/37_w0294.wav,2930.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),297,2970,세탁,inlet_hiss,False,0.0,0.92,0.9572,False,clips/37_w0297.wav,2960.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),297,2970,세탁,inlet_hiss,False,1.12,1.52,0.8045,False,clips/37_w0297.wav,2960.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),297,2970,세탁,inlet_hiss,False,1.72,1.76,0.6561,False,clips/37_w0297.wav,2960.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),297,2970,세탁,inlet_hiss,False,4.76,10.0,0.9787,False,clips/37_w0297.wav,2960.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),310,3100,세탁,coin_hits,False,6.16,6.28,0.9037,False,clips/37_w0310.wav,3090.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),310,3100,세탁,coin_hits,False,9.08,9.2,0.9108,False,clips/37_w0310.wav,3090.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),312,3120,급수,inlet_hiss,False,0.0,10.0,0.9992,False,clips/37_w0312.wav,3110.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),314,3140,전환:3149.2s 급수→탈수,coin_hits,False,7.2,7.32,0.8025,False,clips/37_w0314.wav,3130.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),315,3150,탈수,coin_hits,False,8.6,8.8,0.9895,False,clips/37_w0315.wav,3140.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),319,3190,세탁,snag_squeal,False,3.68,3.76,0.8412,False,clips/37_w0319.wav,3180.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),320,3200,세탁,snag_squeal,False,2.88,5.36,0.9985,False,clips/37_w0320.wav,3190.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),322,3220,전환:3221.8s 세탁→탈수,snag_squeal,False,1.52,1.64,0.7737,False,clips/37_w0322.wav,3210.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),328,3280,탈수,inlet_hiss,False,0.0,10.0,0.9989,False,clips/37_w0328.wav,3270.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),329,3290,탈수,inlet_hiss,False,0.0,10.0,0.9999,False,clips/37_w0329.wav,3280.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),330,3300,탈수,inlet_hiss,False,0.0,10.0,0.9702,False,clips/37_w0330.wav,3290.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),338,3380,전환:3384.2s 탈수→급수,inlet_hiss,False,0.0,10.0,0.9998,False,clips/37_w0338.wav,3370.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),339,3390,급수,inlet_hiss,False,0.0,10.0,0.9998,False,clips/37_w0339.wav,3380.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),340,3400,급수,inlet_hiss,False,0.08,0.52,0.8063,False,clips/37_w0340.wav,3390.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),340,3400,급수,inlet_hiss,False,1.04,5.04,0.8828,False,clips/37_w0340.wav,3390.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),359,3590,전환:3599.8s 세탁→급수,snag_squeal,False,1.68,3.44,0.9995,False,clips/37_w0359.wav,3580.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),360,3600,급수,inlet_hiss,False,0.0,10.0,0.9999,False,clips/37_w0360.wav,3590.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),361,3610,급수,inlet_hiss,False,0.0,10.0,0.9993,False,clips/37_w0361.wav,3600.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),365,3650,불림,snag_squeal,False,0.0,0.08,0.7989,False,clips/37_w0365.wav,3640.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),366,3660,불림,bearing_wear,False,2.8,2.88,0.5215,False,clips/37_w0366.wav,3650.0
+7.6summer clothes2.55KG.mp3,B_60분,낮음(다른 기종/코스),368,3680,불림,coin_hits,False,4.32,4.4,0.8815,False,clips/37_w0368.wav,3670.0
+7.8summer clothes1.7KG.mp3,B_60분,낮음(다른 기종/코스),20,200,전환:203.2s 세탁→탈수,coin_hits,False,3.4,3.52,0.8535,True,clips/38_w0020.wav,190.0
+7.8summer clothes1.7KG.mp3,B_60분,낮음(다른 기종/코스),158,1580,급수,inlet_hiss,False,3.72,8.56,0.851,True,clips/38_w0158.wav,1570.0
+7.8summer clothes1.7KG.mp3,B_60분,낮음(다른 기종/코스),263,2630,불림,snag_squeal,False,0.0,0.6,0.9578,True,clips/38_w0263.wav,2620.0
+7.8summer clothes1.7KG.mp3,B_60분,낮음(다른 기종/코스),263,2630,불림,snag_squeal,False,1.0,1.08,0.721,False,clips/38_w0263.wav,2620.0
+7.8summer clothes1.7KG.mp3,B_60분,낮음(다른 기종/코스),263,2630,불림,snag_squeal,False,1.32,1.44,0.735,False,clips/38_w0263.wav,2620.0
+7.8summer clothes1.7KG.mp3,B_60분,낮음(다른 기종/코스),277,2770,세탁,gear_click,True,2.2,2.76,0.9992,False,,
+ordinary clothes-53NLo3.mp3,A2_47분(동일기종 단축),높음(패턴 일치),89,890,세탁,snag_squeal,False,2.0,2.08,0.8629,True,clips/39_w0089.wav,880.0
+ordinary clothes-53NLo3.mp3,A2_47분(동일기종 단축),높음(패턴 일치),158,1580,세탁,snag_squeal,False,9.56,9.64,0.7832,False,clips/39_w0158.wav,1570.0
+ordinary clothes-53NLo3.mp3,A2_47분(동일기종 단축),높음(패턴 일치),171,1710,세탁,gear_click,True,5.84,5.92,0.6824,False,,
+ordinary clothes-53NLo3.mp3,A2_47분(동일기종 단축),높음(패턴 일치),213,2130,급수,inlet_hiss,False,0.04,0.56,0.7797,True,clips/39_w0213.wav,2120.0
+ordinary clothes-53NLo3.mp3,A2_47분(동일기종 단축),높음(패턴 일치),213,2130,급수,inlet_hiss,False,7.44,9.8,0.8026,False,clips/39_w0213.wav,2120.0
+ordinary clothes-53NLo3.mp3,A2_47분(동일기종 단축),높음(패턴 일치),214,2140,급수,inlet_hiss,False,0.0,4.96,0.8917,False,clips/39_w0214.wav,2130.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),115,1150,급수,inlet_hiss,False,0.0,0.32,0.7734,True,clips/40_w0115.wav,1140.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),115,1150,급수,inlet_hiss,False,1.96,8.16,0.9618,False,clips/40_w0115.wav,1140.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),115,1150,급수,inlet_hiss,False,8.92,9.28,0.7764,False,clips/40_w0115.wav,1140.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),189,1890,급수,inlet_hiss,False,0.0,6.72,0.9404,False,clips/40_w0189.wav,1880.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),190,1900,급수,inlet_hiss,False,0.0,10.0,0.959,False,clips/40_w0190.wav,1890.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),192,1920,급수,inlet_hiss,False,0.12,0.4,0.8002,False,clips/40_w0192.wav,1910.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),193,1930,급수,inlet_hiss,False,0.0,0.88,0.9363,False,clips/40_w0193.wav,1920.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),193,1930,급수,inlet_hiss,False,1.08,4.36,0.817,False,clips/40_w0193.wav,1920.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),193,1930,급수,inlet_hiss,False,5.48,7.88,0.8107,False,clips/40_w0193.wav,1920.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),193,1930,급수,inlet_hiss,False,9.16,9.6,0.8175,False,clips/40_w0193.wav,1920.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),194,1940,급수,inlet_hiss,False,0.0,10.0,0.9884,False,clips/40_w0194.wav,1930.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),195,1950,급수,inlet_hiss,False,0.0,10.0,0.9974,False,clips/40_w0195.wav,1940.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),196,1960,급수,inlet_hiss,False,0.0,10.0,0.9978,False,clips/40_w0196.wav,1950.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),197,1970,급수,inlet_hiss,False,0.0,10.0,0.9985,False,clips/40_w0197.wav,1960.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),198,1980,급수,inlet_hiss,False,0.0,3.48,0.8827,False,clips/40_w0198.wav,1970.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),198,1980,급수,inlet_hiss,False,4.44,4.68,0.7322,False,clips/40_w0198.wav,1970.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),208,2080,급수,inlet_hiss,False,0.0,0.8,0.8234,False,clips/40_w0208.wav,2070.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),221,2210,세탁,snag_squeal,False,9.72,9.8,0.7388,True,clips/40_w0221.wav,2200.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),254,2540,탈수,rattle_buzz,False,0.08,0.2,0.6571,True,clips/40_w0254.wav,2530.0
+ordinary clothes-75X37t.mp3,A2_47분(동일기종 단축),높음(패턴 일치),255,2550,탈수,rattle_buzz,False,0.08,0.24,0.7224,False,clips/40_w0255.wav,2540.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),21,210,급수,inlet_hiss,False,0.0,10.0,0.9968,True,clips/41_w0021.wav,200.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),22,220,급수,inlet_hiss,False,0.0,4.96,0.9345,False,clips/41_w0022.wav,210.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),22,220,급수,inlet_hiss,False,5.64,9.48,0.8645,False,clips/41_w0022.wav,210.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),23,230,급수,inlet_hiss,False,0.0,9.68,0.9417,False,clips/41_w0023.wav,220.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),84,840,전환:846.8s 불림→세탁,gear_click,True,5.52,6.16,0.9827,False,,
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),166,1660,세탁,snag_squeal,False,1.72,1.96,0.8557,True,clips/41_w0166.wav,1650.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),267,2670,급수,inlet_hiss,False,0.0,10.0,0.9997,False,clips/41_w0267.wav,2660.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),269,2690,급수,inlet_hiss,False,0.0,4.48,0.9577,False,clips/41_w0269.wav,2680.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),269,2690,급수,inlet_hiss,False,4.72,7.76,0.8497,False,clips/41_w0269.wav,2680.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),269,2690,급수,inlet_hiss,False,8.64,8.88,0.7279,False,clips/41_w0269.wav,2680.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),270,2700,급수,inlet_hiss,False,0.0,1.2,0.8285,False,clips/41_w0270.wav,2690.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),270,2700,급수,inlet_hiss,False,1.68,1.88,0.7284,False,clips/41_w0270.wav,2690.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),270,2700,급수,inlet_hiss,False,2.96,3.32,0.7402,False,clips/41_w0270.wav,2690.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),271,2710,급수,inlet_hiss,False,0.0,7.44,0.9827,False,clips/41_w0271.wav,2700.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),272,2720,급수,inlet_hiss,False,0.0,3.88,0.9438,False,clips/41_w0272.wav,2710.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),272,2720,급수,inlet_hiss,False,4.32,4.92,0.7668,False,clips/41_w0272.wav,2710.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),272,2720,급수,inlet_hiss,False,6.0,6.68,0.7523,False,clips/41_w0272.wav,2710.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),272,2720,급수,inlet_hiss,False,6.92,7.4,0.73,False,clips/41_w0272.wav,2710.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),272,2720,급수,inlet_hiss,False,8.04,9.8,0.9978,False,clips/41_w0272.wav,2710.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),273,2730,급수,inlet_hiss,False,0.84,1.08,0.9154,False,clips/41_w0273.wav,2720.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),336,3360,탈수,snag_squeal,False,2.64,2.72,0.7368,False,clips/41_w0336.wav,3350.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),343,3430,전환:3436.8s 탈수→급수,inlet_hiss,False,0.0,3.28,0.9963,False,clips/41_w0343.wav,3420.0
+ordinary clothes-Pd3iIb.mp3,A_71분(표준20구간),높음(정답 검증),357,3570,급수,inlet_hiss,False,0.0,0.2,0.7549,False,clips/41_w0357.wav,3560.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),5,50,급수,inlet_hiss,False,0.0,9.72,0.9389,True,clips/42_w0005.wav,40.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),8,80,급수,inlet_hiss,False,0.0,10.0,0.9973,False,clips/42_w0008.wav,70.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),9,90,급수,inlet_hiss,False,0.0,0.32,0.8726,False,clips/42_w0009.wav,80.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),9,90,급수,inlet_hiss,False,0.56,6.12,0.9163,False,clips/42_w0009.wav,80.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),9,90,급수,inlet_hiss,False,6.48,7.68,0.7808,False,clips/42_w0009.wav,80.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),10,100,급수,inlet_hiss,False,0.0,5.24,0.8936,False,clips/42_w0010.wav,90.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),12,120,급수,inlet_hiss,False,0.0,10.0,0.983,False,clips/42_w0012.wav,110.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),22,220,급수,snag_squeal,False,5.08,5.16,0.7967,True,clips/42_w0022.wav,210.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),97,970,전환:977.2s 세탁→불림,snag_squeal,False,0.0,0.08,0.7869,False,clips/42_w0097.wav,960.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),97,970,전환:977.2s 세탁→불림,snag_squeal,False,0.64,0.72,0.8703,False,clips/42_w0097.wav,960.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),127,1270,탈수,snag_squeal,False,7.48,7.56,0.9299,False,clips/42_w0127.wav,1260.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),136,1360,급수,inlet_hiss,False,0.2,0.8,0.7703,False,clips/42_w0136.wav,1350.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),237,2370,세탁,rattle_buzz,False,1.0,1.08,0.6949,True,clips/42_w0237.wav,2360.0
+ordinary clothes-sOjhQ5.mp3,A2_47분(동일기종 단축),높음(패턴 일치),278,2780,탈수,snag_squeal,False,0.04,0.12,0.9021,False,clips/42_w0278.wav,2770.0
+ordinary clothes.mp3,A_71분(표준20구간),높음(정답 검증),29,290,세탁,snag_squeal,False,0.0,0.12,0.8591,True,clips/43_w0029.wav,280.0
+ordinary clothes.mp3,A_71분(표준20구간),높음(정답 검증),29,290,세탁,snag_squeal,False,0.2,0.28,0.9231,False,clips/43_w0029.wav,280.0
+ordinary clothes.mp3,A_71분(표준20구간),높음(정답 검증),34,340,세탁,snag_squeal,False,3.88,3.96,0.7549,False,clips/43_w0034.wav,330.0
+ordinary clothes.mp3,A_71분(표준20구간),높음(정답 검증),301,3010,세탁,snag_squeal,False,0.68,0.76,0.7569,False,clips/43_w0301.wav,3000.0
+ordinary clothes.mp3,A_71분(표준20구간),높음(정답 검증),353,3530,급수,inlet_hiss,False,0.0,4.24,0.9629,True,clips/43_w0353.wav,3520.0
+ordinary clothes.mp3,A_71분(표준20구간),높음(정답 검증),353,3530,급수,inlet_hiss,False,9.24,9.56,0.7773,False,clips/43_w0353.wav,3520.0
+ordinary clothes.mp3,A_71분(표준20구간),높음(정답 검증),408,4080,탈수,snag_squeal,False,3.28,3.4,0.7477,False,clips/43_w0408.wav,4070.0

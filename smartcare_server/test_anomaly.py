@@ -9,8 +9,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi.testclient import TestClient
 
+import numpy as np
+
 import anomaly
 import server
+from test_pipeline import analyzed
 
 
 def result(t, counted=False, alarm_start=False, ratio=1.4):
@@ -105,7 +108,8 @@ class MessageTests(unittest.TestCase):
 
 class ServerFlowTests(unittest.TestCase):
     def setUp(self):
-        isolation = patch.dict('os.environ', {'DATABASE_URL': '', 'NTFY_TOPIC': '', 'OPENAI_API_KEY': ''})
+        isolation = patch.dict('os.environ', {'DATABASE_URL': '', 'NTFY_TOPIC': '', 'OPENAI_API_KEY': '',
+                                               'EVENT_ALERT_POLICY': 'immediate'})   # these tests cover k-NN flow
         isolation.start()
         self.addCleanup(isolation.stop)
 
@@ -113,7 +117,7 @@ class ServerFlowTests(unittest.TestCase):
         session = FakeSession({1: {'counted': True}, 2: {'counted': True, 'alarm_start': True}})
         push = AsyncMock(return_value={'status': 'not_configured'})
         with patch('server.Detector') as detector, patch('server.AnomalyDetector', return_value=fake_detector(session)), patch('server.push_notification', push):
-            detector.return_value.detect.side_effect = [[], [coin()], [], []]
+            detector.return_value.analyze.side_effect = analyzed([[], [coin()], [], []])
             with TestClient(server.app) as client:
                 with client.websocket_connect('/ws/audio') as ws:
                     ws.receive_json()
@@ -133,7 +137,7 @@ class ServerFlowTests(unittest.TestCase):
         session = FakeSession({1: {'counted': True}, 2: {'counted': True, 'alarm_start': True}})
         push = AsyncMock(return_value={'status': 'not_configured'})
         with patch('server.Detector') as detector, patch('server.AnomalyDetector', return_value=fake_detector(session)), patch('server.push_notification', push):
-            detector.return_value.detect.return_value = []
+            detector.return_value.analyze.return_value = ([], np.zeros((250, 9)))
             with TestClient(server.app) as client:
                 with client.websocket_connect('/ws/audio') as ws:
                     ws.receive_json()
@@ -146,7 +150,7 @@ class ServerFlowTests(unittest.TestCase):
         session = FakeSession({})
         push = AsyncMock(return_value={'status': 'not_configured'})
         with patch('server.Detector') as detector, patch('server.AnomalyDetector', return_value=fake_detector(session)), patch('server.push_notification', push):
-            detector.return_value.detect.return_value = []
+            detector.return_value.analyze.return_value = ([], np.zeros((250, 9)))
             with TestClient(server.app) as client:
                 with client.websocket_connect('/ws/audio') as ws:
                     ws.receive_json()
@@ -175,7 +179,7 @@ class ServerFlowTests(unittest.TestCase):
                     done = ws.receive_json()
                     self.assertEqual(done['processed_seconds'], 0)
                     self.assertEqual(done['discarded_bytes'], 32000)
-            detector.return_value.detect.assert_not_called()
+            detector.return_value.analyze.assert_not_called()
 
     def test_invalid_end_is_not_completion(self):
         session = FakeSession({})
@@ -190,7 +194,7 @@ class ServerFlowTests(unittest.TestCase):
 
     def test_disabled_check_keeps_event_detection(self):
         with patch.dict('os.environ', {'ANOMALY_ENABLED': '0'}), patch('server.Detector') as detector:
-            detector.return_value.detect.return_value = []
+            detector.return_value.analyze.return_value = ([], np.zeros((250, 9)))
             with TestClient(server.app) as client:
                 self.assertIsNone(client.get('/health').json()['anomaly_model'])
                 with client.websocket_connect('/ws/audio') as ws:
