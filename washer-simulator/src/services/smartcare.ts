@@ -28,7 +28,7 @@ export type Diagnosis = {
 export async function diagnose(sound: AnomalyType, signal?: AbortSignal): Promise<Diagnosis> {
   let response: Response
   try {
-    response = await fetch(`${SMARTCARE_URL}/api/sim-diagnose`, {
+    response = await fetch('/api/sim-diagnose', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sound }), signal,
     })
   } catch (error) {

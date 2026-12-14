@@ -7,12 +7,33 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from case_store import JsonCaseStore
+from case_store import Case, JsonCaseStore
 from reports import technician_report
 from web_app import KST, SmartCareServer
 
 
 class WebConsultationTest(unittest.TestCase):
+    def test_schedule_restricts_visit_hours(self):
+        with TemporaryDirectory() as folder, SmartCareServer(("127.0.0.1", 0), store=JsonCaseStore(Path(folder))) as server:
+            worker = threading.Thread(target=server.serve_forever)
+            worker.start()
+            conn = HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+            owner = str(uuid4())
+            date = (datetime.now(KST) + timedelta(days=2)).strftime("%Y-%m-%d")
+            try:
+                for time, expected in (("08:59", 400), ("09:00", 200), ("18:00", 200), ("18:01", 400)):
+                    case = Case(browser_id=owner, status="service_requested")
+                    server.store.save(case)
+                    conn.request("POST", f"/api/cases/{case.case_id}/schedule", json.dumps({"date": date, "time": time}),
+                                 {"X-SmartCare-Browser": owner, "Content-Type": "application/json"})
+                    response = conn.getresponse()
+                    response.read()
+                    self.assertEqual(response.status, expected, time)
+            finally:
+                conn.close()
+                server.shutdown()
+                worker.join()
+
     def test_front_loader_dl_without_model(self):
         with TemporaryDirectory() as folder, SmartCareServer(
             ("127.0.0.1", 0), store=JsonCaseStore(Path(folder))

@@ -14,7 +14,7 @@ const toSound: ProxyOptions = { target: SOUND, changeOrigin: true }
 // Check the sound routes before routing other /api requests to the consultation app.
 const proxy = {
   '/sound/': { ...toSound, rewrite: (path: string) => path.replace(/^\/sound/, '') },
-  '/api/sound-chat': toSound, '/api/sound-book': toSound,
+  '/api/sound-chat': toSound, '/api/sound-book': toSound, '/api/sim-diagnose': toSound,
   '/consult': { ...toConsult, rewrite: (path: string) => path.replace(/^\/consult\/?/, '/chat') },
   '/api': toConsult, '/app.js': toConsult, '/styles.css': toConsult, '/guides': toConsult, '/tech': toConsult,
   '/support-videos.json': toConsult,

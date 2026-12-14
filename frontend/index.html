@@ -168,11 +168,11 @@
       </section>
       <section id="schedule-panel" class="evidence" aria-labelledby="schedule-title" hidden>
         <h3 id="schedule-title">희망 방문 일정</h3>
-        <p>가능한 날짜와 시간을 선택해 주세요. 시간은 한국 시간 기준입니다.</p>
+        <p>희망 방문 날짜와 시간을 오전 9시부터 오후 6시까지 선택해 주세요. 한국 시간 기준입니다.</p>
         <form id="schedule-form">
           <div class="report-grid">
             <div><label for="visit-date">희망 날짜</label><input id="visit-date" type="date" required></div>
-            <div><label for="visit-time">희망 시간</label><input id="visit-time" type="time" required></div>
+            <div><label for="visit-time">희망 시간 (09:00~18:00)</label><input id="visit-time" type="time" min="09:00" max="18:00" required></div>
             <div><label for="callback-phone">연락받을 번호</label>
               <input id="callback-phone" type="tel" maxlength="24" value="010-1234-5678" autocomplete="tel">
               <p class="hint">기본 연락처가 입력되어 있어요. 다른 번호로 연락받으려면 실제 연락받을 번호를 정확히 입력해 주세요.</p></div>
