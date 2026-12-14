@@ -343,6 +343,16 @@ class UnfamiliarCodeTests(unittest.TestCase):
         self.assertEqual(labels_for("Hot"), ["HOT"])
         self.assertEqual(labels_for("세탁기 문이 열려요"), [])
 
+    def test_report_after_general_check_without_document(self):
+        # '세탁기 공통 점검'에는 문서 번호가 없다. 해결 후 고객 리포트를 만들 때 멈추면 안 된다.
+        from reports import customer_report
+        agent, answer = self.ask("CE", washer_type="top_loader")
+        agent.handle("OE")
+        agent.handle("해결됐어요")
+        self.assertEqual(agent.case.status, "resolved")
+        self.assertTrue(agent.case.actions[-1]["source"].get("general"))
+        self.assertEqual(customer_report(agent.case, agent.archive)["manual_references"], [])
+
     def test_excerpt_stops_before_next_display_row(self):
         from manual_search import manual_excerpt
         body = "서랍이 열리지 않습니다. 일정 시간이 지나면 서랍이 열리게 됩니다. UP 업그레이드 알림 새로운 기능이 생기면"
