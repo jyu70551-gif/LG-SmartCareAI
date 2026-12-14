@@ -122,7 +122,7 @@ class VisitResult(unittest.TestCase):
         case = sound_service.create_case(self.store, ctx, {"preferred_visit_at": visit_at, "callback_phone": "010-1234-5678"}, "unbalance")
         status, page = self.get(f"/tech/{case.case_id}")
         self.assertEqual(status, 200)
-        for text in ("소리 + ThinQ 교차 확인", "소리 감지 기록", "010-1234-5678", "id='visit'"):
+        for text in ("소리와 ThinQ 기록이 같은 증상을 가리킵니다.", "소리 감지 기록", "010-1234-5678", "id='visit'"):
             self.assertIn(text, page)
         status, body = self.post(f"/tech/{case.case_id}/result", {"cause_id": "damper", "parts_replaced": ["DAMPER"],
                                                                   "reproduced": "yes", "outcome": "fixed"})
