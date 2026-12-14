@@ -26,7 +26,11 @@ LABEL_CODES = {
     "[L": "CL", "LE~1~LE~1": "LE1", "tc ~ L ~ tc ~ L": "TCL",
 }
 ERROR_CODES = {"OE", "UE", "IE", "DE", "DE1", "DE2", "DE3", "DL", "LE1", "CL", "LE", "FE", "TE",
-               "AE", "FF", "E3", "TCL", "TC", "PE", "PF", "VS", "US"}
+               "AE", "FF", "E3", "TCL", "TC", "PE", "PF", "VS", "US",
+               # 드럼·워시콤보 HTML 도움말에 있는 표시 (dE4 문, dHE 건조, Cd 구김방지, CF 냉각, Hot 고온, LE7, tS)
+               "DE4", "DHE", "CD", "CF", "HOT", "LE7", "TS"}
+# 7세그먼트 표시를 글자로 옮기며 생긴 표기: 'dEz'는 dE2
+HEADING_WORDS = {"DEZ": "DE2"}
 MODEL_NAME = re.compile(r"^[A-Z][A-Z0-9.-]*[0-9][A-Z0-9.-]*$")
 DOC_ID = re.compile(r"MFLR?\d{7,}", re.I)
 TITLE_TAG = re.compile(r'<div\b[^>]*class="troubleshooting-title"[^>]*>(.*?)</div>', re.S | re.I)
@@ -39,8 +43,11 @@ def labels_for(heading: str) -> list[str]:
     if cleaned in LABEL_CODES:
         return [LABEL_CODES[cleaned]]
     cleaned = re.sub(r"\s*\(.*\)$", "", cleaned)
-    words = re.split(r"\s*[,/]\s*|\s+", cleaned)
-    return [word.upper() for word in words] if words and all(word.upper() in ERROR_CODES for word in words) else []
+    # 'P F', 'L E 7', 't s'처럼 글자마다 띄운 제목은 한 코드다.
+    if re.fullmatch(r"(?:[A-Za-z0-9] )+[A-Za-z0-9]", cleaned):
+        cleaned = cleaned.replace(" ", "")
+    words = [HEADING_WORDS.get(word.upper(), word.upper()) for word in re.split(r"\s*[,/]\s*|\s+", cleaned)]
+    return words if words and all(word in ERROR_CODES for word in words) else []
 
 
 def pdf_sections(text: str):
@@ -116,10 +123,23 @@ def cover_models(text: str, filename_model: str) -> set[str]:
 
 @lru_cache(maxsize=4)
 def archive_catalog(archive: Path, fingerprint: tuple[int, ...]) -> dict:
-    if not archive.is_file():
-        return {}
-    downloads = exact_downloads(archive)
     entries = {}
+    for filename, document, models, locators in archive_documents(archive, fingerprint):
+        model = filename.split("_", 1)[0]
+        for candidate in models:
+            rank = 3 if filename.lower().endswith(".pdf") and candidate == model else 2 if candidate == model else 1
+            if candidate not in entries or rank > entries[candidate][0]:
+                entries[candidate] = (rank, filename, document, locators)
+    return {model: entry[1:] for model, entry in sorted(entries.items())}
+
+
+@lru_cache(maxsize=4)
+def archive_documents(archive: Path, fingerprint: tuple[int, ...]) -> tuple:
+    """코드 항목이 있는 모든 문서 (파일명, 문서 ID, 적용 모델, 코드별 위치). 모델마다 한 문서만 고르기 전 단계."""
+    if not archive.is_file():
+        return ()
+    downloads = exact_downloads(archive)
+    documents = []
     with ZipFile(archive) as source:
         # Prefer a model-named PDF, then HTML, then an explicitly listed PDF family alias.
         for filename in sorted(source.namelist(), reverse=True):
@@ -129,6 +149,9 @@ def archive_catalog(archive: Path, fingerprint: tuple[int, ...]) -> dict:
                 continue
             locators = defaultdict(list)
             models = set(downloads.get(filename, ()))
+            if not downloads and filename.lower().endswith(".zip"):
+                # 다운로드 기록(manuals_log.csv)이 없으면 HTML 도움말 묶음은 파일명의 모델에만 적용한다.
+                models = {model}
             try:
                 if filename.lower().endswith(".pdf"):
                     with pymupdf.open(stream=source.read(filename), filetype="pdf") as pdf:
@@ -154,19 +177,26 @@ def archive_catalog(archive: Path, fingerprint: tuple[int, ...]) -> dict:
                 continue
             if not locators:
                 continue
-            for candidate in models:
-                rank = 3 if filename.lower().endswith(".pdf") and candidate == model else 2 if candidate == model else 1
-                if candidate not in entries or rank > entries[candidate][0]:
-                    entries[candidate] = (rank, filename, document[0], dict(locators))
-    return {model: entry[1:] for model, entry in sorted(entries.items())}
+            documents.append((filename, document[0], frozenset(models), dict(locators)))
+    return tuple(documents)
+
+
+def _fingerprint(archive: Path) -> tuple[Path, tuple[int, ...]]:
+    archive = archive.resolve()
+    paths = (archive, archive.with_name("manuals_log.csv"))
+    return archive, tuple(path.stat().st_mtime_ns if path.is_file() else 0 for path in paths)
 
 
 def catalog_for(archive: Path) -> dict:
-    archive = archive.resolve()
-    paths = (archive, archive.with_name("manuals_log.csv"))
-    fingerprint = tuple(path.stat().st_mtime_ns if path.is_file() else 0 for path in paths)
+    archive, fingerprint = _fingerprint(archive)
     with CATALOG_LOCK:
         return archive_catalog(archive, fingerprint)
+
+
+def documents_for(archive: Path) -> tuple:
+    archive, fingerprint = _fingerprint(archive)
+    with CATALOG_LOCK:
+        return archive_documents(archive, fingerprint)
 
 
 def catalog_rows(archive: Path, entry, code: str):

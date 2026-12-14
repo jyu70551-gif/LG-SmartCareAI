@@ -256,14 +256,17 @@ function showReply(data) {
   const expectsReply = ["collecting", "checking_condition", "awaiting_action_result", "service_offered", "sound_consult"].includes(data.status);
   // A server started before a frontend update may still use the older response format.
   const modelPicker = data.model_picker === true;
-  ui["chat-form"].hidden = !modelPicker && (!expectsReply || choices.length > 0);
-  ui["chat-input"].placeholder = modelPicker ? "모델명으로 검색하거나 제품 라벨의 모델명을 입력해 주세요" : "답변을 입력해 주세요";
+  // 에러코드·모델명을 묻는 단계(collecting)는 버튼에 없는 코드도 바로 쓸 수 있게 입력창을 함께 보여준다.
+  const freeText = data.status === "collecting";
+  ui["chat-form"].hidden = !modelPicker && (!expectsReply || (choices.length > 0 && !freeText));
+  ui["chat-input"].placeholder = modelPicker ? "모델명으로 검색하거나 제품 라벨의 모델명을 입력해 주세요"
+    : freeText && choices.length ? "버튼에 없는 코드는 여기에 입력해 주세요 (예: dE4)" : "답변을 입력해 주세요";
   if (modelPicker) ui["chat-input"].setAttribute("list", "supported-models");
   else ui["chat-input"].removeAttribute("list");
   ui.choices.replaceChildren();
   ui.choices.hidden = choices.length === 0;
   if (choices.length) {
-    const options = modelPicker || data.status === "choosing_washer_type" ? choices : [...choices, "직접 입력"];
+    const options = modelPicker || freeText || data.status === "choosing_washer_type" ? choices : [...choices, "직접 입력"];
     for (const choice of options) {
       const button = document.createElement("button");
       button.type = "button";

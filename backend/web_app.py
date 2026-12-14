@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 from dotenv import load_dotenv
 
-from agent import (DISPLAY_ILLUSTRATIONS, TERMINAL_STATES,
+from agent import (DISPLAY_ILLUSTRATIONS, KEEP_CODE, TERMINAL_STATES,
                    WASHER_TYPE_CHOICES, WASHER_TYPES, SelfCareAgent)
 from case_store import JsonCaseStore, now
 from cli import DEFAULT_ARCHIVE, ROOT
@@ -30,7 +30,8 @@ MAX_FILE = 25 * 1024 * 1024
 MAX_FILES = 5
 CATEGORIES = {"washer": "세탁기", "air_conditioner": "에어컨", "dryer": "건조기", "other": "기타 가전"}
 IDENTIFIER = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
-STATE_FIELDS = ("pending", "condition", "asked_model", "asked_code", "results_only", "no_displayed_code")
+STATE_FIELDS = ("pending", "condition", "asked_model", "asked_code", "results_only", "no_displayed_code",
+                "suggested_codes")
 ASSETS = {"/": ("phone.html", "text/html"), "/chat": ("index.html", "text/html"),
           "/support-videos.json": ("support-videos.json", "application/json"),
           "/app.js": ("app.js", "text/javascript"),
@@ -560,7 +561,9 @@ class Handler(BaseHTTPRequestHandler):
             "service_offered": ["네", "아니요"],
         }.get(case.status, [])
         if case.status == "collecting":
-            if case.category == "washer" and case.model:
+            if agent.suggested_codes:  # 처음 보는 코드와 비슷한 등록 코드 후보
+                choices = [*agent.suggested_codes, *([KEEP_CODE] if case.error_code else [])]
+            elif case.category == "washer" and case.model:
                 choices = [*alerts_for(agent.archive, case.model), "코드 없음", "코드 확인 어려움"]
             elif case.washer_type:
                 # These buttons record what the customer sees. Guidance is
