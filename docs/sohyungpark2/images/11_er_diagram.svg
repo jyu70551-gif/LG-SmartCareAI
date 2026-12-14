@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" role="img" aria-label="LG SmartCare AI E-R 다이어그램">
-<rect width="760" height="660" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 690" width="760" height="690" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" role="img" aria-label="LG SmartCare AI E-R 다이어그램">
+<rect width="760" height="690" fill="#ffffff"/>
 <text x="24" y="32" font-size="15" font-weight="600" fill="#1f2328">LG SmartCare AI E-R 다이어그램</text>
-<text x="24" y="54" font-size="11.5" fill="#57606a">개체 14개, 관계 17개. 선 옆 글자(1, N, M)는 카디널리티</text>
+<text x="24" y="54" font-size="11.5" fill="#57606a">개체 14개, 관계 17개. 선 옆 글자(1, N, M)는 카디널리티, 타원은 기본키</text>
+<g transform="translate(0 30)">
 <path d="M276 114V141M276 171V198M476 114V141M476 171V198M532 216H550M602 216H620M676 234V261M676 291V318M276 234V261M276 291V318M332 336H450M476 321V234M276 354V381M276 411V438M276 474V501M276 531V558M132 456H150M202 456H220M332 456H350M402 456H420M132 336H150M202 336H220M76 354V381M76 411V438M76 234V261M76 291V318M332 216H350M402 216H420M132 88H200V141M200 171V216H220M132 106H150V261M150 291V300H240V318M332 96H376V125M376 155V180H440V198" fill="none" stroke="#8c959f" stroke-width="1.25"/>
 <rect x="20" y="78" width="112" height="36" rx="4" fill="#d9730d" fill-opacity="0.12" stroke="#d9730d" stroke-width="2"/>
 <text x="76" y="100" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">ThinQ 세탁 코스</text>
@@ -100,10 +101,55 @@
 <text x="84" y="433" text-anchor="start" font-size="12" fill="#1f2328">1</text>
 <text x="84" y="249" text-anchor="start" font-size="12" fill="#1f2328">N</text>
 <text x="84" y="313" text-anchor="start" font-size="12" fill="#1f2328">1</text>
-<rect x="24" y="622" width="20" height="14" rx="3" fill="#2f6fdb" fill-opacity="0.12" stroke="#2f6fdb" stroke-width="2"/>
-<text x="52" y="633" font-size="11.5" fill="#57606a">상담·A/S (설계)</text>
-<rect x="300" y="622" width="20" height="14" rx="3" fill="none" stroke="#8c959f" stroke-width="1.25"/>
-<text x="328" y="633" font-size="11.5" fill="#57606a">소리 감지 (구현됨)</text>
-<rect x="548" y="622" width="20" height="14" rx="3" fill="#d9730d" fill-opacity="0.12" stroke="#d9730d" stroke-width="2"/>
-<text x="576" y="633" font-size="11.5" fill="#57606a">ThinQ 연동</text>
+<line x1="76.0" y1="78.0" x2="76.0" y2="64.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="76" cy="52" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="76" y="56" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">코스ID</text>
+<line x1="276.0" y1="78.0" x2="276.0" y2="64.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="276" cy="52" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="276" y="56" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">회원ID</text>
+<line x1="476.0" y1="78.0" x2="476.0" y2="64.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="476" cy="52" rx="43" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="476" y="56" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">조치기록ID</text>
+<line x1="76.0" y1="198.0" x2="76.0" y2="178.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="76" cy="166" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="76" y="170" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">발송ID</text>
+<line x1="293.5" y1="234.0" x2="339.1" y2="280.8" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="350" cy="292" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="350" y="296" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">기기ID</text>
+<line x1="509.8" y1="234.0" x2="550.7" y2="255.8" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="570" cy="266" rx="37" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="570" y="270" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">상담번호</text>
+<line x1="676.0" y1="198.0" x2="676.0" y2="178.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="676" cy="166" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="676" y="170" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">요청ID</text>
+<line x1="676.0" y1="354.0" x2="676.0" y2="374.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="676" cy="386" rx="43" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="676" y="390" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">방문결과ID</text>
+<line x1="306.0" y1="354.0" x2="339.2" y2="373.9" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="356" cy="384" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="356" y="388" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">세션ID</text>
+<line x1="106.7" y1="354.0" x2="150.9" y2="380.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="168" cy="390" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="168" y="394" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">알림ID</text>
+<line x1="306.0" y1="474.0" x2="339.2" y2="493.9" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="356" cy="504" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="356" y="508" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">구간ID</text>
+<line x1="532.0" y1="456.0" x2="561.0" y2="456.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="592" cy="456" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="592" y="460" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">판정ID</text>
+<line x1="76.0" y1="474.0" x2="76.0" y2="494.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="76" cy="506" rx="37" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="76" y="510" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">이벤트ID</text>
+<line x1="332.0" y1="576.0" x2="353.0" y2="576.0" stroke="#8c959f" stroke-width="1.25"/>
+<ellipse cx="384" cy="576" rx="31" ry="12" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="384" y="580" text-anchor="middle" font-size="11.5" text-decoration="underline" fill="#1f2328">클립ID</text>
+</g>
+<rect x="24" y="652" width="20" height="14" rx="3" fill="#2f6fdb" fill-opacity="0.12" stroke="#2f6fdb" stroke-width="2"/>
+<text x="52" y="663" font-size="11.5" fill="#57606a">상담·A/S (설계)</text>
+<rect x="210" y="652" width="20" height="14" rx="3" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+<text x="238" y="663" font-size="11.5" fill="#57606a">소리 감지 (구현됨)</text>
+<rect x="410" y="652" width="20" height="14" rx="3" fill="#d9730d" fill-opacity="0.12" stroke="#d9730d" stroke-width="2"/>
+<text x="438" y="663" font-size="11.5" fill="#57606a">ThinQ 연동</text>
+<ellipse cx="572" cy="659" rx="14" ry="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+<text x="594" y="663" font-size="11.5" fill="#57606a">기본키 (밑줄)</text>
 </svg>
