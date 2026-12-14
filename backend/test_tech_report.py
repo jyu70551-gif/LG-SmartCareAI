@@ -130,6 +130,22 @@ class VisitResult(unittest.TestCase):
         with self.assertRaises(ValueError):
             sound_service.create_case(self.store, {**ctx, "entry": "chat"}, {"preferred_visit_at": visit_at}, "unbalance")
 
+    def test_audio_analysis_survives_saved_case_without_thinq_device(self):
+        analysis = {"model": "representative_joint_v1", "window_representatives": [
+                    {"start_s": 0, "end_s": 10, "label": "coin_hits", "score": 0.9}],
+                    "stages": [{"label": "wash"}], "decisions": [{"label": "coin_hits", "count": 3, "passed": True}]}
+        sessions = [{"session": {"id": "live-audio-sim", "created_at": datetime.now(timezone.utc).isoformat()},
+                     "_synthetic": True, "sound_analysis": analysis, "notifications": [], "customer_checks": [],
+                     "support_summary": {"facts": {"groups": [{"label": "coin_hits", "repeat_count": 3,
+                         "stages": [], "representative_clips": []}]}}}]
+        case = self.case(sound_alert={"sessions": sessions, "device_id": None}, model=None)
+        status, page = self.get(f"/tech/{case.case_id}")
+        self.assertEqual(status, 200)
+        self.assertIn("이상 소음 분석", page)
+        self.assertIn("0~10초", page)
+        self.assertNotIn("최대 회전", page)
+        self.assertNotIn("주간 탈수 진동", page)
+
     def test_only_submitted_cases_and_valid_ids(self):
         draft = self.case(status="collecting_report")
         status, body = self.post(f"/tech/{draft.case_id}/result", {"cause_id": "other", "cause_text": "x",

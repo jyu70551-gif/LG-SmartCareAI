@@ -80,7 +80,7 @@ function AudioSettings({ delay, onDelayChange }: { delay: number; onDelayChange:
     </> : <p>Windows 기본 출력 장치를 블루투스 스피커로 바꿔 주세요.</p>}
     {message && <p role="status">{message}</p>}
     <label htmlFor="audio-delay">화면 표시 지연: {delay}ms</label>
-    <input id="audio-delay" type="range" min="0" max="500" step="10" value={delay} onChange={event => onDelayChange(Number(event.target.value))} />
+    <input id="audio-delay" type="range" min="0" max="3000" step="10" value={delay} onChange={event => onDelayChange(Number(event.target.value))} />
     <p>소리를 먼저 재생하고 설정한 시간 뒤에 이상 화면을 표시합니다.</p>
   </section>
 }
@@ -103,7 +103,8 @@ function WasherIcon({ type }: { type: Washer }) {
   </svg>
 }
 
-const buttonNames: Record<AnomalyType, string> = { coin: '동전·이물질', bearing: '베어링' }
+const buttonNames: Record<AnomalyType, string> = { coin: '금속 충돌', impact: '탈수 치우침', rattle: '덜덜 진동', squeak: '끽끽 마찰', water: '급수 쉬익' }
+const buttonSignals: Record<string, AnomalyType> = { 'ANOMALY:COIN': 'coin', 'ANOMALY:IMPACT': 'impact', 'ANOMALY:RATTLE': 'rattle', 'ANOMALY:SQUEAK': 'squeak', 'ANOMALY:WATER': 'water' }
 type Tab = 'sim' | 'chat'
 type DiagState = { status: 'loading'; sound: AnomalyType } | { status: 'done'; sound: AnomalyType; result: Diagnosis }
   | { status: 'error'; sound: AnomalyType; message: string }
@@ -232,8 +233,7 @@ function PhonePanel({ diag, notify, chatUrl, onOpen, onHome, onClear }: {
     </Iphone>
     {chatUrl && <button type="button" className="phone-back" onClick={onHome}>잠금화면으로</button>}
     {r && <div className="sc-meta">
-      {top ? <>AI 판정: <strong>{top.name}</strong> {top.count}회 · 확신 {top.score.toFixed(2)}</> : 'AI 판정: 이상음 없음'}
-      {top && diag?.sound === 'bearing' && top.label !== 'bearing_wear' && <> · 버튼은 {buttonNames.bearing}</>}
+      {top ? <>AI 판정: <strong>{top.name}</strong> {top.count}개 구간 · 모델 점수 {top.score.toFixed(2)}</> : 'AI 판정: 이상음 없음'}
       <br /><span>{r.model}{r.level_text ? ` · ${r.level_text}` : ''}</span>
     </div>}
   </aside>
@@ -266,7 +266,7 @@ export function App() {
   const [lastSignal, setLastSignal] = useState('없음')
   const [anomalyLabel, setAnomalyLabel] = useState('')
   const [showWarning, setShowWarning] = useState(false)
-  const [audioDelayMs, setAudioDelayMs] = useState(0)
+  const [audioDelayMs, setAudioDelayMs] = useState(800)
   const [diag, setDiag] = useState<DiagState | null>(null)
   const [tab, setTab] = useState<Tab>('sim')
   const [phoneChat, setPhoneChat] = useState<string | null>(null)
@@ -287,6 +287,8 @@ export function App() {
   courseRef.current = state.course
   const audioPaused = useRef(false)
   const active = state.phase === 'running'
+  const activeRef = useRef(active)
+  activeRef.current = active
   const model = models[state.washer]
   const seconds = Math.ceil(state.remainingMs / 1000)
   const remainingPercent = state.remainingMs / (courses[state.course].seconds * 10)
@@ -302,19 +304,30 @@ export function App() {
     return () => { window.clearTimeout(displayTimer.current); void disconnectBoard() }
   }, [])
 
+  const startOperation = useCallback(() => {
+    audioPaused.current = false
+    dispatch({ type: 'start', now: performance.now() })
+    void startNormal(courseRef.current)
+  }, [dispatch])
+
   const handleSignal = useCallback((rawLine: string) => {
     const line = rawLine.trim().toUpperCase()
     setLastSignal(line || '(빈 줄)')
-    if (line === 'ANOMALY:COIN' || line === 'ANOMALY:BEARING') {
-      const type = line === 'ANOMALY:COIN' ? 'coin' : 'bearing'
-      if (!audioPaused.current) void playAnomaly(type)
+    const type = buttonSignals[line]
+    if (type) {
+      if (!audioPaused.current) {
+        stopNormal()
+        void playAnomaly(type, () => { if (activeRef.current && !audioPaused.current) void startNormal(courseRef.current) })
+      }
+      diagAbort.current?.abort()
+      setDiag(null)
+      runDiagnosis(type)
       window.clearTimeout(displayTimer.current)
       const show = () => {
         setAnomalyLabel(buttonNames[type])
         setShowWarning(true)
         setPhoneChat(null)
         dispatch({ type: 'condition', value: 'abnormal' })
-        runDiagnosis(type)
       }
       if (delayRef.current === 0) show()
       else displayTimer.current = window.setTimeout(show, delayRef.current)
@@ -322,6 +335,13 @@ export function App() {
     } else if (line === 'RESET') {
       window.clearTimeout(displayTimer.current)
       stopAnomaly()
+      if (activeRef.current) {
+        audioPaused.current = true
+        dispatch({ type: 'stop', now: performance.now() })
+        stopAllAudio()
+      } else {
+        startOperation()
+      }
       setShowWarning(false)
       setAnomalyLabel('')
       diagAbort.current?.abort()
@@ -332,25 +352,22 @@ export function App() {
     } else {
       console.debug('Ignored board line:', rawLine)
     }
-  }, [dispatch, runDiagnosis])
+  }, [dispatch, startOperation, runDiagnosis])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return
       if (event.key === '1') handleSignal('ANOMALY:COIN')
-      else if (event.key === '2') handleSignal('ANOMALY:BEARING')
+      else if (event.key === '2') handleSignal('ANOMALY:IMPACT')
+      else if (event.key === '3') handleSignal('ANOMALY:RATTLE')
+      else if (event.key === '4') handleSignal('ANOMALY:SQUEAK')
+      else if (event.key === '5') handleSignal('ANOMALY:WATER')
       else if (event.key === '0') handleSignal('RESET')
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [handleSignal])
-
-  const startOperation = () => {
-    audioPaused.current = false
-    dispatch({ type: 'start', now: performance.now() })
-    void startNormal(courseRef.current)
-  }
 
   const toggleOperation = () => {
     if (!active) {
@@ -453,7 +470,7 @@ export function App() {
               </select>
               <ChevronDown size={15} aria-hidden="true" />
             </div>
-            <p>{diag ? 'AI 소리 진단 연결됨 (smartcare_server 소리 모델)' : '아두이노 이상 신호가 오면 AI 소리 진단을 실행합니다'}</p>
+            <p>버튼에 연결된 50초 시연 음원을 재생하고 선택 모델로 분석합니다.</p>
             {abnormal && anomalyLabel && <p>이상 유형: {anomalyLabel}</p>}
           </section>
           <section className="card board-card" aria-labelledby="board-heading">
@@ -461,9 +478,9 @@ export function App() {
             <p className="board-signal">마지막 수신: <strong>{lastSignal}</strong></p>
             {boardStatus === 'unsupported'
               ? <p>Web Serial은 Chrome 또는 Edge에서만 사용할 수 있습니다.</p>
-              : <button type="button" className="board-button" disabled={boardConnecting} onClick={() => void connectAndStartDemo()}>보드 연결 · 시연 시작</button>}
+              : <button type="button" className="board-button" disabled={boardConnecting || boardStatus === 'connected'} onClick={() => void connectAndStartDemo()}>{boardStatus === 'connected' ? '보드 연결됨' : boardConnecting ? '보드 연결 중…' : '보드 연결 · 시연 시작'}</button>}
             {boardError && <p role="alert">{boardError}</p>}
-            <p>개발용 단축키: <kbd>1</kbd> 동전 · <kbd>2</kbd> 베어링 · <kbd>0</kbd> 리셋</p>
+            <p>단축키: <kbd>1</kbd> 금속 충돌 · <kbd>2</kbd> 탈수 치우침 · <kbd>3</kbd> 덜덜 진동 · <kbd>4</kbd> 끽끽 마찰 · <kbd>5</kbd> 급수 쉬익 · <kbd>0</kbd> 리셋</p>
           </section>
           <AudioSettings delay={audioDelayMs} onDelayChange={setAudioDelayMs} />
         </div>

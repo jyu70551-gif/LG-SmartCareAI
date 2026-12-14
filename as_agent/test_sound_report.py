@@ -205,6 +205,27 @@ class SimulatorLiveTest(unittest.TestCase):
     """시뮬레이터 실시간 진단 결과(모델 출력 형식) → 상담·예약·고객 확인서. 모델은 부르지 않는다."""
     DIAG = {"groups": [{"label": "unbalance_knock", "count": 4, "max_score": 0.97, "first_s": 1.2, "last_s": 9.5}]}
 
+    def test_selected_model_report_uses_audio_windows_without_dummy_thinq(self):
+        import crosscheck
+        analysis = {"model": "representative_joint_v1", "input_duration_s": 50,
+                    "window_representatives": [{"start_s": 0, "end_s": 10, "label": "unbalance_knock", "score": 0.8}],
+                    "stages": [{"label": "spin"}], "decisions": [{"label": "unbalance_knock", "count": 4, "passed": True}]}
+        sessions, device = sound_chat.live_sessions({**self.DIAG, "analysis": analysis}, "live-audio", "live-audio")
+        cross = crosscheck.check(sessions, device)
+        report = sr.build(sessions, device, cross=cross)
+        page = agent.to_html(report)
+        self.assertEqual(cross["level"], "sound_only")
+        self.assertIsNone(device["device_id"])
+        self.assertIsNone(report["thinq"]["max_rpm"])
+        self.assertIn("이상 소음 분석", page)
+        self.assertIn("0~10초", page)
+        self.assertIn("음원 구간별 세탁 단계 추정", page)
+        self.assertIn("10초 구간별 모델 점수 그래프", page)
+        self.assertIn("고장 확률이 아닙니다", page)
+        self.assertIn("탈수 치우침", page)
+        self.assertNotIn("1,193rpm", page)
+        self.assertNotIn("주간 탈수 진동", page)
+
     def test_live_sessions_replace_last_wash(self):
         import crosscheck
         sessions, device = sound_chat.live_sessions(self.DIAG, "live-t", "live-t")
@@ -292,6 +313,13 @@ class BookingTest(unittest.TestCase):
         for at, phone in bad:
             with self.assertRaises(ValueError, msg=(at, phone)):
                 sound_chat.booking_request(at, phone, self.NOW)
+
+    def test_visit_hours_include_exact_endpoints(self):
+        for time in ("09:00", "17:59", "18:00"):
+            self.assertTrue(sound_chat.booking_request(f"2026-12-05T{time}", "01012345678", self.NOW))
+        for time in ("08:59", "18:01", "23:00"):
+            with self.assertRaises(ValueError):
+                sound_chat.booking_request(f"2026-12-05T{time}", "01012345678", self.NOW)
 
     def test_book_creates_consultation_case(self):
         import json

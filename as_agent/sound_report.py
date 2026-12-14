@@ -382,6 +382,7 @@ def build(sessions, device, request=None, cross=None):
         },
         "self_fix_tried": tried,
         "thinq": thinq,
+        "sound_analysis": next((s["sound_analysis"] for s in reversed(sessions) if s.get("sound_analysis")), None),
         "sound_clips": clips,
         "sound_groups": [{k: (sorted(v) if isinstance(v, set) else v) for k, v in g.items() if k not in ("clips", "checks")} for g in gs],
         "rule": "SOUND", "rule_title": "소리 감지",

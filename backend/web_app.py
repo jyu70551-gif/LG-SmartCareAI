@@ -470,6 +470,8 @@ class Handler(BaseHTTPRequestHandler):
             preferred = datetime.fromisoformat(f"{date}T{time}").replace(tzinfo=KST)
         except ValueError:
             raise ValueError("유효한 방문 날짜와 시간을 선택해 주세요.") from None
+        if not (9 * 60 <= preferred.hour * 60 + preferred.minute <= 18 * 60):
+            raise ValueError("방문 희망 시간은 오전 9시부터 오후 6시까지 선택해 주세요.")
         if preferred <= datetime.now(KST):
             raise ValueError("현재 시각 이후의 방문 일정을 선택해 주세요.")
         phone = payload.get("phone", "")

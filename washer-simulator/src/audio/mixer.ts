@@ -1,12 +1,14 @@
 import type { Course } from '../state/simulator'
 
-export type AnomalyType = 'coin' | 'bearing'
+export type AnomalyType = 'coin' | 'impact' | 'rattle' | 'squeak' | 'water'
 type SinkAudioContext = AudioContext & { setSinkId?: (id: string) => Promise<void> }
 const files: Record<Course | AnomalyType, string> = {
   wash: '/audio/normal.wav', rinse: '/audio/rinse.wav', spin: '/audio/spin.wav',
-  coin: '/audio/coin_demo.wav'  /* 모델이 동전으로 판정하는 검증 음원 */, bearing: '/audio/bearing.wav',
+  coin: '/audio/metal_samsung_plus24_50s.wav', impact: '/audio/unbalance_bosch_plus24_50s.wav',
+  rattle: '/audio/rattle_lg_plus24_50s.wav', squeak: '/audio/squeak_plus24_50s.wav',
+  water: '/audio/water_plus24_50s.wav',
 }
-const anomalyVolume = 0.25
+const anomalyVolume = 0.75
 let context: SinkAudioContext | undefined
 let normalSource: AudioBufferSourceNode | undefined
 let anomalySource: AudioBufferSourceNode | undefined
@@ -38,7 +40,6 @@ export async function startNormal(course: Course = 'wash') {
   const generation = normalGeneration
   try {
     const audio = await resumeContext()
-    void loadBuffer('coin'); void loadBuffer('bearing')
     if (normalSource) return
     const buffer = await loadBuffer(course)
     if (!buffer || normalSource || generation !== normalGeneration) return
@@ -62,12 +63,13 @@ export function stopAllAudio() {
   stopNormal()
   stopAnomaly()
 }
-export async function playAnomaly(type: AnomalyType) {
+export async function playAnomaly(type: AnomalyType, onEnded?: () => void) {
   stopAnomaly()
   const generation = anomalyGeneration
   try {
     const audio = await resumeContext(); const buffer = await loadBuffer(type)
-    if (!buffer || generation !== anomalyGeneration) return
+    if (generation !== anomalyGeneration) return
+    if (!buffer) { onEnded?.(); return }
     const source = audio.createBufferSource()
     const gain = audio.createGain()
     gain.gain.value = anomalyVolume
@@ -75,9 +77,9 @@ export async function playAnomaly(type: AnomalyType) {
     source.connect(gain)
     gain.connect(audio.destination)
     anomalySource = source
-    source.onended = () => { if (anomalySource === source) anomalySource = undefined }
+    source.onended = () => { if (anomalySource === source) { anomalySource = undefined; onEnded?.() } }
     source.start()
-  } catch (error) { console.warn('Could not play anomaly audio.', error) }
+  } catch (error) { console.warn('Could not play anomaly audio.', error); if (generation === anomalyGeneration) onEnded?.() }
 }
 export function stopAnomaly() {
   anomalyGeneration++
