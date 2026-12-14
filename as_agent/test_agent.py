@@ -78,7 +78,7 @@ class Scenarios(unittest.TestCase):
         for sc, r in self.rep.items():
             with self.subTest(sc):
                 h = to_html(r)
-                for part in ("한 줄 브리핑", "추정 원인", "보증·예상 비용", "현장 점검 순서", "ThinQ 로그"):
+                for part in ("한 줄 브리핑", "의심되는 원인", "보증·예상 비용", "현장 점검 순서", "ThinQ 로그"):
                     self.assertIn(part, h)
 
 
