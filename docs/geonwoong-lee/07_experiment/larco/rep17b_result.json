@@ -1,0 +1,40 @@
+{
+ "새기종|REP|H2": {
+  "창오경보_원시": 0.0449,
+  "최종오경보": 0.0312,
+  "경보난_정상회차": 0.7353
+ },
+ "새기종|R2 통과|H2": {
+  "coin_hits@+0dB": 0.971,
+  "coin_hits@+6dB": 1.0,
+  "snag_squeal@+0dB": 1.0,
+  "snag_squeal@+6dB": 1.0
+ },
+ "becken|REP|H2": {
+  "창오경보_원시": 0.0327,
+  "최종오경보": 0.011,
+  "경보난_정상회차": 0.8519
+ },
+ "becken|R2 통과|H2": {
+  "coin_hits@+0dB": 1.0,
+  "coin_hits@+6dB": 1.0,
+  "snag_squeal@+0dB": 1.0,
+  "snag_squeal@+6dB": 1.0
+ },
+ "새기종|R1 REP|H2": {
+  "inlet_hiss": 0.025,
+  "unbalance_knock": 0.01,
+  "rattle_buzz": 0.649,
+  "coin_hits": 0.0,
+  "bearing_wear": 0.99,
+  "snag_squeal": 0.005
+ },
+ "becken|R1 REP|H2": {
+  "inlet_hiss": 0.028,
+  "unbalance_knock": 0.01,
+  "rattle_buzz": 0.635,
+  "coin_hits": 0.0,
+  "bearing_wear": 0.925,
+  "snag_squeal": 0.028
+ }
+}

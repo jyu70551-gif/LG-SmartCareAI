@@ -1,0 +1,308 @@
+{
+ "삽입_수": {
+  "inlet_hiss": 318,
+  "unbalance_knock": 310,
+  "rattle_buzz": 312,
+  "coin_hits": 314,
+  "bearing_wear": 314,
+  "snag_squeal": 315
+ },
+ "검출기_재현율(거름 전)": {
+  "inlet_hiss": 0.73,
+  "unbalance_knock": 0.661,
+  "rattle_buzz": 0.968,
+  "coin_hits": 1.0,
+  "bearing_wear": 0.987,
+  "snag_squeal": 0.851
+ },
+ "A": {
+  "none": {
+   "오경보율": 0.2806,
+   "재현율": 0.8662,
+   "종류별_재현율": {
+    "inlet_hiss": 0.73,
+    "unbalance_knock": 0.661,
+    "rattle_buzz": 0.968,
+    "coin_hits": 1.0,
+    "bearing_wear": 0.987,
+    "snag_squeal": 0.851
+   }
+  },
+  "oracle": {
+   "오경보율": 0.071,
+   "재현율": 0.8662,
+   "종류별_재현율": {
+    "inlet_hiss": 0.73,
+    "unbalance_knock": 0.661,
+    "rattle_buzz": 0.968,
+    "coin_hits": 1.0,
+    "bearing_wear": 0.987,
+    "snag_squeal": 0.851
+   }
+  },
+  "act10": {
+   "오경보율": 0.0906,
+   "재현율": 0.7063,
+   "종류별_재현율": {
+    "inlet_hiss": 0.541,
+    "unbalance_knock": 0.439,
+    "rattle_buzz": 0.862,
+    "coin_hits": 0.857,
+    "bearing_wear": 0.904,
+    "snag_squeal": 0.635
+   }
+  },
+  "act30": {
+   "오경보율": 0.0974,
+   "재현율": 0.7377,
+   "종류별_재현율": {
+    "inlet_hiss": 0.579,
+    "unbalance_knock": 0.465,
+    "rattle_buzz": 0.885,
+    "coin_hits": 0.885,
+    "bearing_wear": 0.93,
+    "snag_squeal": 0.683
+   }
+  },
+  "period": {
+   "오경보율": 0.1396,
+   "재현율": 0.8311,
+   "종류별_재현율": {
+    "inlet_hiss": 0.73,
+    "unbalance_knock": 0.571,
+    "rattle_buzz": 0.92,
+    "coin_hits": 0.952,
+    "bearing_wear": 0.962,
+    "snag_squeal": 0.851
+   }
+  },
+  "H": {
+   "오경보율": 0.1565,
+   "재현율": 0.846,
+   "종류별_재현율": {
+    "inlet_hiss": 0.73,
+    "unbalance_knock": 0.661,
+    "rattle_buzz": 0.92,
+    "coin_hits": 0.952,
+    "bearing_wear": 0.962,
+    "snag_squeal": 0.851
+   }
+  },
+  "oracle-none 오경보": [
+   -0.2095,
+   [
+    -0.2414,
+    -0.1789
+   ]
+  ],
+  "oracle-none 재현율": [
+   0.0,
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "act10-none 오경보": [
+   -0.1899,
+   [
+    -0.2198,
+    -0.1615
+   ]
+  ],
+  "act10-none 재현율": [
+   -0.1599,
+   [
+    -0.184,
+    -0.1359
+   ]
+  ],
+  "act30-none 오경보": [
+   -0.1832,
+   [
+    -0.2124,
+    -0.1555
+   ]
+  ],
+  "act30-none 재현율": [
+   -0.1285,
+   [
+    -0.1502,
+    -0.1064
+   ]
+  ],
+  "period-none 오경보": [
+   -0.141,
+   [
+    -0.1678,
+    -0.1151
+   ]
+  ],
+  "period-none 재현율": [
+   -0.0351,
+   [
+    -0.0491,
+    -0.0217
+   ]
+  ],
+  "H-none 오경보": [
+   -0.1241,
+   [
+    -0.1496,
+    -0.1004
+   ]
+  ],
+  "H-none 재현율": [
+   -0.0202,
+   [
+    -0.0324,
+    -0.0105
+   ]
+  ]
+ },
+ "B": {
+  "none": {
+   "오경보율": 0.2806,
+   "재현율": 0.8662,
+   "종류별_재현율": {
+    "inlet_hiss": 0.73,
+    "unbalance_knock": 0.661,
+    "rattle_buzz": 0.968,
+    "coin_hits": 1.0,
+    "bearing_wear": 0.987,
+    "snag_squeal": 0.851
+   }
+  },
+  "oracle": {
+   "오경보율": 0.071,
+   "재현율": 0.8662,
+   "종류별_재현율": {
+    "inlet_hiss": 0.73,
+    "unbalance_knock": 0.661,
+    "rattle_buzz": 0.968,
+    "coin_hits": 1.0,
+    "bearing_wear": 0.987,
+    "snag_squeal": 0.851
+   }
+  },
+  "act10": {
+   "오경보율": 0.081,
+   "재현율": 0.683,
+   "종류별_재현율": {
+    "inlet_hiss": 0.569,
+    "unbalance_knock": 0.416,
+    "rattle_buzz": 0.792,
+    "coin_hits": 0.803,
+    "bearing_wear": 0.882,
+    "snag_squeal": 0.635
+   }
+  },
+  "act30": {
+   "오경보율": 0.0872,
+   "재현율": 0.7238,
+   "종류별_재현율": {
+    "inlet_hiss": 0.604,
+    "unbalance_knock": 0.448,
+    "rattle_buzz": 0.853,
+    "coin_hits": 0.834,
+    "bearing_wear": 0.927,
+    "snag_squeal": 0.676
+   }
+  },
+  "period": {
+   "오경보율": 0.1348,
+   "재현율": 0.8226,
+   "종류별_재현율": {
+    "inlet_hiss": 0.73,
+    "unbalance_knock": 0.539,
+    "rattle_buzz": 0.901,
+    "coin_hits": 0.946,
+    "bearing_wear": 0.968,
+    "snag_squeal": 0.851
+   }
+  },
+  "H": {
+   "오경보율": 0.1518,
+   "재현율": 0.8428,
+   "종류별_재현율": {
+    "inlet_hiss": 0.73,
+    "unbalance_knock": 0.661,
+    "rattle_buzz": 0.901,
+    "coin_hits": 0.946,
+    "bearing_wear": 0.968,
+    "snag_squeal": 0.851
+   }
+  },
+  "oracle-none 오경보": [
+   -0.2095,
+   [
+    -0.2414,
+    -0.1789
+   ]
+  ],
+  "oracle-none 재현율": [
+   0.0,
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "act10-none 오경보": [
+   -0.1996,
+   [
+    -0.2295,
+    -0.1704
+   ]
+  ],
+  "act10-none 재현율": [
+   -0.1832,
+   [
+    -0.2094,
+    -0.1571
+   ]
+  ],
+  "act30-none 오경보": [
+   -0.1934,
+   [
+    -0.2231,
+    -0.1648
+   ]
+  ],
+  "act30-none 재현율": [
+   -0.1423,
+   [
+    -0.1666,
+    -0.1173
+   ]
+  ],
+  "period-none 오경보": [
+   -0.1457,
+   [
+    -0.1723,
+    -0.1194
+   ]
+  ],
+  "period-none 재현율": [
+   -0.0435,
+   [
+    -0.0582,
+    -0.0297
+   ]
+  ],
+  "H-none 오경보": [
+   -0.1288,
+   [
+    -0.1543,
+    -0.1042
+   ]
+  ],
+  "H-none 재현율": [
+   -0.0234,
+   [
+    -0.0322,
+    -0.0148
+   ]
+  ]
+ },
+ "H_채택": true,
+ "선택": "period"
+}

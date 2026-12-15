@@ -1,0 +1,255 @@
+{
+ "삽입_수": {
+  "inlet_hiss": 318,
+  "unbalance_knock": 300,
+  "rattle_buzz": 314,
+  "coin_hits": 314,
+  "bearing_wear": 314,
+  "snag_squeal": 314
+ },
+ "검출기_재현율(거름 전)": {
+  "inlet_hiss": 0.708,
+  "unbalance_knock": 0.72,
+  "rattle_buzz": 0.943,
+  "coin_hits": 0.997,
+  "bearing_wear": 0.994,
+  "snag_squeal": 0.898
+ },
+ "A": {
+  "none": {
+   "오경보율": 0.2806,
+   "재현율": 0.8773,
+   "종류별_재현율": {
+    "inlet_hiss": 0.708,
+    "unbalance_knock": 0.72,
+    "rattle_buzz": 0.943,
+    "coin_hits": 0.997,
+    "bearing_wear": 0.994,
+    "snag_squeal": 0.898
+   }
+  },
+  "oracle": {
+   "오경보율": 0.071,
+   "재현율": 0.8773,
+   "종류별_재현율": {
+    "inlet_hiss": 0.708,
+    "unbalance_knock": 0.72,
+    "rattle_buzz": 0.943,
+    "coin_hits": 0.997,
+    "bearing_wear": 0.994,
+    "snag_squeal": 0.898
+   }
+  },
+  "act10": {
+   "오경보율": 0.0906,
+   "재현율": 0.7022,
+   "종류별_재현율": {
+    "inlet_hiss": 0.503,
+    "unbalance_knock": 0.483,
+    "rattle_buzz": 0.838,
+    "coin_hits": 0.828,
+    "bearing_wear": 0.882,
+    "snag_squeal": 0.672
+   }
+  },
+  "act30": {
+   "오경보율": 0.0974,
+   "재현율": 0.7412,
+   "종류별_재현율": {
+    "inlet_hiss": 0.544,
+    "unbalance_knock": 0.52,
+    "rattle_buzz": 0.857,
+    "coin_hits": 0.876,
+    "bearing_wear": 0.917,
+    "snag_squeal": 0.726
+   }
+  },
+  "period": {
+   "오경보율": 0.1396,
+   "재현율": 0.8378,
+   "종류별_재현율": {
+    "inlet_hiss": 0.708,
+    "unbalance_knock": 0.613,
+    "rattle_buzz": 0.911,
+    "coin_hits": 0.939,
+    "bearing_wear": 0.949,
+    "snag_squeal": 0.898
+   }
+  },
+  "oracle-none 오경보": [
+   -0.2095,
+   [
+    -0.2414,
+    -0.1789
+   ]
+  ],
+  "oracle-none 재현율": [
+   0.0,
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "act10-none 오경보": [
+   -0.1899,
+   [
+    -0.2198,
+    -0.1615
+   ]
+  ],
+  "act10-none 재현율": [
+   -0.175,
+   [
+    -0.2014,
+    -0.1487
+   ]
+  ],
+  "act30-none 오경보": [
+   -0.1832,
+   [
+    -0.2124,
+    -0.1555
+   ]
+  ],
+  "act30-none 재현율": [
+   -0.1361,
+   [
+    -0.1598,
+    -0.113
+   ]
+  ],
+  "period-none 오경보": [
+   -0.141,
+   [
+    -0.1678,
+    -0.1151
+   ]
+  ],
+  "period-none 재현율": [
+   -0.0395,
+   [
+    -0.0556,
+    -0.0245
+   ]
+  ]
+ },
+ "B": {
+  "none": {
+   "오경보율": 0.2806,
+   "재현율": 0.8773,
+   "종류별_재현율": {
+    "inlet_hiss": 0.708,
+    "unbalance_knock": 0.72,
+    "rattle_buzz": 0.943,
+    "coin_hits": 0.997,
+    "bearing_wear": 0.994,
+    "snag_squeal": 0.898
+   }
+  },
+  "oracle": {
+   "오경보율": 0.071,
+   "재현율": 0.8773,
+   "종류별_재현율": {
+    "inlet_hiss": 0.708,
+    "unbalance_knock": 0.72,
+    "rattle_buzz": 0.943,
+    "coin_hits": 0.997,
+    "bearing_wear": 0.994,
+    "snag_squeal": 0.898
+   }
+  },
+  "act10": {
+   "오경보율": 0.081,
+   "재현율": 0.6889,
+   "종류별_재현율": {
+    "inlet_hiss": 0.535,
+    "unbalance_knock": 0.44,
+    "rattle_buzz": 0.809,
+    "coin_hits": 0.812,
+    "bearing_wear": 0.879,
+    "snag_squeal": 0.65
+   }
+  },
+  "act30": {
+   "오경보율": 0.0872,
+   "재현율": 0.7268,
+   "종류별_재현율": {
+    "inlet_hiss": 0.582,
+    "unbalance_knock": 0.497,
+    "rattle_buzz": 0.844,
+    "coin_hits": 0.847,
+    "bearing_wear": 0.904,
+    "snag_squeal": 0.678
+   }
+  },
+  "period": {
+   "오경보율": 0.1348,
+   "재현율": 0.8298,
+   "종류별_재현율": {
+    "inlet_hiss": 0.708,
+    "unbalance_knock": 0.573,
+    "rattle_buzz": 0.898,
+    "coin_hits": 0.933,
+    "bearing_wear": 0.959,
+    "snag_squeal": 0.898
+   }
+  },
+  "oracle-none 오경보": [
+   -0.2095,
+   [
+    -0.2414,
+    -0.1789
+   ]
+  ],
+  "oracle-none 재현율": [
+   0.0,
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "act10-none 오경보": [
+   -0.1996,
+   [
+    -0.2295,
+    -0.1704
+   ]
+  ],
+  "act10-none 재현율": [
+   -0.1884,
+   [
+    -0.2167,
+    -0.1625
+   ]
+  ],
+  "act30-none 오경보": [
+   -0.1934,
+   [
+    -0.2231,
+    -0.1648
+   ]
+  ],
+  "act30-none 재현율": [
+   -0.1505,
+   [
+    -0.1771,
+    -0.1262
+   ]
+  ],
+  "period-none 오경보": [
+   -0.1457,
+   [
+    -0.1723,
+    -0.1194
+   ]
+  ],
+  "period-none 재현율": [
+   -0.0475,
+   [
+    -0.0627,
+    -0.0336
+   ]
+  ]
+ },
+ "선택": "none"
+}

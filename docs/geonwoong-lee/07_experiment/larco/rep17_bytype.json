@@ -1,0 +1,28 @@
+{
+ "새기종|none": {
+  "(아무 종류)": 0.853,
+  "rattle_buzz": 0.706,
+  "bearing_wear": 0.52,
+  "coin_hits": 0.01
+ },
+ "becken|none": {
+  "(아무 종류)": 0.926,
+  "rattle_buzz": 0.759,
+  "bearing_wear": 0.315,
+  "coin_hits": 0.204,
+  "unbalance_knock": 0.148
+ },
+ "새기종|H": {
+  "(아무 종류)": 0.735,
+  "bearing_wear": 0.52,
+  "rattle_buzz": 0.5,
+  "coin_hits": 0.01
+ },
+ "becken|H": {
+  "(아무 종류)": 0.852,
+  "rattle_buzz": 0.741,
+  "bearing_wear": 0.222,
+  "coin_hits": 0.204,
+  "unbalance_knock": 0.148
+ }
+}

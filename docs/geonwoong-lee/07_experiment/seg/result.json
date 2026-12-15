@@ -1,0 +1,277 @@
+{
+ "평가1_사람정답": {
+  "raw": {
+   "acc5": 0.9869668246445498,
+   "acc4": 0.9869668246445498,
+   "n_seg": 32,
+   "n_seg_gt": 21,
+   "spins": 3,
+   "spins_gt": 3,
+   "bnd_mae": 14.4,
+   "bnd_within10": 0.95
+  },
+  "smooth": {
+   "acc5": 0.9893364928909952,
+   "acc4": 0.9893364928909952,
+   "n_seg": 20,
+   "n_seg_gt": 21,
+   "spins": 3,
+   "spins_gt": 3,
+   "bnd_mae": 14.75,
+   "bnd_within10": 0.95
+  },
+  "free": {
+   "acc5": 0.9898104265402844,
+   "acc4": 0.9898104265402844,
+   "n_seg": 20,
+   "n_seg_gt": 21,
+   "spins": 3,
+   "spins_gt": 3,
+   "bnd_mae": 14.65,
+   "bnd_within10": 0.95
+  },
+  "ours": {
+   "acc5": 0.9898104265402844,
+   "acc4": 0.9898104265402844,
+   "n_seg": 20,
+   "n_seg_gt": 21,
+   "spins": 3,
+   "spins_gt": 3,
+   "bnd_mae": 14.65,
+   "bnd_within10": 0.95
+  },
+  "ours2": {
+   "acc5": 0.9898104265402844,
+   "acc4": 0.9898104265402844,
+   "n_seg": 20,
+   "n_seg_gt": 21,
+   "spins": 3,
+   "spins_gt": 3,
+   "bnd_mae": 14.65,
+   "bnd_within10": 0.95
+  },
+  "fixed": {
+   "acc5": 0.9898104265402844,
+   "acc4": 0.9898104265402844,
+   "n_seg": 20,
+   "n_seg_gt": 21,
+   "spins": 3,
+   "spins_gt": 3,
+   "bnd_mae": 14.65,
+   "bnd_within10": 0.95
+  }
+ },
+ "평가2_변형코스": {
+  "원본(헹굼2)": {
+   "raw": {
+    "acc5": 0.992,
+    "acc4": 0.992,
+    "bnd_mae": 5.11,
+    "bnd_within10": 0.947,
+    "spin_count_ok": 1.0
+   },
+   "smooth": {
+    "acc5": 0.993,
+    "acc4": 0.993,
+    "bnd_mae": 5.766,
+    "bnd_within10": 0.904,
+    "spin_count_ok": 1.0
+   },
+   "free": {
+    "acc5": 0.993,
+    "acc4": 0.993,
+    "bnd_mae": 5.938,
+    "bnd_within10": 0.895,
+    "spin_count_ok": 1.0
+   },
+   "ours": {
+    "acc5": 0.993,
+    "acc4": 0.993,
+    "bnd_mae": 6.163,
+    "bnd_within10": 0.89,
+    "spin_count_ok": 1.0
+   },
+   "ours2": {
+    "acc5": 0.992,
+    "acc4": 0.992,
+    "bnd_mae": 6.163,
+    "bnd_within10": 0.89,
+    "spin_count_ok": 1.0
+   },
+   "fixed": {
+    "acc5": 0.991,
+    "acc4": 0.991,
+    "bnd_mae": 6.703,
+    "bnd_within10": 0.89,
+    "spin_count_ok": 0.909
+   }
+  },
+  "헹굼1회": {
+   "raw": {
+    "acc5": 0.99,
+    "acc4": 0.99,
+    "bnd_mae": 4.976,
+    "bnd_within10": 0.933,
+    "spin_count_ok": 1.0
+   },
+   "smooth": {
+    "acc5": 0.992,
+    "acc4": 0.992,
+    "bnd_mae": 5.648,
+    "bnd_within10": 0.903,
+    "spin_count_ok": 1.0
+   },
+   "free": {
+    "acc5": 0.991,
+    "acc4": 0.991,
+    "bnd_mae": 5.988,
+    "bnd_within10": 0.891,
+    "spin_count_ok": 1.0
+   },
+   "ours": {
+    "acc5": 0.993,
+    "acc4": 0.993,
+    "bnd_mae": 6.0,
+    "bnd_within10": 0.885,
+    "spin_count_ok": 1.0
+   },
+   "ours2": {
+    "acc5": 0.992,
+    "acc4": 0.992,
+    "bnd_mae": 6.0,
+    "bnd_within10": 0.885,
+    "spin_count_ok": 1.0
+   },
+   "fixed": {
+    "acc5": 0.992,
+    "acc4": 0.992,
+    "bnd_mae": 6.0,
+    "bnd_within10": 0.885,
+    "spin_count_ok": 1.0
+   }
+  },
+  "헹굼3회": {
+   "raw": {
+    "acc5": 0.992,
+    "acc4": 0.992,
+    "bnd_mae": 5.237,
+    "bnd_within10": 0.941,
+    "spin_count_ok": 1.0
+   },
+   "smooth": {
+    "acc5": 0.993,
+    "acc4": 0.993,
+    "bnd_mae": 5.723,
+    "bnd_within10": 0.909,
+    "spin_count_ok": 1.0
+   },
+   "free": {
+    "acc5": 0.994,
+    "acc4": 0.994,
+    "bnd_mae": 5.767,
+    "bnd_within10": 0.917,
+    "spin_count_ok": 1.0
+   },
+   "ours": {
+    "acc5": 0.993,
+    "acc4": 0.993,
+    "bnd_mae": 6.134,
+    "bnd_within10": 0.909,
+    "spin_count_ok": 1.0
+   },
+   "ours2": {
+    "acc5": 0.992,
+    "acc4": 0.992,
+    "bnd_mae": 6.134,
+    "bnd_within10": 0.909,
+    "spin_count_ok": 1.0
+   },
+   "fixed": {
+    "acc5": 0.88,
+    "acc4": 0.88,
+    "bnd_mae": 83.17,
+    "bnd_within10": 0.751,
+    "spin_count_ok": 0.0
+   }
+  },
+  "짧은세탁": {
+   "raw": {
+    "acc5": 0.989,
+    "acc4": 0.989,
+    "bnd_mae": 5.086,
+    "bnd_within10": 0.941,
+    "spin_count_ok": 0.909
+   },
+   "smooth": {
+    "acc5": 0.991,
+    "acc4": 0.991,
+    "bnd_mae": 5.567,
+    "bnd_within10": 0.909,
+    "spin_count_ok": 1.0
+   },
+   "free": {
+    "acc5": 0.994,
+    "acc4": 0.994,
+    "bnd_mae": 5.567,
+    "bnd_within10": 0.914,
+    "spin_count_ok": 1.0
+   },
+   "ours": {
+    "acc5": 0.992,
+    "acc4": 0.992,
+    "bnd_mae": 5.818,
+    "bnd_within10": 0.909,
+    "spin_count_ok": 1.0
+   },
+   "ours2": {
+    "acc5": 0.991,
+    "acc4": 0.991,
+    "bnd_mae": 5.818,
+    "bnd_within10": 0.909,
+    "spin_count_ok": 1.0
+   },
+   "fixed": {
+    "acc5": 0.975,
+    "acc4": 0.975,
+    "bnd_mae": 5.818,
+    "bnd_within10": 0.909,
+    "spin_count_ok": 1.0
+   }
+  }
+ },
+ "평가2_acc5차이_ours-free": [
+  -0.0,
+  [
+   -0.003,
+   0.002
+  ]
+ ],
+ "평가2_acc5차이_ours-smooth": [
+  0.0,
+  [
+   -0.002,
+   0.002
+  ]
+ ],
+ "평가2_acc5차이_ours-fixed": [
+  0.033,
+  [
+   0.02,
+   0.047
+  ]
+ ],
+ "평가2_acc5차이_ours2-ours": [
+  -0.001,
+  [
+   -0.002,
+   -0.0
+  ]
+ ],
+ "평가2_acc5차이_ours2-free": [
+  -0.001,
+  [
+   -0.005,
+   0.002
+  ]
+ ]
+}

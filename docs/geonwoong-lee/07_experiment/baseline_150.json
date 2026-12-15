@@ -1,0 +1,82 @@
+{
+ "N": 150,
+ "rows": [
+  {
+   "set": "정상_급수",
+   "n": 150,
+   "any_abnormal": 0.02,
+   "inlet_hiss": 0.02,
+   "unbalance_knock": 0.0,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.0,
+   "snag_squeal": 0.0,
+   "bearing_wear": 0.0,
+   "door_lock": 0.0,
+   "door_unlock": 0.0,
+   "gear_click": 0.0
+  },
+  {
+   "set": "정상_탈수",
+   "n": 150,
+   "any_abnormal": 0.013,
+   "inlet_hiss": 0.007,
+   "unbalance_knock": 0.0,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.007,
+   "snag_squeal": 0.0,
+   "bearing_wear": 0.0,
+   "door_lock": 0.0,
+   "door_unlock": 0.0,
+   "gear_click": 0.0
+  },
+  {
+   "set": "탈수+급수동작(혼합, 임시)",
+   "n": 150,
+   "any_abnormal": 0.013,
+   "inlet_hiss": 0.007,
+   "unbalance_knock": 0.0,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.007,
+   "snag_squeal": 0.0,
+   "bearing_wear": 0.0,
+   "door_lock": 0.0,
+   "door_unlock": 0.0,
+   "gear_click": 0.0
+  }
+ ],
+ "fault_by_stage": [
+  {
+   "stage": "급수",
+   "n": 150,
+   "recall": {
+    "inlet_hiss": "126/127",
+    "door_lock": "31/31"
+   }
+  },
+  {
+   "stage": "탈수",
+   "n": 150,
+   "recall": {
+    "rattle_buzz": "37/37",
+    "unbalance_knock": "113/114",
+    "snag_squeal": "11/11",
+    "gear_click": "1/1",
+    "coin_hits": "6/6",
+    "bearing_wear": "2/2"
+   }
+  },
+  {
+   "stage": "세탁",
+   "n": 150,
+   "recall": {
+    "snag_squeal": "99/101",
+    "gear_click": "61/61"
+   }
+  },
+  {
+   "stage": "불림",
+   "n": 68,
+   "recall": {}
+  }
+ ]
+}
