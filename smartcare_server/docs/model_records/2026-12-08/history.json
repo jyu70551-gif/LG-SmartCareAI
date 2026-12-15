@@ -1,0 +1,279 @@
+[
+ {
+  "tag": "service",
+  "synth_val_recall": {
+   "inlet_hiss": 0.9880952380952381,
+   "unbalance_knock": 0.9506172839506173,
+   "rattle_buzz": 1.0,
+   "coin_hits": 0.9902912621359223,
+   "snag_squeal": 0.9217391304347826,
+   "bearing_wear": 1.0
+  },
+  "mean_recall": 0.9751238191027601,
+  "min_recall": 0.9217391304347826,
+  "val_window_fa": 0.06608478802992519,
+  "val_window_fa_by_type": {
+   "inlet_hiss": 0.03117206982543641,
+   "unbalance_knock": 0.0024937655860349127,
+   "rattle_buzz": 0.005610972568578554,
+   "coin_hits": 0.008104738154613466,
+   "snag_squeal": 0.02057356608478803,
+   "bearing_wear": 0.0018703241895261845
+  },
+  "val_flagged_windows_per_wash": {
+   "170918_0816.mp3": 25,
+   "180309 sheet1kg.mp3": 6,
+   "190921_1003.mp3": 55,
+   "6.25Thin coat2.85KG.mp3": 9,
+   "ordinary clothes-sOjhQ5.mp3": 11
+  }
+ },
+ {
+  "tag": "epoch0",
+  "synth_val_recall": {
+   "inlet_hiss": 0.9880952380952381,
+   "unbalance_knock": 0.9506172839506173,
+   "rattle_buzz": 1.0,
+   "coin_hits": 0.9902912621359223,
+   "snag_squeal": 0.9304347826086956,
+   "bearing_wear": 1.0
+  },
+  "mean_recall": 0.9765730944650789,
+  "min_recall": 0.9304347826086956,
+  "val_window_fa": 0.017456359102244388,
+  "val_window_fa_by_type": {
+   "inlet_hiss": 0.0006234413965087282,
+   "unbalance_knock": 0.0012468827930174563,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.007481296758104738,
+   "snag_squeal": 0.007481296758104738,
+   "bearing_wear": 0.0006234413965087282
+  },
+  "val_flagged_windows_per_wash": {
+   "170918_0816.mp3": 3,
+   "180309 sheet1kg.mp3": 0,
+   "190921_1003.mp3": 17,
+   "6.25Thin coat2.85KG.mp3": 4,
+   "ordinary clothes-sOjhQ5.mp3": 4
+  },
+  "loss": 0.011084604412317275,
+  "sec": 345
+ },
+ {
+  "tag": "epoch1",
+  "synth_val_recall": {
+   "inlet_hiss": 1.0,
+   "unbalance_knock": 0.9629629629629629,
+   "rattle_buzz": 1.0,
+   "coin_hits": 0.9902912621359223,
+   "snag_squeal": 0.9391304347826087,
+   "bearing_wear": 1.0
+  },
+  "mean_recall": 0.9820641099802491,
+  "min_recall": 0.9391304347826087,
+  "val_window_fa": 0.008104738154613466,
+  "val_window_fa_by_type": {
+   "inlet_hiss": 0.003117206982543641,
+   "unbalance_knock": 0.0018703241895261845,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.0024937655860349127,
+   "snag_squeal": 0.0006234413965087282,
+   "bearing_wear": 0.0
+  },
+  "val_flagged_windows_per_wash": {
+   "170918_0816.mp3": 2,
+   "180309 sheet1kg.mp3": 0,
+   "190921_1003.mp3": 7,
+   "6.25Thin coat2.85KG.mp3": 1,
+   "ordinary clothes-sOjhQ5.mp3": 3
+  },
+  "loss": 0.00893564168319461,
+  "sec": 335
+ },
+ {
+  "tag": "epoch2",
+  "synth_val_recall": {
+   "inlet_hiss": 0.9880952380952381,
+   "unbalance_knock": 0.9506172839506173,
+   "rattle_buzz": 1.0,
+   "coin_hits": 0.9902912621359223,
+   "snag_squeal": 0.9304347826086956,
+   "bearing_wear": 1.0
+  },
+  "mean_recall": 0.9765730944650789,
+  "min_recall": 0.9304347826086956,
+  "val_window_fa": 0.004364089775561097,
+  "val_window_fa_by_type": {
+   "inlet_hiss": 0.0018703241895261845,
+   "unbalance_knock": 0.0012468827930174563,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.0006234413965087282,
+   "snag_squeal": 0.0,
+   "bearing_wear": 0.0006234413965087282
+  },
+  "val_flagged_windows_per_wash": {
+   "170918_0816.mp3": 1,
+   "180309 sheet1kg.mp3": 1,
+   "190921_1003.mp3": 4,
+   "6.25Thin coat2.85KG.mp3": 0,
+   "ordinary clothes-sOjhQ5.mp3": 1
+  },
+  "loss": 0.008082566860590189,
+  "sec": 334
+ },
+ {
+  "tag": "epoch3",
+  "synth_val_recall": {
+   "inlet_hiss": 0.9880952380952381,
+   "unbalance_knock": 0.9506172839506173,
+   "rattle_buzz": 1.0,
+   "coin_hits": 0.9902912621359223,
+   "snag_squeal": 0.9304347826086956,
+   "bearing_wear": 1.0
+  },
+  "mean_recall": 0.9765730944650789,
+  "min_recall": 0.9304347826086956,
+  "val_window_fa": 0.003740648379052369,
+  "val_window_fa_by_type": {
+   "inlet_hiss": 0.0024937655860349127,
+   "unbalance_knock": 0.0012468827930174563,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.0,
+   "snag_squeal": 0.0,
+   "bearing_wear": 0.0
+  },
+  "val_flagged_windows_per_wash": {
+   "170918_0816.mp3": 0,
+   "180309 sheet1kg.mp3": 2,
+   "190921_1003.mp3": 2,
+   "6.25Thin coat2.85KG.mp3": 0,
+   "ordinary clothes-sOjhQ5.mp3": 2
+  },
+  "loss": 0.007643962998002294,
+  "sec": 334
+ },
+ {
+  "tag": "epoch4",
+  "synth_val_recall": {
+   "inlet_hiss": 0.9880952380952381,
+   "unbalance_knock": 0.9506172839506173,
+   "rattle_buzz": 1.0,
+   "coin_hits": 0.9902912621359223,
+   "snag_squeal": 0.9304347826086956,
+   "bearing_wear": 1.0
+  },
+  "mean_recall": 0.9765730944650789,
+  "min_recall": 0.9304347826086956,
+  "val_window_fa": 0.0024937655860349127,
+  "val_window_fa_by_type": {
+   "inlet_hiss": 0.0012468827930174563,
+   "unbalance_knock": 0.0006234413965087282,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.0,
+   "snag_squeal": 0.0,
+   "bearing_wear": 0.0006234413965087282
+  },
+  "val_flagged_windows_per_wash": {
+   "170918_0816.mp3": 0,
+   "180309 sheet1kg.mp3": 1,
+   "190921_1003.mp3": 2,
+   "6.25Thin coat2.85KG.mp3": 0,
+   "ordinary clothes-sOjhQ5.mp3": 1
+  },
+  "loss": 0.0071985969482551496,
+  "sec": 335
+ },
+ {
+  "tag": "epoch5",
+  "synth_val_recall": {
+   "inlet_hiss": 0.9880952380952381,
+   "unbalance_knock": 0.9506172839506173,
+   "rattle_buzz": 1.0,
+   "coin_hits": 1.0,
+   "snag_squeal": 0.9478260869565217,
+   "bearing_wear": 1.0
+  },
+  "mean_recall": 0.9810897681670628,
+  "min_recall": 0.9478260869565217,
+  "val_window_fa": 0.003740648379052369,
+  "val_window_fa_by_type": {
+   "inlet_hiss": 0.0018703241895261845,
+   "unbalance_knock": 0.0006234413965087282,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.0,
+   "snag_squeal": 0.0006234413965087282,
+   "bearing_wear": 0.0006234413965087282
+  },
+  "val_flagged_windows_per_wash": {
+   "170918_0816.mp3": 0,
+   "180309 sheet1kg.mp3": 2,
+   "190921_1003.mp3": 2,
+   "6.25Thin coat2.85KG.mp3": 0,
+   "ordinary clothes-sOjhQ5.mp3": 2
+  },
+  "loss": 0.006414485632013234,
+  "sec": 338
+ },
+ {
+  "tag": "epoch6",
+  "synth_val_recall": {
+   "inlet_hiss": 0.9880952380952381,
+   "unbalance_knock": 0.9506172839506173,
+   "rattle_buzz": 1.0,
+   "coin_hits": 1.0,
+   "snag_squeal": 0.9391304347826087,
+   "bearing_wear": 1.0
+  },
+  "mean_recall": 0.979640492804744,
+  "min_recall": 0.9391304347826087,
+  "val_window_fa": 0.003117206982543641,
+  "val_window_fa_by_type": {
+   "inlet_hiss": 0.0018703241895261845,
+   "unbalance_knock": 0.0006234413965087282,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.0,
+   "snag_squeal": 0.0,
+   "bearing_wear": 0.0006234413965087282
+  },
+  "val_flagged_windows_per_wash": {
+   "170918_0816.mp3": 0,
+   "180309 sheet1kg.mp3": 2,
+   "190921_1003.mp3": 2,
+   "6.25Thin coat2.85KG.mp3": 0,
+   "ordinary clothes-sOjhQ5.mp3": 1
+  },
+  "loss": 0.005943768229779034,
+  "sec": 337
+ },
+ {
+  "tag": "epoch7",
+  "synth_val_recall": {
+   "inlet_hiss": 0.9880952380952381,
+   "unbalance_knock": 0.9506172839506173,
+   "rattle_buzz": 1.0,
+   "coin_hits": 1.0,
+   "snag_squeal": 0.9478260869565217,
+   "bearing_wear": 1.0
+  },
+  "mean_recall": 0.9810897681670628,
+  "min_recall": 0.9478260869565217,
+  "val_window_fa": 0.003740648379052369,
+  "val_window_fa_by_type": {
+   "inlet_hiss": 0.0024937655860349127,
+   "unbalance_knock": 0.0006234413965087282,
+   "rattle_buzz": 0.0,
+   "coin_hits": 0.0,
+   "snag_squeal": 0.0,
+   "bearing_wear": 0.0006234413965087282
+  },
+  "val_flagged_windows_per_wash": {
+   "170918_0816.mp3": 0,
+   "180309 sheet1kg.mp3": 2,
+   "190921_1003.mp3": 3,
+   "6.25Thin coat2.85KG.mp3": 0,
+   "ordinary clothes-sOjhQ5.mp3": 1
+  },
+  "loss": 0.005757758520129654,
+  "sec": 338
+ }
+]

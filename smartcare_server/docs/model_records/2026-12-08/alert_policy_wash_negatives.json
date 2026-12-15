@@ -1,0 +1,57 @@
+{
+ "format": "wash-repeat-v1",
+ "created": "2026-12-08",
+ "rules": {
+  "inlet_hiss": {
+   "threshold": 0.8,
+   "min_frames": 100,
+   "repeats": 5
+  },
+  "unbalance_knock": {
+   "threshold": 0.7,
+   "min_frames": 5,
+   "repeats": 4
+  },
+  "rattle_buzz": {
+   "threshold": 0.8,
+   "min_frames": 1,
+   "repeats": 5
+  },
+  "coin_hits": {
+   "threshold": 0.8,
+   "min_frames": 3,
+   "repeats": 5
+  },
+  "snag_squeal": {
+   "threshold": 0.8,
+   "min_frames": 1,
+   "repeats": 4
+  },
+  "bearing_wear": {
+   "threshold": 0.5,
+   "min_frames": 3,
+   "repeats": 5
+  }
+ },
+ "model": {
+  "weights_sha256_16": "f765b9fffff377a8",
+  "postproc_sha256_16": "31e3e28c2d569041"
+ },
+ "fitted_on": {
+  "protocol": "holdout",
+  "max_exceed": 0,
+  "normal_washes": "dataset_v4 val (5)",
+  "recall_assumption": "fault in >=5-10 windows per wash"
+ },
+ "evaluation": {
+  "test_washes": {
+   "washes": 10,
+   "normal_washes_notified": {
+    "0": 1,
+    "-6": 1,
+    "+6": 1
+   },
+   "any_volume": 1
+  }
+ }
+}

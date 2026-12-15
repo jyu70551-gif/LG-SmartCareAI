@@ -1,5 +1,6 @@
 import unittest
 import asyncio
+import numpy as np
 from pydantic import ValidationError
 from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
@@ -7,6 +8,10 @@ import server
 
 def event(label='coin_hits', normal=False):
     return dict(label=label, normal=normal, onset=1, offset=3, score=.9)
+
+def analyzed(windows):
+    """Mock Detector.analyze side effects: event lists with silent frame probabilities."""
+    return [(events, np.zeros((250, 9))) for events in windows]
 
 class PipelineTests(unittest.TestCase):
     def setUp(self):
@@ -104,8 +109,8 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn('input_audio', args['input'])
 
     def test_stream_buffers_detects_and_notifies(self):
-        with patch.dict('os.environ', {'NTFY_TOPIC': ''}), patch('server.Detector') as detector, patch('server.Adviser') as adviser:
-            detector.return_value.detect.return_value = [event('door_lock', True), event()]
+        with patch.dict('os.environ', {'NTFY_TOPIC': '', 'EVENT_ALERT_POLICY': 'immediate'}),              patch('server.Detector') as detector, patch('server.Adviser') as adviser:
+            detector.return_value.analyze.return_value = ([event('door_lock', True), event()], np.zeros((250, 9)))
             adviser.return_value.client = None
             adviser.return_value.explain = AsyncMock(return_value={'message': '확인해 주세요', 'source': 'llm'})
             with TestClient(server.app) as client:
@@ -116,8 +121,41 @@ class PipelineTests(unittest.TestCase):
                     self.assertEqual(ws.receive_json()['type'], 'notification')
                     for _ in range(10): ws.send_bytes(bytes(32000))
                     self.assertEqual(ws.receive_json()['type'], 'detection')
-                self.assertEqual(detector.return_value.detect.call_count, 2)
+                self.assertEqual(detector.return_value.analyze.call_count, 2)
                 adviser.return_value.explain.assert_awaited_once()
+
+    def test_stream_waits_for_repeated_windows_before_notifying(self):
+        from alert_policy import load_policy
+        repeats = load_policy()['rules']['coin_hits']['repeats']
+        probs = np.zeros((250, 9)); probs[:, 3] = 1.0                       # coin_hits strong for the whole window
+        with patch.dict('os.environ', {'NTFY_TOPIC': ''}), patch('server.Detector') as detector, patch('server.Adviser') as adviser:
+            detector.return_value.analyze.return_value = ([event()], probs)
+            adviser.return_value.client = None
+            adviser.return_value.explain = AsyncMock(return_value={'message': '확인해 주세요', 'source': 'llm'})
+            with TestClient(server.app) as client:
+                self.assertEqual(client.get('/health').json()['event_alert_policy']['mode'], 'wash-repeat')
+                with client.websocket_connect('/ws/audio') as ws:
+                    ws.receive_json()
+                    for window in range(repeats + 1):
+                        ws.send_bytes(bytes(320000))
+                        self.assertEqual(ws.receive_json()['type'], 'detection')
+                        if window == repeats - 1:
+                            self.assertEqual(ws.receive_json()['type'], 'notification')
+                adviser.return_value.explain.assert_awaited_once()
+
+    def test_stream_does_not_notify_isolated_detection(self):
+        probs = np.zeros((250, 9)); probs[:, 3] = 1.0
+        with patch.dict('os.environ', {'NTFY_TOPIC': ''}), patch('server.Detector') as detector, patch('server.Adviser') as adviser:
+            detector.return_value.analyze.side_effect = [([event()], probs), ([], np.zeros((250, 9)))]
+            adviser.return_value.client = None
+            adviser.return_value.explain = AsyncMock()
+            with TestClient(server.app) as client:
+                with client.websocket_connect('/ws/audio') as ws:
+                    ws.receive_json()
+                    for _ in range(2):
+                        ws.send_bytes(bytes(320000))
+                        self.assertEqual(ws.receive_json()['type'], 'detection')
+                adviser.return_value.explain.assert_not_awaited()
 
     def test_bad_packet(self):
         with patch('server.Detector'), patch('server.Adviser') as adviser:
@@ -134,7 +172,7 @@ class PipelineTests(unittest.TestCase):
         with patch.dict('os.environ', {'STAGE_MODEL_ENABLED': '1'}), \
              patch.dict('sys.modules', {'stage_detector': SimpleNamespace(StageDetector=phase_model)}), \
              patch('server.Detector') as detector, patch('server.Adviser') as adviser:
-            detector.return_value.detect.return_value = []
+            detector.return_value.analyze.return_value = ([], np.zeros((250, 9)))
             adviser.return_value.client = None
             with TestClient(server.app) as client:
                 self.assertIsNone(client.get('/health').json()['stage_model'])
@@ -145,7 +183,7 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(result['stage']['stage_estimate'], 'unknown')
                 self.assertIsNone(result['stage']['stage_model_version'])
                 phase_model.assert_not_called()
-                detector.return_value.detect.assert_called_once()
+                detector.return_value.analyze.assert_called_once()
 
     def test_rule_summary_omits_legacy_phase_metadata(self):
         from support_summary import rule_summary

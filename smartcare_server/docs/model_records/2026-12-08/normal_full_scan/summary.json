@@ -1,0 +1,739 @@
+{
+ "recordings": 43,
+ "windows": 13912,
+ "hours": 38.64,
+ "abnormal_events": 1165,
+ "abnormal_windows": 736,
+ "recordings_with_alert": 43,
+ "alerts_total": 143,
+ "abnormal_by_label": {
+  "snag_squeal": 527,
+  "coin_hits": 123,
+  "inlet_hiss": 337,
+  "unbalance_knock": 59,
+  "bearing_wear": 72,
+  "rattle_buzz": 47
+ },
+ "alerts_by_label": {
+  "snag_squeal": 42,
+  "coin_hits": 29,
+  "inlet_hiss": 30,
+  "unbalance_knock": 12,
+  "bearing_wear": 18,
+  "rattle_buzz": 12
+ },
+ "abnormal_by_state": {
+  "급수": 226,
+  "세탁": 487,
+  "탈수": 200,
+  "불림": 121,
+  "전환구간": 131
+ },
+ "normal_events_by_label": {
+  "gear_click": 14
+ },
+ "per_file": [
+  {
+   "file": "170329_1501.mp3",
+   "idx": 1,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2114.5,
+   "windows": 211,
+   "missing_clips": 0,
+   "abnormal_windows": 5,
+   "abnormal_events": 6,
+   "notified_labels": [
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "170405_1451.mp3",
+   "idx": 2,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2200.9,
+   "windows": 220,
+   "missing_clips": 0,
+   "abnormal_windows": 8,
+   "abnormal_events": 12,
+   "notified_labels": [
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "170405_2040.mp3",
+   "idx": 3,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2382.9,
+   "windows": 238,
+   "missing_clips": 0,
+   "abnormal_windows": 10,
+   "abnormal_events": 15,
+   "notified_labels": [
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "170918_0816.mp3",
+   "idx": 4,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2413.8,
+   "windows": 241,
+   "missing_clips": 0,
+   "abnormal_windows": 25,
+   "abnormal_events": 43,
+   "notified_labels": [
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "170919_0806.mp3",
+   "idx": 5,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 3036.6,
+   "windows": 303,
+   "missing_clips": 0,
+   "abnormal_windows": 19,
+   "abnormal_events": 25,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "180204_0922.mp3",
+   "idx": 6,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2146.4,
+   "windows": 214,
+   "missing_clips": 0,
+   "abnormal_windows": 20,
+   "abnormal_events": 44,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "180227_1821.mp3",
+   "idx": 7,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4226.2,
+   "windows": 422,
+   "missing_clips": 0,
+   "abnormal_windows": 8,
+   "abnormal_events": 18,
+   "notified_labels": [
+    "bearing_wear",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "180303_Thick coat2.3kg.mp3",
+   "idx": 8,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4231.5,
+   "windows": 423,
+   "missing_clips": 0,
+   "abnormal_windows": 9,
+   "abnormal_events": 9,
+   "notified_labels": [
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "180304_underwear1.8kg.mp3",
+   "idx": 9,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4245.8,
+   "windows": 424,
+   "missing_clips": 0,
+   "abnormal_windows": 7,
+   "abnormal_events": 9,
+   "notified_labels": [
+    "coin_hits",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "180305_quilt cover2.65kg.mp3",
+   "idx": 10,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4210.5,
+   "windows": 421,
+   "missing_clips": 0,
+   "abnormal_windows": 7,
+   "abnormal_events": 10,
+   "notified_labels": [
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "180306_quilt cover1.3kg.mp3",
+   "idx": 11,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4305.9,
+   "windows": 430,
+   "missing_clips": 0,
+   "abnormal_windows": 6,
+   "abnormal_events": 6,
+   "notified_labels": [
+    "coin_hits",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "180309 sheet1kg.mp3",
+   "idx": 12,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4589.7,
+   "windows": 458,
+   "missing_clips": 0,
+   "abnormal_windows": 6,
+   "abnormal_events": 12,
+   "notified_labels": [
+    "inlet_hiss"
+   ]
+  },
+  {
+   "file": "180311cotton sweater pants2KG.mp3",
+   "idx": 13,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4247.9,
+   "windows": 424,
+   "missing_clips": 0,
+   "abnormal_windows": 4,
+   "abnormal_events": 4,
+   "notified_labels": [
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "180313_quilt cover2KG.mp3",
+   "idx": 14,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4253.9,
+   "windows": 425,
+   "missing_clips": 0,
+   "abnormal_windows": 3,
+   "abnormal_events": 6,
+   "notified_labels": [
+    "coin_hits",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "180316towel quilt2.4KG.mp3",
+   "idx": 15,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4243.7,
+   "windows": 424,
+   "missing_clips": 0,
+   "abnormal_windows": 22,
+   "abnormal_events": 54,
+   "notified_labels": [
+    "coin_hits",
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "180318_cotton sweater pants1.5KG.mp3",
+   "idx": 16,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4259.5,
+   "windows": 425,
+   "missing_clips": 0,
+   "abnormal_windows": 8,
+   "abnormal_events": 10,
+   "notified_labels": [
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "190921_0914.mp3",
+   "idx": 17,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2782.6,
+   "windows": 278,
+   "missing_clips": 0,
+   "abnormal_windows": 37,
+   "abnormal_events": 55,
+   "notified_labels": [
+    "coin_hits",
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "190921_1003.mp3",
+   "idx": 18,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2641.2,
+   "windows": 264,
+   "missing_clips": 0,
+   "abnormal_windows": 55,
+   "abnormal_events": 84,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "190921_1048.mp3",
+   "idx": 19,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2523.9,
+   "windows": 252,
+   "missing_clips": 0,
+   "abnormal_windows": 57,
+   "abnormal_events": 85,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "190923_1936.mp3",
+   "idx": 20,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2943.8,
+   "windows": 294,
+   "missing_clips": 0,
+   "abnormal_windows": 13,
+   "abnormal_events": 15,
+   "notified_labels": [
+    "coin_hits",
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "190923_2030.mp3",
+   "idx": 21,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2838.6,
+   "windows": 283,
+   "missing_clips": 0,
+   "abnormal_windows": 16,
+   "abnormal_events": 23,
+   "notified_labels": [
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "191016_1928.mp3",
+   "idx": 22,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2098.1,
+   "windows": 209,
+   "missing_clips": 0,
+   "abnormal_windows": 25,
+   "abnormal_events": 48,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "191016_2011.mp3",
+   "idx": 23,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2100.5,
+   "windows": 210,
+   "missing_clips": 0,
+   "abnormal_windows": 32,
+   "abnormal_events": 45,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "191016_2053.mp3",
+   "idx": 24,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2285.2,
+   "windows": 228,
+   "missing_clips": 0,
+   "abnormal_windows": 17,
+   "abnormal_events": 26,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "191017_0850.mp3",
+   "idx": 25,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2109.5,
+   "windows": 210,
+   "missing_clips": 0,
+   "abnormal_windows": 28,
+   "abnormal_events": 46,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "rattle_buzz",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "191105_1956.mp3",
+   "idx": 26,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2741.6,
+   "windows": 274,
+   "missing_clips": 0,
+   "abnormal_windows": 20,
+   "abnormal_events": 33,
+   "notified_labels": [
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "191105_2043.mp3",
+   "idx": 27,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2829.8,
+   "windows": 282,
+   "missing_clips": 0,
+   "abnormal_windows": 10,
+   "abnormal_events": 13,
+   "notified_labels": [
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "191115_1505.mp3",
+   "idx": 28,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 2919.6,
+   "windows": 291,
+   "missing_clips": 0,
+   "abnormal_windows": 21,
+   "abnormal_events": 29,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "5.28bed quilt cover2.5KG.mp3",
+   "idx": 29,
+   "group": "B_60분",
+   "reliability": "낮음(다른 기종/코스)",
+   "duration_s": 3664.8,
+   "windows": 366,
+   "missing_clips": 0,
+   "abnormal_windows": 17,
+   "abnormal_events": 29,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "snag_squeal",
+    "unbalance_knock"
+   ]
+  },
+  {
+   "file": "6.14bed quilt cover2.3KG.mp3",
+   "idx": 30,
+   "group": "B_60분",
+   "reliability": "낮음(다른 기종/코스)",
+   "duration_s": 3682.3,
+   "windows": 368,
+   "missing_clips": 0,
+   "abnormal_windows": 27,
+   "abnormal_events": 48,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "6.21Thin coat2.1KG.mp3",
+   "idx": 31,
+   "group": "B_60분",
+   "reliability": "낮음(다른 기종/코스)",
+   "duration_s": 3692.1,
+   "windows": 369,
+   "missing_clips": 0,
+   "abnormal_windows": 20,
+   "abnormal_events": 39,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "6.25Thin coat2.85KG.mp3",
+   "idx": 32,
+   "group": "B_60분",
+   "reliability": "낮음(다른 기종/코스)",
+   "duration_s": 3620.0,
+   "windows": 362,
+   "missing_clips": 0,
+   "abnormal_windows": 9,
+   "abnormal_events": 19,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "6.27shirt2KG.mp3",
+   "idx": 33,
+   "group": "B_60분",
+   "reliability": "낮음(다른 기종/코스)",
+   "duration_s": 3587.7,
+   "windows": 358,
+   "missing_clips": 0,
+   "abnormal_windows": 8,
+   "abnormal_events": 11,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "6.5bed quilt cover2.25KGmp3",
+   "idx": 34,
+   "group": "B_60분",
+   "reliability": "낮음(다른 기종/코스)",
+   "duration_s": 3651.1,
+   "windows": 365,
+   "missing_clips": 0,
+   "abnormal_windows": 9,
+   "abnormal_events": 25,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "6.8clothes2.3KG .mp3",
+   "idx": 35,
+   "group": "B_60분",
+   "reliability": "낮음(다른 기종/코스)",
+   "duration_s": 3939.0,
+   "windows": 393,
+   "missing_clips": 0,
+   "abnormal_windows": 11,
+   "abnormal_events": 13,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "6.8mixed wash.mp3",
+   "idx": 36,
+   "group": "C_25~50분",
+   "reliability": "낮음(잡음·다른 구조)",
+   "duration_s": 1474.8,
+   "windows": 147,
+   "missing_clips": 0,
+   "abnormal_windows": 6,
+   "abnormal_events": 8,
+   "notified_labels": [
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "7.6summer clothes2.55KG.mp3",
+   "idx": 37,
+   "group": "B_60분",
+   "reliability": "낮음(다른 기종/코스)",
+   "duration_s": 3693.8,
+   "windows": 369,
+   "missing_clips": 0,
+   "abnormal_windows": 81,
+   "abnormal_events": 115,
+   "notified_labels": [
+    "bearing_wear",
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "7.8summer clothes1.7KG.mp3",
+   "idx": 38,
+   "group": "B_60분",
+   "reliability": "낮음(다른 기종/코스)",
+   "duration_s": 3595.0,
+   "windows": 359,
+   "missing_clips": 0,
+   "abnormal_windows": 3,
+   "abnormal_events": 5,
+   "notified_labels": [
+    "coin_hits",
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "ordinary clothes-53NLo3.mp3",
+   "idx": 39,
+   "group": "A2_47분(동일기종 단축)",
+   "reliability": "높음(패턴 일치)",
+   "duration_s": 2858.7,
+   "windows": 285,
+   "missing_clips": 0,
+   "abnormal_windows": 4,
+   "abnormal_events": 5,
+   "notified_labels": [
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "ordinary clothes-75X37t.mp3",
+   "idx": 40,
+   "group": "A2_47분(동일기종 단축)",
+   "reliability": "높음(패턴 일치)",
+   "duration_s": 2688.2,
+   "windows": 268,
+   "missing_clips": 0,
+   "abnormal_windows": 14,
+   "abnormal_events": 20,
+   "notified_labels": [
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "ordinary clothes-Pd3iIb.mp3",
+   "idx": 41,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4234.6,
+   "windows": 423,
+   "missing_clips": 0,
+   "abnormal_windows": 13,
+   "abnormal_events": 22,
+   "notified_labels": [
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "ordinary clothes-sOjhQ5.mp3",
+   "idx": 42,
+   "group": "A2_47분(동일기종 단축)",
+   "reliability": "높음(패턴 일치)",
+   "duration_s": 2797.5,
+   "windows": 279,
+   "missing_clips": 0,
+   "abnormal_windows": 11,
+   "abnormal_events": 14,
+   "notified_labels": [
+    "inlet_hiss",
+    "rattle_buzz",
+    "snag_squeal"
+   ]
+  },
+  {
+   "file": "ordinary clothes.mp3",
+   "idx": 43,
+   "group": "A_71분(표준20구간)",
+   "reliability": "높음(정답 검증)",
+   "duration_s": 4236.4,
+   "windows": 423,
+   "missing_clips": 0,
+   "abnormal_windows": 5,
+   "abnormal_events": 7,
+   "notified_labels": [
+    "inlet_hiss",
+    "snag_squeal"
+   ]
+  }
+ ]
+}

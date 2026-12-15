@@ -12,6 +12,7 @@ docs/00_source/*
 !docs/00_source/README.md
 
 # Local SmartCare data and records
+/data/
 /데이터/
 /database/cases/
 *.log
