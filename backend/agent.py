@@ -5,6 +5,7 @@ from zipfile import BadZipFile
 from pymupdf import FileDataError
 
 from case_store import Case, now
+from guided_checks import GUIDES, TOPICS, checks_for, symptom_topic
 from manual_catalog import ERROR_CODES, LABEL_CODES
 from manual_symptoms import symptom_steps, topic_of
 from manual_search import (MANUAL_ALERTS, MANUALS, display_code, explain_alert, has_manual, known_code,
@@ -105,7 +106,7 @@ def code_distance(typed: str, known: str) -> tuple[int, int] | None:
     return None
 HAZARD = re.compile(
     r"타는\s*냄새|탄\s*냄새|연기|불꽃|스파크|감전|누전|전기\s*작업|"
-    r"배선|분해|누수|물이\s*새"
+    r"배선|분해|누수|물(?:이|은)?\s*(?:새[요고는어면지]|샙|샌|샐|샜)|물이\s*새|화재|과열|탄내|타는\s*듯"
 )
 REPEAT = re.compile(r"다시\s*(?:알려|보여|말해|설명)|(?:이전|지난|직전|방금)\s*(?:안내|조치|단계)|"
                     r"어떻게\s*(?:하|해)|방법을?\s*(?:모르|알려)|무슨\s*(?:말|뜻)|뭘\s*(?:하|해)")
@@ -199,6 +200,7 @@ class SelfCareAgent:
         self.asked_code = False
         self.results_only = False
         self.no_displayed_code = False
+        self.check_total = 0
         self.suggested_codes = []
         self.web = web
 
@@ -222,6 +224,8 @@ class SelfCareAgent:
     def image_washer_type(self) -> str | None:
         if self.case.washer_type:
             return self.case.washer_type
+        if self.case.model in MANUALS:
+            return "top_loader"
         if self.case.model and self.archive.is_file():
             return appliance_type(self.archive, self.case.model, self.archive.stat().st_mtime_ns)
         return None
@@ -248,6 +252,21 @@ class SelfCareAgent:
 
     def handle(self, text: str) -> str:
         self.case.add_message("customer", text)
+        if self.case.status in {"collecting_attachments", "service_offered"} and self.web:
+            if HAZARD.search(text):
+                return self.reply(self.offer_service("safety_concern", "안전 점검이 필요한 증상입니다. 사용을 중지해 주세요."))
+            if text == "여기서 상담 끝내기":
+                self.case.status = "service_declined"
+                return self.reply("방문 신청 없이 상담을 마쳤어요.")
+            for topic, label in self.more_checks().items():
+                if text == label:
+                    self.pending = checks_for(self.image_washer_type(), topic)
+                    self.case.service_reason = None
+                    self.case.guidance_match = "reviewed"
+                    self.check_total = len(self.pending)
+                    return self.reply(self.next_action())
+            if self.case.status == "collecting_attachments":
+                raise ValueError("가능한 점검 항목을 선택해 주세요.")
         if self.case.status in TERMINAL_STATES:
             return self.reply("이 상담은 종료되었습니다.")
         if self.case.status == "collecting_report":
@@ -620,13 +639,41 @@ class SelfCareAgent:
 
     def report_saved(self, prefix: str = "") -> str:
         detail = self.case.service_detail or ""
-        if HAZARD.search(detail):
+        if HAZARD.search(" ".join([detail, *self.case.report_details.values()])):
             return self.reply(prefix + self.request_report_or_service("safety_concern", "안전 점검이 필요한 증상입니다. 사용을 중지해 주세요."))
         if self.case.service_reason:
             return self.reply(prefix + self.request_report_or_service(
                 self.case.service_reason, "추가 점검에 필요한 상세 증상을 기록했어요."
             ))
         return self.reply(prefix + self.manual_guidance(detail))
+
+    def more_checks(self):
+        """Offer only applicable, explicitly chosen checks after automatic matching."""
+        case = self.case
+        if (not self.web or case.category != "washer" or case.guidance_mode != "hybrid" or case.media_collected_at
+                or case.status not in {"collecting_attachments", "service_offered"}
+                or case.service_reason in {"safety_concern", "model_changed"}
+                or HAZARD.search(" ".join([case.service_detail or "", *case.report_details.values()]))):
+            return {}
+        guides = GUIDES.get(self.image_washer_type(), {})
+        return {key: label for key, label in TOPICS.items()
+                if key in guides and (not case.error_code or case.error_code == key)}
+
+    def selfcare_card(self):
+        if self.case.status == "checking_condition":
+            step = self.condition
+        elif self.case.status == "awaiting_action_result" and self.case.actions:
+            step = self.case.actions[-1]
+        else:
+            return None
+        if not step or "condition" not in step:
+            # 확인 질문이 없는 조치(main의 '세탁기 공통 점검' 등)는 카드 대신 일반 답변으로 보여준다.
+            return None
+        remaining = len(self.pending)
+        total = max(self.check_total, remaining + 1)
+        return {"title": step.get("title", "제품 상태 확인"), "question": step["condition"],
+                "instruction": step["instruction"], "source": step["source"],
+                "supplement": step.get("supplement"), "index": total - remaining, "total": total}
 
     def code_known(self, code: str) -> bool:
         return bool(basic_guidance(code)) or code in LABEL_CODES.values() or known_code(self.archive, code)
@@ -680,6 +727,7 @@ class SelfCareAgent:
 
     def manual_guidance(self, detail: str) -> str:
         self.pending = []
+        self.check_total = 0
         observed = observed_hose_conditions(detail)
         code = self.case.error_code
         # A symptom may suggest a manual section without being a reported code.
@@ -695,10 +743,17 @@ class SelfCareAgent:
             except (OSError, KeyError, BadZipFile, FileDataError, IndexError):
                 self.pending = []
         if self.web and self.case.category == "washer" and self.case.guidance_mode == "hybrid":
+            if not section and not observed and not matches:
+                section = symptom_topic(detail, self.case.report_details)
             support, match = official_support_steps(
                 self.archive, self.case.model, section or ("OE" if observed else None), detail,
-                washer_type=self.case.washer_type,
+                washer_type=self.image_washer_type(),
             )
+            # 매뉴얼 묶음 없이도 쓰는 검토 요약이 양쪽에 있다: main의 REVIEWED_ARTICLES(1단계)와 guided_checks(단계별).
+            # 같은 주제면 제목·단계가 있는 guided_checks를 쓰고, 그 주제가 없을 때만 main의 검토 규칙을 쓴다.
+            guided = [] if self.pending else checks_for(self.image_washer_type(), section or ("OE" if observed else None))
+            if guided and all(item["source"].get("knowledge_version") == "reviewed" for item in support):
+                support, match = guided, "reviewed"
             self.case.guidance_match = match
             for extra in support:
                 if extra["action_id"] in {"top_drain_position", "front_drain_position"}:
@@ -708,6 +763,7 @@ class SelfCareAgent:
                         continue
                 self.pending.append(extra)
             if support:
+                self.check_total = len(self.pending)
                 return self.next_action()
         if (not self.pending and not code and section not in GUIDANCE
                 and self.web and self.case.category == "washer"):
@@ -717,6 +773,7 @@ class SelfCareAgent:
                              if topic else ([], None))
             if steps:
                 self.pending = steps
+                self.check_total = len(self.pending)
                 if shown == self.case.model:
                     note = ""
                 elif self.case.model:
@@ -726,6 +783,7 @@ class SelfCareAgent:
                     note = f" 모델을 몰라 같은 제품 유형의 {shown} 사용설명서 기준이에요. 모델마다 조금 다를 수 있어요."
                 return f"사용설명서의 ‘고장 신고 전 확인하기’ 표에서 같은 증상을 찾았어요.{note}\n" + self.next_action()
         if self.pending:
+            self.check_total = len(self.pending)
             return "매뉴얼에 나온 점검 항목을 하나씩 확인할게요.\n" + self.next_action()
         guidance = "적용할 수 있는 자가조치 근거를 찾지 못했어요."
         # 코드가 없어도 증상이 한 가지 표시(OE·IE·dE·UE)에 해당하면 그 공통 점검을 쓴다.

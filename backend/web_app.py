@@ -28,10 +28,13 @@ ATTACHMENT_STATES = {"collecting_report", "checking_condition", "awaiting_action
                      "collecting_attachments", "service_offered", "resolved", "service_declined"}
 MAX_FILE = 25 * 1024 * 1024
 MAX_FILES = 5
-CATEGORIES = {"washer": "세탁기", "air_conditioner": "에어컨", "dryer": "건조기", "other": "기타 가전"}
+CATEGORIES = {
+    "washer": "세탁기", "air_conditioner": "에어컨", "dryer": "건조기",
+    "refrigerator": "냉장고", "other": "기타 가전",
+}
 IDENTIFIER = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
 STATE_FIELDS = ("pending", "condition", "asked_model", "asked_code", "results_only", "no_displayed_code",
-                "suggested_codes")
+                "check_total", "suggested_codes")
 ASSETS = {"/": ("phone.html", "text/html"), "/chat": ("index.html", "text/html"),
           "/support-videos.json": ("support-videos.json", "application/json"),
           "/app.js": ("app.js", "text/javascript"),
@@ -555,6 +558,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def respond_with_case(self, agent, message, **extra):
         case = agent.case
+        extra["selfcare"] = agent.selfcare_card()
+        extra["check_topics"] = list(agent.more_checks().values())
+        extra["safety_stop"] = case.service_reason == "safety_concern"
+        extra["has_checks"] = any(item.get("symptom_revision", 0) == case.symptom_revision
+                                  for item in case.checks)
         choices = {
             "checking_condition": ["네", "아니요", "확인 어려워요"],
             "awaiting_action_result": ["해결됐어요", "해봤지만 안 돼요", "아직 안 했어요", "조치하기 어려워요"],

@@ -346,7 +346,8 @@ class UnfamiliarCodeTests(unittest.TestCase):
     def test_report_after_general_check_without_document(self):
         # '세탁기 공통 점검'에는 문서 번호가 없다. 해결 후 고객 리포트를 만들 때 멈추면 안 된다.
         from reports import customer_report
-        agent, answer = self.ask("CE", washer_type="top_loader")
+        # 제품 유형별 단계 점검이 없는 경우(유형 모름)에만 공통 점검으로 간다.
+        agent, answer = self.ask("CE", washer_type=None)
         agent.handle("OE")
         agent.handle("해결됐어요")
         self.assertEqual(agent.case.status, "resolved")
@@ -408,11 +409,12 @@ class UnfamiliarCodeTests(unittest.TestCase):
     def test_told_symptom_without_code_goes_straight_to_checks(self):
         agent, answer = self.ask("탈수가 안 돼요", archive=Path("unavailable-manuals.zip"))
         self.assertIsNone(agent.case.error_code)
-        self.assertEqual(agent.case.status, "awaiting_action_result")
+        # 단계별 자가점검(guided_checks)이 먼저 확인 질문을 한다.
+        self.assertEqual(agent.case.status, "checking_condition")
         self.assertIn("말씀하신 증상으로 먼저 확인할게요", answer)
         agent, answer = self.ask("코드 없음", archive=Path("unavailable-manuals.zip"))
         answer = agent.handle("탈수가 안 돼요")
-        self.assertEqual(agent.case.status, "awaiting_action_result")
+        self.assertEqual(agent.case.status, "checking_condition")
         # 근거가 없는 증상이나 위험 증상은 예전처럼 증상 기록으로 간다.
         for text in ("전원이 안 켜져요", "물이 새고 물이 안 빠져요"):
             agent, answer = self.ask(text, archive=Path("unavailable-manuals.zip"))
