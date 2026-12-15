@@ -1,0 +1,39 @@
+{
+ "model": "ce_stage_v1",
+ "weights_sha256": "8cf3e965f3ae408040520440eee997318ff41d3d46ef3707aba42c387156702e",
+ "source": "docs/geonwoong-lee/07_stage_segmentation.md SEG-20, SEG-24",
+ "training": {
+  "data": "LARCO washing_machine 3 machines (KUBO-1, KUNFT, becken), all 265 cycles; sensor phase labels",
+  "code": "docs/geonwoong-lee/07_experiment/larco/ce_export.py (protocol 13 train settings)",
+  "validation_macro_f1": {
+   "CT1": 0.55,
+   "CU1": 0.544
+  }
+ },
+ "feature": {
+  "sample_rate": 11025,
+  "n_mels": 64,
+  "n_fft": 1024,
+  "hop": 220,
+  "per_second": "log-mel mean, std, log energy"
+ },
+ "output": {
+  "stage": [
+   "inlet",
+   "heat",
+   "wash",
+   "rinse",
+   "drain",
+   "spin",
+   "pause"
+  ],
+  "compat_label": [
+   "inlet",
+   "wash",
+   "soak",
+   "spin"
+  ],
+  "decision_lag_s": 10
+ },
+ "limits": "Not validated on LG washers. Single 50s file mode lacks cycle context."
+}

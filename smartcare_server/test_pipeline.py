@@ -147,6 +147,48 @@ class PipelineTests(unittest.TestCase):
                 phase_model.assert_not_called()
                 detector.return_value.detect.assert_called_once()
 
+    def test_ce_stage_is_display_only_when_enabled(self):
+        import numpy as np
+        noise = (np.random.RandomState(0).randn(160000) * 3000).astype('<i2').tobytes()
+        with patch.dict('os.environ', {'CE_STAGE_ENABLED': '1'}), \
+             patch('server.Detector') as detector, patch('server.Adviser') as adviser:
+            detector.return_value.detect.return_value = []
+            adviser.return_value.client = None
+            with TestClient(server.app) as client:
+                self.assertEqual(client.get('/health').json()['stage_model'], 'ce_stage_v1')
+                with client.websocket_connect('/ws/audio') as ws:
+                    ws.receive_json()
+                    results = []
+                    for _ in range(3):
+                        ws.send_bytes(noise); results.append(ws.receive_json())
+            got = [[(w['start_s'], w['final']) for w in r['stage_model']['windows']] for r in results]
+            # 창 결과는 10초 뒤에 확정되고, 그 전에는 임시 결과로 다시 보낸다.
+            self.assertEqual(got, [[(0, False)], [(0, True), (10, False)], [(10, True), (20, False)]])
+            for w in results[2]['stage_model']['windows']:
+                self.assertIn(w['label'], {'inlet', 'wash', 'soak', 'spin'})
+            # 표시 전용: 클라이언트가 보낸 단계 맥락과 이벤트 검출은 그대로다.
+            self.assertEqual(results[2]['stage']['stage_estimate'], 'unknown')
+            self.assertEqual(detector.return_value.detect.call_count, 3)
+
+    def test_ce_stage_failure_keeps_event_detection(self):
+        from unittest.mock import Mock
+        stage = Mock()
+        stage.config = {'model': 'ce_stage_v1'}
+        stage.session.return_value.push.side_effect = RuntimeError('boom')
+        with patch.dict('os.environ', {'CE_STAGE_ENABLED': '1'}), patch('ce_stage.CEStage', return_value=stage), \
+             patch('server.Detector') as detector, patch('server.Adviser') as adviser:
+            detector.return_value.detect.return_value = []
+            adviser.return_value.client = None
+            with TestClient(server.app) as client:
+                with client.websocket_connect('/ws/audio') as ws:
+                    ws.receive_json()
+                    ws.send_bytes(bytes(320000)); a = ws.receive_json()
+                    ws.send_bytes(bytes(320000)); b = ws.receive_json()
+            self.assertEqual(a['stage_model']['error'], 'stage_failed')
+            self.assertNotIn('stage_model', b)
+            self.assertEqual(detector.return_value.detect.call_count, 2)
+            stage.session.return_value.push.assert_called_once()
+
     def test_rule_summary_omits_legacy_phase_metadata(self):
         from support_summary import rule_summary
         text = rule_summary({'groups': [{'sound': '금속 충돌음', 'repeat_count': 1,

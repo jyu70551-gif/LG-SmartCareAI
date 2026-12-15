@@ -139,6 +139,20 @@ python noise_gate.py prepare; python noise_gate.py train   # noise_crnn.pt (생�
 - 반복 기록은 PostgreSQL의 `wash_sessions`에서 `device_id`별로 비교합니다. 사용자·기기가 미지정인 과거/익명 기록과 30구간(5분) 미만 세션은 제외합니다(`ANOMALY_MIN_WINDOWS`). `ANOMALY_HISTORY`는 독립 실행 실험용이며 서버의 반복 판단에는 사용하지 않습니다.
 - 판정기는 LARCO becken 한 기종의 정상 소리로 만들었습니다. 다른 세탁기·마이크에서는 그 기기로 녹음한 정상 세탁으로 다시 만들어야 합니다(`live.py fit-own --groups 1`).
 
+### CE 세탁 단계 표시 (선택, 기본 꺼짐)
+
+`.env`에 `CE_STAGE_ENABLED=1`을 넣으면 `ce_stage.py`(이건웅 CE 모델, `assets/ce_stage_v1/`)가 연결(세탁) 하나를 처음부터 따라가며 10초 창마다 단계를 추정합니다. 근거와 검증은 [docs/geonwoong-lee/07_stage_segmentation.md](../docs/geonwoong-lee/07_stage_segmentation.md)의 SEG-24·SEG-25입니다.
+
+- **표시 전용입니다.** 이벤트 알림·k-NN 판정·DB 기록에는 쓰지 않으며, 클라이언트가 보내는 `stage` 맥락도 바꾸지 않습니다.
+- 켜면 `detection` 메시지에 `stage_model`이 붙습니다: `{"model":"ce_stage_v1","windows":[{"start_s","end_s","label","stage","after_first_spin","action_probabilities","final"}]}`.
+  - `label`은 기존 화면과 같은 4종(`inlet`·`wash`·`soak`·`spin`), `stage`는 세부 7종(`inlet`·`heat`·`wash`·`rinse`·`drain`·`spin`·`pause`)입니다. 가열·헹굼 회전·배수는 `label=wash`, 긴 정지는 `soak`입니다.
+  - `after_first_spin`은 첫 탈수 이후(헹굼 기간 이후)인지입니다.
+  - 창 결과는 **10초 뒤에 확정**됩니다. 확정 전에는 `final:false`로 보내고, 다음 메시지에서 같은 `start_s`를 `final:true`로 다시 보냅니다.
+- 세탁 시작부터 들어야 정확합니다. 재연결하면 새 세션이라 앞 맥락이 사라집니다. 50초 파일 하나만으로는 탈수를 거의 못 잡아서(SEG-24 V3) 파일 분석 서버(8034)에는 넣지 않았습니다.
+- 정확도(LARCO, 처음 보는 기종, 세탁 전체 입력): 큰 기간 약 84~90%, 10초 창 4종 82.6%, 탈수 F1 0.72. LG 세탁기 정확도는 [확인 필요]입니다.
+- 모델 로드나 추론이 실패하면 로그만 남기고 이벤트 검출은 그대로 계속합니다(`stage_model.error = "stage_failed"`, 그 세션은 이후 단계 표시 안 함). `GET /health`의 `stage_model`이 켜짐 여부(`ce_stage_v1` 또는 `null`)를 알려 줍니다.
+- 10초 창 하나 처리에 약 0.05초(최대 약 0.3초, CPU)가 걸립니다.
+
 ### 사용자·기기와 완료 입력
 
 기존 DB에는 `python -m alembic upgrade head`로 새 마이그레이션을 적용해야 합니다. 과거 기록에는 ID를 추측해 채우지 않고 `null`을 유지합니다.
@@ -166,7 +180,7 @@ ID는 기록 식별용입니다. 현재 API는 로그인 없는 로컬 검증용
 ### 검증
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest -v test_pipeline test_anomaly test_audio_evidence test_selected_model test_database
+.\.venv\Scripts\python.exe -m unittest -v test_pipeline test_anomaly test_audio_evidence test_selected_model test_database test_ce_stage
 ```
 
 `test_anomaly`는 정상 범위 이탈 판정의 알림 규칙·문구·서버 흐름을 시험하고, 판정기 파일이 있으면 실제 판정기도 불러 봅니다. 자동 테스트는 LLM·푸시를 대체하며, DB 테스트는 로컬 DB가 필요합니다. 실제 모델·LLM·푸시 검증은 위 시연 명령으로 실행합니다.

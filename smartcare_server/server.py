@@ -14,6 +14,7 @@ from pathlib import Path
 from uuid import uuid4
 from uuid import UUID
 
+import numpy as np
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -135,6 +136,14 @@ async def lifespan(app):
                 app.state.anomaly = await asyncio.to_thread(AnomalyDetector)
             except Exception:
                 log.exception('Normal-range check unavailable; continuing with event detection only')
+        # CE 단계 추정: 표시 전용, 기본 꺼짐. 경보 판정에는 쓰지 않는다(docs/geonwoong-lee/07 SEG-25).
+        app.state.stage = None
+        if os.getenv('CE_STAGE_ENABLED', '0') == '1':
+            try:
+                from ce_stage import CEStage
+                app.state.stage = await asyncio.to_thread(CEStage)
+            except Exception:
+                log.exception('CE stage model unavailable; continuing without stage display')
         app.state.inference_lock = asyncio.Lock()
         yield
     finally:
@@ -157,7 +166,8 @@ async def health():
     return {'ready': True, 'llm_configured': app.state.adviser.client is not None,
             'push_configured': bool(os.getenv('NTFY_TOPIC')),
             'database_connected': app.state.db is not None,
-            'stage_model': None,  # Legacy health field; automatic phase inference was retired.
+            # 자동 단계 추정은 CE_STAGE_ENABLED=1일 때만(표시 전용). 꺼져 있으면 None.
+            'stage_model': app.state.stage.config['model'] if app.state.stage else None,
             'anomaly_model': app.state.anomaly.version if app.state.anomaly else None,
             'audio': '16000Hz mono PCM16 little-endian', 'window_seconds': 10}
 
@@ -321,6 +331,7 @@ async def finish_anomaly(db, session, anomaly_session, pending, completed=False)
     return summary
 
 ANOMALY_FIELDS = ('stage', 'ratio', 'shape_ratio', 'noise_prob', 'counted', 'alarm', 'alarm_start')
+STAGE_FIELDS = ('start_s', 'end_s', 'label', 'stage', 'after_first_spin', 'action_probabilities', 'final')
 
 @app.websocket('/ws/audio')
 async def stream(ws: WebSocket):
@@ -341,6 +352,7 @@ async def stream(ws: WebSocket):
         await ws.close(code=1008, reason='Invalid user/device identity'); return
     anomaly_session = app.state.anomaly.session() if app.state.anomaly else None
     pending = {}   # start_s -> audio window id until its delayed k-NN result arrives
+    stage_session = app.state.stage.session() if app.state.stage else None
     try:
         await ws.send_json({'type': 'session', 'session_id': session, 'window_seconds': 10, **identity})
         while True:
@@ -398,6 +410,18 @@ async def stream(ws: WebSocket):
                         anomaly_results = await asyncio.to_thread(anomaly_session.push, pcm)
                 extra = ({'anomaly': [{'start_s': r['t_sec'], **{k: r[k] for k in ANOMALY_FIELDS}} for r in anomaly_results]}
                          if anomaly_session else {})
+                if stage_session:
+                    try:
+                        wave = np.frombuffer(pcm, dtype='<i2').astype(np.float32) / 32768
+                        async with app.state.inference_lock:
+                            stage_windows = await asyncio.to_thread(stage_session.push, wave)
+                        extra['stage_model'] = {'model': app.state.stage.config['model'], 'windows': [
+                            {k: w[k] for k in STAGE_FIELDS} for w in stage_windows]}
+                    except Exception:
+                        # 단계 표시는 부가 기능이라 실패해도 이벤트 검출은 계속한다. 이 세탁에서는 더 시도하지 않는다.
+                        log.exception('CE stage inference failed; stage display disabled for this session')
+                        stage_session = None
+                        extra['stage_model'] = {'model': app.state.stage.config['model'], 'windows': [], 'error': 'stage_failed'}
                 await ws.send_json({'type': 'detection', 'start_s': start_s, 'window_id': window_id, **extra,
                                     'stage': {key: window_context.get(key, 'unknown' if key in {
                                         'stage_estimate', 'stage_source'} else None) for key in (
