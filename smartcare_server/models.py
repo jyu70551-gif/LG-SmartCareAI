@@ -15,6 +15,15 @@ class Identity:
     id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=uid)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
+class AppUser(Identity, Base):
+    __tablename__ = 'app_users'
+    name: Mapped[str] = mapped_column(String(100))
+
+class Device(Identity, Base):
+    __tablename__ = 'devices'
+    user_id: Mapped[str] = mapped_column(ForeignKey('app_users.id'), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+
 class WashSession(Identity, Base):
     __tablename__ = 'wash_sessions'
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -24,7 +33,10 @@ class WashSession(Identity, Base):
     discarded_bytes: Mapped[int] = mapped_column(Integer, default=0)
     # 정상 범위 이탈 판정(becken k-NN) 세탁 1회 요약: level, alarms, stage_counts ... (anomaly.AnomalySession.end)
     anomaly_summary: Mapped[dict | None] = mapped_column(JSONB)
-    __table_args__ = (CheckConstraint("status IN ('streaming','disconnected','invalid_audio','failed')"),)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey('app_users.id'), index=True)
+    device_id: Mapped[str | None] = mapped_column(ForeignKey('devices.id'), index=True)
+    anomaly_finalized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (CheckConstraint("status IN ('streaming','completed','disconnected','invalid_audio','failed')", name='ck_wash_session_status'),)
 
 class AudioWindow(Identity, Base):
     __tablename__ = 'audio_windows'
@@ -110,7 +122,7 @@ class Notification(Identity, Base):
     guide_sha256: Mapped[str] = mapped_column(String(64))
     prompt_version: Mapped[str] = mapped_column(String(40), default='mobile-advice-v2')
     __table_args__ = (CheckConstraint("status IN ('generating','ready','failed')"),
-        CheckConstraint("kind IN ('event','anomaly','combined','repeat')", name='ck_notification_kind'),
+        CheckConstraint("kind IN ('event','anomaly','combined','repeat','wash_summary')", name='ck_notification_kind'),
         CheckConstraint("kind <> 'event' OR event_id IS NOT NULL", name='ck_notification_event'),
         CheckConstraint("kind = 'event' OR session_id IS NOT NULL", name='ck_notification_session'),
         CheckConstraint("kind NOT IN ('anomaly','combined') OR anomaly_window_id IS NOT NULL", name='ck_notification_anomaly'))

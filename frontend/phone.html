@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LG SmartCare AI 상담</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background: #f3f4f6;
+      font: 600 16px system-ui, sans-serif;
+      color: #111;
+    }
+    .phone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: min(360px, 100%);
+      height: min(760px, calc(100dvh - 24px));
+      background: white;
+      border: 11px solid #111;
+      border-radius: 56px;
+      box-shadow: 0 0 0 2px #3a3a3c, 0 18px 40px #0f172a40;
+      overflow: hidden;
+    }
+    .island, .home {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111;
+    }
+    .island { top: 10px; width: 104px; height: 30px; border-radius: 20px; }
+    .home { bottom: 7px; width: 128px; height: 5px; border-radius: 3px; }
+    .status { height: 50px; display: flex; align-items: center; padding: 6px 24px 0 30px; }
+    iframe { flex: 1; min-height: 0; width: 100%; margin-bottom: 20px; border: 0; }
+    [hidden] { display: none !important; }
+    .dashboard {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 18px 24px;
+      background: linear-gradient(155deg, #e0f2ed, #f7f6f1 65%);
+    }
+    .dashboard h1, .dashboard h2, .dashboard p { margin: 0; }
+    .dashboard h1 { font-size: 27px; letter-spacing: -.05em; }
+    .dashboard h2 { font-size: 17px; }
+    .dashboard p { color: #425753; font-size: 14px; line-height: 1.55; font-weight: 400; }
+    .overview { overflow: auto; padding: 18px; border-radius: 20px; background: #fff; }
+    .overview p { margin-top: 6px; }
+    .dashboard-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button { font: inherit; cursor: pointer; }
+    .dashboard-nav button, #back-home {
+      border: 1px solid #bdd2cb;
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+      color: #204c44;
+      font-size: 13px;
+    }
+    #back-home { margin-left: auto; padding: 4px 8px; }
+    #open-chat {
+      align-self: flex-end;
+      margin-top: auto;
+      border: 0;
+      border-radius: 20px;
+      padding: 12px 15px;
+      background: #155c50;
+      color: #fff;
+      box-shadow: 0 8px 18px #155c5040;
+    }
+    #open-chat::before { content: "✦"; margin-right: .45em; }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <div class="island" aria-hidden="true"></div>
+    <div class="status"><time id="clock"></time><button id="back-home" type="button" hidden>← 홈</button></div>
+    <section id="dashboard" class="dashboard" aria-labelledby="dashboard-title">
+      <h1 id="dashboard-title">SmartCare 홈</h1>
+      <section class="overview">
+        <h2>가전 자가점검</h2>
+        <p>세탁기 에러코드나 평소와 다른 소리가 있다면 AI 상담에서 점검 방법을 확인하세요.</p>
+      </section>
+      <nav class="dashboard-nav" aria-label="가전 관리">
+        <button type="button" data-view="device-tab">내 기기</button>
+        <button type="button" data-view="history-tab">내 상담</button>
+      </nav>
+      <button id="open-chat" type="button" data-view="chat-tab">AI 상담</button>
+    </section>
+    <iframe id="chat" title="SmartCare 상담 챗봇" allow="autoplay; fullscreen" hidden></iframe>
+    <div class="home" aria-hidden="true"></div>
+  </main>
+  <script>
+    const clock = document.getElementById("clock");
+    const timeFormat = new Intl.DateTimeFormat("ko-KR", {hour: "2-digit", minute: "2-digit", hour12: false});
+    function updateClock() {
+      clock.textContent = timeFormat.format(new Date());
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+    const chat = document.getElementById("chat");
+    const dashboard = document.getElementById("dashboard");
+    const backHome = document.getElementById("back-home");
+    let selectedView = "chat-tab";
+    function showSelectedView() {
+      if (selectedView !== "chat-tab") chat.contentDocument?.getElementById(selectedView)?.click();
+    }
+    function openChat(view = "chat-tab") {
+      selectedView = view;
+      dashboard.hidden = true;
+      chat.hidden = false;
+      backHome.hidden = false;
+      if (chat.hasAttribute("src")) {
+        chat.contentDocument?.getElementById(selectedView)?.click();
+      } else {
+        chat.src = "/chat" + window.location.search;
+      }
+    }
+    chat.addEventListener("load", showSelectedView);
+    for (const button of dashboard.querySelectorAll("[data-view]")) {
+      button.addEventListener("click", () => openChat(button.dataset.view));
+    }
+    backHome.addEventListener("click", () => {
+      chat.hidden = true;
+      backHome.hidden = true;
+      dashboard.hidden = false;
+      document.getElementById("open-chat").focus();
+    });
+    if (window.location.search) openChat();
+  </script>
+</body>
+</html>

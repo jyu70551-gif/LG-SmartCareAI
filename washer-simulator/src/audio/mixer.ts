@@ -1,10 +1,19 @@
-export type AnomalyType = 'coin' | 'bearing'
+import type { Course } from '../state/simulator'
+
+export type AnomalyType = 'coin' | 'impact' | 'rattle' | 'squeak' | 'water'
 type SinkAudioContext = AudioContext & { setSinkId?: (id: string) => Promise<void> }
-const files: Record<'normal' | AnomalyType, string> = { normal: '/audio/normal.wav', coin: '/audio/coin.wav', bearing: '/audio/bearing.wav' }
+const files: Record<Course | AnomalyType, string> = {
+  wash: '/audio/normal.wav', rinse: '/audio/rinse.wav', spin: '/audio/spin.wav',
+  coin: '/audio/metal_samsung_plus24_50s.wav', impact: '/audio/unbalance_bosch_plus24_50s.wav',
+  rattle: '/audio/rattle_lg_plus24_50s.wav', squeak: '/audio/squeak_plus24_50s.wav',
+  water: '/audio/water_plus24_50s.wav',
+}
+const anomalyVolume = 0.75
 let context: SinkAudioContext | undefined
 let normalSource: AudioBufferSourceNode | undefined
 let anomalySource: AudioBufferSourceNode | undefined
 let anomalyGeneration = 0
+let normalGeneration = 0
 const bufferCache = new Map<string, Promise<AudioBuffer | null>>()
 
 function getContext(): SinkAudioContext { return context ??= new AudioContext() }
@@ -27,12 +36,13 @@ function loadBuffer(name: keyof typeof files) {
   }))
   return bufferCache.get(url)!
 }
-export async function startNormal() {
+export async function startNormal(course: Course = 'wash') {
+  const generation = normalGeneration
   try {
     const audio = await resumeContext()
-    void loadBuffer('coin'); void loadBuffer('bearing')
     if (normalSource) return
-    const buffer = await loadBuffer('normal'); if (!buffer || normalSource) return
+    const buffer = await loadBuffer(course)
+    if (!buffer || normalSource || generation !== normalGeneration) return
     const source = audio.createBufferSource()
     source.buffer = buffer; source.loop = true; source.connect(audio.destination)
     normalSource = source
@@ -40,17 +50,36 @@ export async function startNormal() {
     source.start()
   } catch (error) { console.warn('Could not start normal audio.', error) }
 }
-export async function playAnomaly(type: AnomalyType) {
+
+export function stopNormal() {
+  normalGeneration++
+  if (!normalSource) return
+  normalSource.onended = null
+  try { normalSource.stop() } catch { /* already stopped */ }
+  normalSource = undefined
+}
+
+export function stopAllAudio() {
+  stopNormal()
+  stopAnomaly()
+}
+export async function playAnomaly(type: AnomalyType, onEnded?: () => void) {
   stopAnomaly()
   const generation = anomalyGeneration
   try {
     const audio = await resumeContext(); const buffer = await loadBuffer(type)
-    if (!buffer || generation !== anomalyGeneration) return
+    if (generation !== anomalyGeneration) return
+    if (!buffer) { onEnded?.(); return }
     const source = audio.createBufferSource()
-    source.buffer = buffer; source.connect(audio.destination); anomalySource = source
-    source.onended = () => { if (anomalySource === source) anomalySource = undefined }
+    const gain = audio.createGain()
+    gain.gain.value = anomalyVolume
+    source.buffer = buffer
+    source.connect(gain)
+    gain.connect(audio.destination)
+    anomalySource = source
+    source.onended = () => { if (anomalySource === source) { anomalySource = undefined; onEnded?.() } }
     source.start()
-  } catch (error) { console.warn('Could not play anomaly audio.', error) }
+  } catch (error) { console.warn('Could not play anomaly audio.', error); if (generation === anomalyGeneration) onEnded?.() }
 }
 export function stopAnomaly() {
   anomalyGeneration++

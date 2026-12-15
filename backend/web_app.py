@@ -11,13 +11,15 @@ from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 from dotenv import load_dotenv
 
-from agent import (DISPLAY_ILLUSTRATIONS, TERMINAL_STATES, TOP_LOADER_ACTION_ILLUSTRATIONS,
+from agent import (DISPLAY_ILLUSTRATIONS, KEEP_CODE, TERMINAL_STATES,
                    WASHER_TYPE_CHOICES, WASHER_TYPES, SelfCareAgent)
 from case_store import JsonCaseStore, now
 from cli import DEFAULT_ARCHIVE, ROOT
 from manual_search import MANUAL_ALERTS, alerts_for, available_models
 from support_knowledge import TOP_LOADER_DISPLAY_CODES
 from reports import customer_report
+import customer_page
+import sound_consult
 import tech_report
 
 
@@ -31,10 +33,17 @@ CATEGORIES = {
     "refrigerator": "냉장고", "other": "기타 가전",
 }
 IDENTIFIER = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
-STATE_FIELDS = ("pending", "condition", "asked_model", "asked_code", "results_only", "no_displayed_code", "check_total")
-ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+STATE_FIELDS = ("pending", "condition", "asked_model", "asked_code", "results_only", "no_displayed_code",
+                "check_total", "suggested_codes")
+ASSETS = {"/": ("phone.html", "text/html"), "/chat": ("index.html", "text/html"),
+          "/support-videos.json": ("support-videos.json", "application/json"),
+          "/app.js": ("app.js", "text/javascript"),
           "/styles.css": ("styles.css", "text/css")}
 ASSETS["/guides/washer-model-label-official.jpg"] = ("guides/washer-model-label-official.jpg", "image/jpeg")
+for name in ("inlet-hose", "washer-load", "washer-controls", "washer-clean-tub",
+             "washer-frozen-hose", "washer-stopped", "washer-clear-space"):
+    photo_path = f"guides/{name}.jpg"
+    ASSETS[f"/{photo_path}"] = (photo_path, "image/jpeg")
 for photo in (*DISPLAY_ILLUSTRATIONS.values(), "drain-hose-down", "drain-hose-straight",
               "balance-laundry", "washer-door", "inlet-tap"):
     filename = f"guides/{photo}.png"
@@ -88,14 +97,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         return
 
-    def send_data(self, status, data, content_type):
+    def send_data(self, status, data, content_type, *, referrer_policy="no-referrer"):
         self.send_response(status)
         self.send_header("Content-Type", content_type if content_type.startswith(("image/", "audio/", "video/"))
                          else content_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Referrer-Policy", referrer_policy)
         self.end_headers()
         self.wfile.write(data)
 
@@ -111,15 +120,34 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(200, cases=[self.summary(case) for case in history])
         elif urlsplit(self.path).path in ASSETS:
             filename, media = ASSETS[urlsplit(self.path).path]
-            self.send_data(200, (ROOT / "frontend" / filename).read_bytes(), media)
+            policy = "strict-origin-when-cross-origin" if filename in {"index.html", "phone.html"} else "no-referrer"
+            self.send_data(200, (ROOT / "frontend" / filename).read_bytes(), media, referrer_policy=policy)
         elif self.path.startswith("/tech/"):
             self.send_technician_page()
         else:
+            page = re.fullmatch(r"/api/cases/([a-f0-9-]{36})/customer-page", self.path)
+            if page and IDENTIFIER.fullmatch(page[1]) and self.send_customer_page(page[1]):
+                return
             route = re.fullmatch(r"/api/cases/([a-f0-9-]{36})/media/([a-f0-9-]{36})", self.path)
             if route and all(IDENTIFIER.fullmatch(value) for value in route.groups()):
                 if self.send_case_media(*route.groups()):
                     return
             self.json_response(404, error="페이지를 찾을 수 없어요.")
+
+    def send_customer_page(self, case_id):
+        """고객 리포트 페이지 (customer_page.py). 상담을 만든 브라우저만, 상담이 끝난 뒤에만 연다.
+        소리 알림 상담(UC2)은 상담 중에도 열고, 소리 쉬운 말 리포트(sound_consult.customer_page)를 쓴다."""
+        case = self.server.store.load(case_id) if self.browser_id() else None
+        sound = bool(case and case.sound_alert and case.sound_alert.get("ctx"))
+        opened = {"resolved", "service_submitted", "service_declined"} | ({sound_consult.STATUS, "service_requested"} if sound else set())
+        if not case or case.browser_id != self.browser_id() or case.status not in opened:
+            return False
+        if sound:
+            page = sound_consult.customer_page(case, f"http://{self.headers.get('Host') or '127.0.0.1:8765'}")
+        else:
+            page = customer_page.render(customer_report(case, self.server.archive))
+        self.send_data(200, page.encode("utf-8"), "text/html")
+        return True
 
     def send_case_media(self, case_id, media_id):
         case = self.server.store.load(case_id) if self.browser_id() else None
@@ -150,13 +178,13 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_only() or not tech_report.available():
             self.json_response(404, error="페이지를 찾을 수 없어요.")
             return
-        clip = re.fullmatch(r"/tech/clips/([\w-]{1,80}\.mp3)", self.path)
+        clip = re.fullmatch(r"/tech/clips/([\w-]{1,80}\.(mp3|wav))", self.path)
         if clip:
             data = tech_report.clip_bytes(clip[1])
             if data is None:
                 self.json_response(404, error="녹음 클립을 찾을 수 없어요.")
             else:
-                self.send_data(200, data, "audio/mpeg")
+                self.send_data(200, data, "audio/mpeg" if clip[2] == "mp3" else "audio/wav")
             return
         if self.path == "/tech/kpi":
             self.send_data(200, tech_report.kpi_html(self.server.store.directory).encode("utf-8"), "text/html")
@@ -244,7 +272,7 @@ class Handler(BaseHTTPRequestHandler):
                 message = dict(original)
                 if message.get("illustration") == "washer-error-display":
                     message["illustration"] = DISPLAY_ILLUSTRATIONS.get(product)
-                elif product != "top_loader" and message.get("illustration") in TOP_LOADER_ACTION_ILLUSTRATIONS.values():
+                elif product != "top_loader" and message.get("illustration") == "washer-door":
                     message.pop("illustration")
                 history.append(message)
         self.respond_with_case(agent, None, history=history,
@@ -353,6 +381,18 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("사용 중인 세탁기 유형을 확인해 주세요.")
             self.start_case(model, category, device_id, device_name, guidance_mode=guidance_mode, washer_type=washer_type)
             return
+        if self.path == "/api/cases/sound":
+            # 소리 알림을 누르고 들어온 고객: 알림의 감지 내용으로 소리 알림 상담을 시작한다 (sound_consult.py).
+            if not self.browser_id():
+                raise ValueError("이 브라우저에서 상담을 시작할 수 없어요. 페이지를 새로 고쳐 주세요.")
+            alert_id = self.read_json().get("sound")
+            alert = sound_consult.fetch_alert(alert_id)
+            agent = SelfCareAgent(self.server.archive, web=True)
+            agent.case.browser_id = self.browser_id()
+            message = sound_consult.start(agent, alert_id, alert)
+            self.save_agent(agent)
+            self.respond_with_case(agent, message)
+            return
         match = re.fullmatch(r"/api/cases/([a-f0-9-]{36})/(message|report|edit-report|attachment|finish-media|schedule|open|recur)", self.path)
         case = self.server.store.load(match[1]) if match and IDENTIFIER.fullmatch(match[1]) else None
         if case is None or case.browser_id != self.browser_id():
@@ -374,7 +414,12 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("메시지를 1~3,000자로 입력해 주세요.")
             if case.status in TERMINAL_STATES:
                 raise ValueError("이 상담의 대화가 종료됐어요.")
-            message = agent.handle(text.strip())
+            if case.status == sound_consult.STATUS:
+                if len(text.strip()) > 300:
+                    raise ValueError("질문은 300자까지 입력할 수 있어요.")
+                message = sound_consult.handle(agent, text.strip())
+            else:
+                message = agent.handle(text.strip())
             self.save_agent(agent)
             self.respond_with_case(agent, message)
         elif match[2] == "report":
@@ -393,7 +438,8 @@ class Handler(BaseHTTPRequestHandler):
             message = None
             if (detail, fields) != (case.service_detail, case.report_details):
                 case.service_detail, case.report_details = detail, fields
-                if not case.service_request and case.status != "service_submitted":
+                # 소리 알림 상담은 증상을 고쳐도 매뉴얼 안내로 다시 시작하지 않고 기록만 바꾼다.
+                if not case.service_request and case.status != "service_submitted" and not case.sound_alert:
                     message = agent.reassess_report()
                 self.save_agent(agent)
             self.respond_with_case(agent, message)
@@ -428,6 +474,8 @@ class Handler(BaseHTTPRequestHandler):
             preferred = datetime.fromisoformat(f"{date}T{time}").replace(tzinfo=KST)
         except ValueError:
             raise ValueError("유효한 방문 날짜와 시간을 선택해 주세요.") from None
+        if not (9 * 60 <= preferred.hour * 60 + preferred.minute <= 18 * 60):
+            raise ValueError("방문 희망 시간은 오전 9시부터 오후 6시까지 선택해 주세요.")
         if preferred <= datetime.now(KST):
             raise ValueError("현재 시각 이후의 방문 일정을 선택해 주세요.")
         phone = payload.get("phone", "")
@@ -521,7 +569,9 @@ class Handler(BaseHTTPRequestHandler):
             "service_offered": ["네", "아니요"],
         }.get(case.status, [])
         if case.status == "collecting":
-            if case.category == "washer" and case.model:
+            if agent.suggested_codes:  # 처음 보는 코드와 비슷한 등록 코드 후보
+                choices = [*agent.suggested_codes, *([KEEP_CODE] if case.error_code else [])]
+            elif case.category == "washer" and case.model:
                 choices = [*alerts_for(agent.archive, case.model), "코드 없음", "코드 확인 어려움"]
             elif case.washer_type:
                 # These buttons record what the customer sees. Guidance is
@@ -533,6 +583,16 @@ class Handler(BaseHTTPRequestHandler):
                 extra["model_picker"] = case.category == "washer"
         elif case.status == "choosing_washer_type":
             choices = list(WASHER_TYPE_CHOICES.values())
+        elif case.status == sound_consult.STATUS:
+            choices = sound_consult.choices(case)
+        if case.sound_alert and case.sound_alert.get("ctx"):
+            extra["sound_alert"] = True
+            clip = case.sound_alert["ctx"].get("clip")
+            if clip:  # 감지된 소리 녹음 (as_agent/out/clips, 이 PC에서만 들림)
+                extra["sound_clip"] = "/tech/clips/" + clip.rsplit("/", 1)[-1]
+            if case.status in {sound_consult.STATUS, "service_requested"}:
+                # 소리 알림 상담은 예약 전에도 고객 리포트를 볼 수 있다 (UC2와 같음).
+                extra["customer_report"] = {"case_id": case.case_id, "status": case.status}
         if case.service_request:
             # The private callback number is available in the local handoff record only.
             extra["schedule"] = {key: value for key, value in case.service_request.items() if key != "callback_phone"}

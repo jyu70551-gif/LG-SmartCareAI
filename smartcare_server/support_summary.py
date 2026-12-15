@@ -5,7 +5,6 @@ from datetime import timedelta
 
 NAMES = {'coin_hits': '금속 충돌음', 'unbalance_knock': '쏠림 충격음', 'rattle_buzz': '덜덜 떨림음',
          'snag_squeal': '끽끽 마찰음', 'inlet_hiss': '급수 물소리', 'bearing_wear': '평소와 다른 회전음'}
-STAGES = {'unknown': '미확인', 'soak': '불림', 'inlet': '급수', 'wash': '세탁', 'spin': '탈수', 'ended': '종료'}
 EPISODE_GAP = .12
 
 def build_facts(session_id, events, windows, clips, checks, anomaly_summary=None):
@@ -59,7 +58,8 @@ def anomaly_facts(summary):
             'first_alarm_audio_s': (summary.get('alarms') or [{}])[0].get('start_sec'),
             'counted_windows': counts.get('이상 카운트', 0), 'noise_held_windows': counts.get('생활 소음 보류', 0),
             'size_only_windows': counts.get('크기만 변함', 0), 'judged_windows': summary.get('windows', 0) - counts.get('무음', 0),
-            'repeat_scope': 'last_3_washes', 'recorded_in_history': summary.get('recorded_in_history')}
+            'repeat_scope': 'last_3_completed_washes_per_device', 'recorded_in_history': summary.get('recorded_in_history'),
+            'completed': summary.get('completed'), 'history_scope': summary.get('history_scope', 'none')}
 
 def facts_hash(facts):
     return hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
@@ -70,9 +70,8 @@ def rule_summary(facts):
         return '상담 대상 소음이 아직 기록되지 않았습니다.'
     lines = []
     for group in facts['groups']:
-        stages = ', '.join(STAGES.get(s['stage'], s['stage']) for s in group['stages'])
         lines.append(f"{group['sound']}: 한 세탁 내 {group['repeat_count']}회, "
-                     f"음성 {group['first_audio_s']:.2f}–{group['last_audio_s']:.2f}초. 동작 단계: {stages}.")
+                     f"음성 {group['first_audio_s']:.2f}–{group['last_audio_s']:.2f}초.")
     if anomaly:
         lines.append(f"정상 범위 이탈 판정: {anomaly['level']} (판정 {anomaly['judged_windows']}조각 중 이상 카운트 "
                      f"{anomaly['counted_windows']}조각, 생활 소음 보류 {anomaly['noise_held_windows']}조각, 경보 {anomaly['alarm_count']}번).")

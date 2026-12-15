@@ -23,6 +23,8 @@
 
 ## 실행 (상담 → A/S 접수 → 기사 방문 전 리포트)
 
+방문 희망 시간은 한국 시간 오전 9시부터 오후 6시 정각까지 선택할 수 있습니다. 상담 앱과 소리 알림 상담 서버에서 모두 범위를 확인하며, 소리 알림 상담에는 기존의 1시간 이후·30일 이내 조건도 적용됩니다. 이는 희망 일정 요청이며 센터의 확정 예약은 아닙니다.
+
 이소은 님의 세탁기 자가조치 상담 웹앱(`backend/`, `frontend/`)에 연결되어 있습니다. 연결부는 세 곳입니다.
 - `backend/tech_report.py`: 상담을 이 에이전트의 입력 형식으로 바꿉니다.
 - `backend/web_app.py`: `/tech/` 경로를 추가합니다.
@@ -69,6 +71,19 @@ python demo.py                 # 시나리오 8개 → out/report_<시나리오>
 python demo.py bearing_noise   # 하나만
 python -m unittest test_agent  # 테스트
 cd ../backend && python -m unittest test_tech_report   # 상담 앱 연결부·방문 결과 테스트
+```
+
+## UC2 소리 감지 → 기사 리포트·챗봇 연결 (시안)
+
+`smartcare_server`(통합 전 조용민 님 `sound_alert`)의 세션 기록(`GET /api/sessions/{id}`)으로 같은 형식의 기사 리포트를 만들고(`sound_report.py`), 이벤트음이 없는 정상 범위 이탈 경보는 "평소와 다른 세탁기 소리"로, 서버 반복 판정은 "계속됨"으로 다루며, 알림을 누른 고객이 챗봇에 들어왔을 때의 상담 문맥과 추천 질문을 만듭니다(`sound_chat.py`). 같은 기기·같은 세탁의 ThinQ 더미 로그와 교차 확인해(`crosscheck.py`) 소리만 감지면 셀프 점검을, 소리와 ThinQ가 함께 이상이면 방문 예약을 먼저 제안합니다. 원인 후보·추천 질문은 시연용 가정값입니다. 교차 확인 기준값과 소리-ThinQ 대응표는 `data/uc2/crosscheck_rules.json`에 있고, 항목마다 근거(매뉴얼 에러코드 표 / 시연용 가정값)를 적었습니다. 자세한 내용은 `docs/geonwoong-lee/05_uc2_sound_report.md`.
+
+```powershell
+cd as_agent
+python crosscheck.py                 # 시나리오별 판정 (sound_only / corroborated ...)
+python sound_report.py               # out/report_uc2_<coin|bearing|unbalance|inlet|unbalance_once|anomaly_repeat>.html
+python sound_chat.py                 # out/chat_uc2_<시나리오>.html (알림 → 챗봇 첫 화면, 규칙 답변)
+python sound_chat.py --serve         # http://127.0.0.1:8770/uc2_index.html (OpenAI 답변·방문 예약 요청, 최상위 .env의 OPENAI_API_KEY)
+python -m unittest test_sound_report
 ```
 
 ## 세탁 단계 소리 분류기 (`sound_model.py`)

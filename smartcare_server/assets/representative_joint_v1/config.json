@@ -1,0 +1,111 @@
+{
+  "architecture": "joint-10s-representative-conv-v1",
+  "labels": [
+    "normal",
+    "inlet_hiss",
+    "unbalance_knock",
+    "rattle_buzz",
+    "coin_hits",
+    "snag_squeal",
+    "bearing_wear"
+  ],
+  "selected_epoch": 26,
+  "weights_sha256": "144f3894d3c93797f04c9df79c976788f6dbc317e0e92c2dde7dc721d5e1eed0",
+  "normalization_sha256": "bde8e3f9bd4821c0e1a0d166cd155f242e2f467d8c967615d72ef13e409054de",
+  "encoder_assets": {
+    "best.pt": "c1281b84287a52820ad46a5e84fffdb999c202c440a2da891e282e5e4960597b",
+    "norm.npz": "ce14be1a65fc1f6efcc8af9038ae4c845f5557749e97448f5f59bdb4210057b2",
+    "postproc.json": "31e3e28c2d569041f8c90a106e54ef8aa51fb5e7bbcb0171fa858e3da0193ea4"
+  },
+  "references": [
+    {
+      "id": "water",
+      "label": "inlet_hiss",
+      "source_sha256": "93285e4cef0231a8b9e257188f7cf78971133c088d3dac1e5066102578aa3baf",
+      "interval_s": [
+        0,
+        7.027
+      ],
+      "source_reused_across_splits": true,
+      "source_filename": "water_WM_noise3_watersupply.mp3"
+    },
+    {
+      "id": "unbalance_bosch",
+      "label": "unbalance_knock",
+      "source_sha256": "34a1929e3c75cb30215da1b8d018f6dd241dd21ca02656801f63db0c6aa5ff6d",
+      "interval_s": [
+        0,
+        3.0
+      ],
+      "source_reused_across_splits": true,
+      "source_filename": "unbalance_bosch_bosch_0623-0626_rms_matched.wav"
+    },
+    {
+      "id": "unbalance_beko",
+      "label": "unbalance_knock",
+      "source_sha256": "4c02fd9def9ed8a8925e1fbd646439372f756c0184474005934a5909732fed29",
+      "interval_s": [
+        0,
+        10.0
+      ],
+      "source_reused_across_splits": true,
+      "source_filename": "unbalance_beko_beko_0000-0010_rms_matched.wav"
+    },
+    {
+      "id": "lg_9",
+      "label": "rattle_buzz",
+      "source_sha256": "1cfb725ff60d8c1fd7f85bdc9c376a9192b1cf3edf213154a3428b8894601088",
+      "interval_s": [
+        0,
+        4.6498125
+      ],
+      "source_reused_across_splits": true,
+      "source_filename": "lg_9_WM_noise9_spinnoiseduldul.mp3"
+    },
+    {
+      "id": "metal_samsung",
+      "label": "coin_hits",
+      "source_sha256": "3c0c9d422f6e37c472aacd6c26c22ae9af5af3793a28c500794072adb5d73519",
+      "interval_s": [
+        2,
+        13
+      ],
+      "source_reused_across_splits": true,
+      "source_filename": "metal_samsung_samsung_running_metallic_noise_original.mp3"
+    },
+    {
+      "id": "squeak",
+      "label": "snag_squeal",
+      "source_sha256": "a9eb27ad2891d7eec418f2119a3f50d14909c6650e9614683487fba1d04f4898",
+      "interval_s": [
+        0,
+        4.0
+      ],
+      "source_reused_across_splits": true,
+      "source_filename": "squeak_lg_squeak_model_segment_04-08s.wav"
+    }
+  ],
+  "decision": {
+    "min_probability": 0.6,
+    "min_margin": 0.1,
+    "window_s": 10,
+    "representatives_per_window": 1,
+    "minimum_count": 3,
+    "horizon_windows": 5
+  },
+  "context": "Sound characteristics within 10s are shared features. External stage estimates are display-only in this joint branch; no duplicated hard phase gate.",
+  "exclusions": [
+    "Bosch metal",
+    "artificial coin positives",
+    "legacy squeak positives"
+  ],
+  "limitations": [
+    "Positive reference originals are reused across train/validation/test backgrounds; these are development results, not unseen-source generalization.",
+    "Bearing remains synthetic-only; rattle combines one LG example and older synthetic clips.",
+    "Exactly one foreground reference class is inserted per new training example; real simultaneous events are not exhaustively represented.",
+    "A single representative intentionally loses secondary sounds within the same 10s.",
+    "Normal backgrounds use old annotations rather than complete human absence labels.",
+    "Frozen encoder retains earlier training exposure. Confidence is not calibrated fault probability."
+  ],
+  "selection_status": "User selected on 2026-12-09; unresolved class errors remain documented."
+}

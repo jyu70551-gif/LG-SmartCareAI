@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f7">
   <title>SmartCare · 내 가전 상담</title>
-  <link rel="stylesheet" href="/styles.css?v=home-5">
-  <script src="/app.js?v=devices-4" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=home-6">
+  <script src="/app.js?v=devices-5" defer></script>
 </head>
 <body>
   <svg class="art-library" width="0" height="0" aria-hidden="true" focusable="false">
@@ -168,6 +168,9 @@
         <button type="button" id="reports-tab">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8l-5-5v5h5M9 12h6m-6 4h5"/></svg>리포트
         </button>
+        <button type="button" id="videos-tab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>자가조치 영상
+        </button>
       </nav>
     </section>
     <section id="device-panel" class="panel" hidden>
@@ -223,6 +226,13 @@
       <p id="reports-status" role="status"></p>
       <ul id="reports-list" class="record-list"></ul>
       <div id="reports-detail"></div>
+    </section>
+    <section id="videos-panel" class="panel" hidden>
+      <h2>LG 자가조치 영상</h2>
+      <p id="video-count" class="hint" role="status"></p>
+      <label for="video-search">제품·에러코드·증상</label>
+      <input id="video-search" type="search" placeholder="예: 드럼세탁기, OE, 동결">
+      <ul id="video-list" class="record-list"></ul>
     </section>
     <section id="chat-panel" class="panel" hidden>
       <h2 id="chat-title" tabindex="-1">AI 상담</h2>
@@ -300,11 +310,11 @@
       </section>
       <section id="schedule-panel" class="evidence" aria-labelledby="schedule-title" hidden>
         <h3 id="schedule-title">희망 방문 일정</h3>
-        <p>한국 시간 기준 · 방문 확정 전</p>
+        <p>한국 시간 기준 · 오전 9시~오후 6시 · 방문 확정 전</p>
         <form id="schedule-form">
           <div class="report-grid">
             <div><label for="visit-date">희망 날짜</label><input id="visit-date" type="date" required></div>
-            <div><label for="visit-time">희망 시간</label><input id="visit-time" type="time" required></div>
+            <div><label for="visit-time">희망 시간 (09:00~18:00)</label><input id="visit-time" type="time" min="09:00" max="18:00" required></div>
             <div><label for="callback-phone">연락처 (선택)</label>
               <input id="callback-phone" type="tel" maxlength="24" placeholder="010-0000-0000" autocomplete="tel">
 </div>

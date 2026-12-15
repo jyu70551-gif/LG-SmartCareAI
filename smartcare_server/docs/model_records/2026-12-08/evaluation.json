@@ -1,0 +1,961 @@
+{
+ "selected": "epoch4",
+ "models": {
+  "service": {
+   "val_0dB": {
+    "window_fa": 0.0661,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0312,
+     "unbalance_knock": 0.0025,
+     "rattle_buzz": 0.0056,
+     "coin_hits": 0.0081,
+     "snag_squeal": 0.0206,
+     "bearing_wear": 0.0019
+    },
+    "washes": 5,
+    "washes_notified_by_repeats": {
+     "1": 5,
+     "2": 5,
+     "3": 5,
+     "4": 5,
+     "5": 5
+    },
+    "notified_washes_k1": {
+     "170918_0816.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "180309 sheet1kg.mp3": [
+      "inlet_hiss"
+     ],
+     "190921_1003.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "6.25Thin coat2.85KG.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "ordinary clothes-sOjhQ5.mp3": [
+      "inlet_hiss",
+      "rattle_buzz",
+      "snag_squeal"
+     ]
+    }
+   },
+   "val_-6dB": {
+    "window_fa": 0.0324,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0168,
+     "unbalance_knock": 0.0006,
+     "rattle_buzz": 0.0012,
+     "coin_hits": 0.0037,
+     "snag_squeal": 0.01,
+     "bearing_wear": 0.0012
+    },
+    "washes": 5,
+    "washes_notified_by_repeats": {
+     "1": 5,
+     "2": 4,
+     "3": 3,
+     "4": 3,
+     "5": 2
+    },
+    "notified_washes_k1": {
+     "170918_0816.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "180309 sheet1kg.mp3": [
+      "inlet_hiss"
+     ],
+     "190921_1003.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "6.25Thin coat2.85KG.mp3": [
+      "inlet_hiss",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "ordinary clothes-sOjhQ5.mp3": [
+      "inlet_hiss",
+      "snag_squeal"
+     ]
+    }
+   },
+   "val_+6dB": {
+    "window_fa": 0.1022,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0455,
+     "unbalance_knock": 0.0075,
+     "rattle_buzz": 0.0118,
+     "coin_hits": 0.01,
+     "snag_squeal": 0.0324,
+     "bearing_wear": 0.0025
+    },
+    "washes": 5,
+    "washes_notified_by_repeats": {
+     "1": 5,
+     "2": 5,
+     "3": 5,
+     "4": 5,
+     "5": 5
+    },
+    "notified_washes_k1": {
+     "170918_0816.mp3": [
+      "inlet_hiss",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "180309 sheet1kg.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "190921_1003.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "6.25Thin coat2.85KG.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "ordinary clothes-sOjhQ5.mp3": [
+      "inlet_hiss",
+      "rattle_buzz",
+      "snag_squeal"
+     ]
+    }
+   },
+   "synth_val_recall_0dB": {
+    "inlet_hiss": 0.988,
+    "unbalance_knock": 0.951,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.99,
+    "snag_squeal": 0.922,
+    "bearing_wear": 1.0
+   },
+   "synth_val_negclip_fa_0dB": 0.0089,
+   "synth_val_recall_-6dB": {
+    "inlet_hiss": 0.988,
+    "unbalance_knock": 0.951,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.981,
+    "snag_squeal": 0.913,
+    "bearing_wear": 1.0
+   },
+   "synth_val_negclip_fa_-6dB": 0.0,
+   "synth_val_recall_+6dB": {
+    "inlet_hiss": 1.0,
+    "unbalance_knock": 0.963,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.99,
+    "snag_squeal": 0.93,
+    "bearing_wear": 1.0
+   },
+   "synth_val_negclip_fa_+6dB": 0.0207,
+   "test_0dB": {
+    "window_fa": 0.0692,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0281,
+     "unbalance_knock": 0.0022,
+     "rattle_buzz": 0.0031,
+     "coin_hits": 0.0065,
+     "snag_squeal": 0.0284,
+     "bearing_wear": 0.0019
+    },
+    "washes": 10,
+    "washes_notified_by_repeats": {
+     "1": 10,
+     "2": 10,
+     "3": 10,
+     "4": 10,
+     "5": 9
+    },
+    "notified_washes_k1": {
+     "170405_2040.mp3": [
+      "unbalance_knock",
+      "snag_squeal"
+     ],
+     "180304_underwear1.8kg.mp3": [
+      "unbalance_knock",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "180316towel quilt2.4KG.mp3": [
+      "inlet_hiss",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "190923_1936.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "191016_2011.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "191105_2043.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "6.14bed quilt cover2.3KG.mp3": [
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "6.27shirt2KG.mp3": [
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "7.6summer clothes2.55KG.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "ordinary clothes-75X37t.mp3": [
+      "inlet_hiss",
+      "rattle_buzz",
+      "snag_squeal"
+     ]
+    }
+   },
+   "test_-6dB": {
+    "window_fa": 0.0439,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0213,
+     "unbalance_knock": 0.0009,
+     "rattle_buzz": 0.0012,
+     "coin_hits": 0.004,
+     "snag_squeal": 0.0155,
+     "bearing_wear": 0.0012
+    },
+    "washes": 10,
+    "washes_notified_by_repeats": {
+     "1": 10,
+     "2": 9,
+     "3": 9,
+     "4": 7,
+     "5": 6
+    },
+    "notified_washes_k1": {
+     "170405_2040.mp3": [
+      "unbalance_knock",
+      "snag_squeal"
+     ],
+     "180304_underwear1.8kg.mp3": [
+      "inlet_hiss",
+      "coin_hits"
+     ],
+     "180316towel quilt2.4KG.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "190923_1936.mp3": [
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "191016_2011.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "rattle_buzz",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "191105_2043.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "6.14bed quilt cover2.3KG.mp3": [
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "6.27shirt2KG.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "7.6summer clothes2.55KG.mp3": [
+      "inlet_hiss",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "ordinary clothes-75X37t.mp3": [
+      "inlet_hiss"
+     ]
+    }
+   },
+   "test_+6dB": {
+    "window_fa": 0.111,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0362,
+     "unbalance_knock": 0.0087,
+     "rattle_buzz": 0.0059,
+     "coin_hits": 0.0102,
+     "snag_squeal": 0.0491,
+     "bearing_wear": 0.0037
+    },
+    "washes": 10,
+    "washes_notified_by_repeats": {
+     "1": 10,
+     "2": 10,
+     "3": 10,
+     "4": 10,
+     "5": 10
+    },
+    "notified_washes_k1": {
+     "170405_2040.mp3": [
+      "inlet_hiss",
+      "rattle_buzz",
+      "snag_squeal"
+     ],
+     "180304_underwear1.8kg.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "180316towel quilt2.4KG.mp3": [
+      "inlet_hiss",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "190923_1936.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "191016_2011.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "191105_2043.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "6.14bed quilt cover2.3KG.mp3": [
+      "unbalance_knock",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "6.27shirt2KG.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "7.6summer clothes2.55KG.mp3": [
+      "inlet_hiss",
+      "unbalance_knock",
+      "coin_hits",
+      "snag_squeal",
+      "bearing_wear"
+     ],
+     "ordinary clothes-75X37t.mp3": [
+      "inlet_hiss",
+      "rattle_buzz",
+      "coin_hits",
+      "snag_squeal"
+     ]
+    }
+   },
+   "synth_test_recall_0dB": {
+    "inlet_hiss": 0.993,
+    "unbalance_knock": 0.976,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.987,
+    "snag_squeal": 0.961,
+    "bearing_wear": 1.0
+   },
+   "synth_test_negclip_fa_0dB": 0.0213,
+   "synth_test_recall_-6dB": {
+    "inlet_hiss": 0.993,
+    "unbalance_knock": 0.968,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.987,
+    "snag_squeal": 0.961,
+    "bearing_wear": 1.0
+   },
+   "synth_test_negclip_fa_-6dB": 0.0116,
+   "synth_test_recall_+6dB": {
+    "inlet_hiss": 0.993,
+    "unbalance_knock": 0.968,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.987,
+    "snag_squeal": 0.961,
+    "bearing_wear": 1.0
+   },
+   "synth_test_negclip_fa_+6dB": 0.0522,
+   "fitted_policy": {
+    "rules": {
+     "inlet_hiss": {
+      "threshold": 0.999,
+      "min_frames": 1,
+      "repeats": 4
+     },
+     "unbalance_knock": {
+      "threshold": 0.97,
+      "min_frames": 5,
+      "repeats": 4
+     },
+     "rattle_buzz": {
+      "threshold": 0.998,
+      "min_frames": 10,
+      "repeats": 5
+     },
+     "coin_hits": {
+      "threshold": 0.998,
+      "min_frames": 1,
+      "repeats": 4
+     },
+     "snag_squeal": {
+      "threshold": 0.998,
+      "min_frames": 1,
+      "repeats": 4
+     },
+     "bearing_wear": {
+      "threshold": 0.7,
+      "min_frames": 25,
+      "repeats": 5
+     }
+    },
+    "test_washes_notified": {
+     "0": 2,
+     "-6": 1,
+     "+6": 2
+    },
+    "synthetic_test_recall": {
+     "inlet_hiss": {
+      "previous_threshold": 0.7,
+      "clip_recall": {
+       "0": 0.985,
+       "-6": 0.978,
+       "+6": 0.985
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 0.995,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "unbalance_knock": {
+      "previous_threshold": 0.7,
+      "clip_recall": {
+       "0": 0.935,
+       "-6": 0.927,
+       "+6": 0.944
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 0.955,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "rattle_buzz": {
+      "previous_threshold": 0.6,
+      "clip_recall": {
+       "0": 0.987,
+       "-6": 0.98,
+       "+6": 0.987
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 0.905,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "coin_hits": {
+      "previous_threshold": 0.7,
+      "clip_recall": {
+       "0": 0.954,
+       "-6": 0.947,
+       "+6": 0.961
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 0.975,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "snag_squeal": {
+      "previous_threshold": 0.7,
+      "clip_recall": {
+       "0": 0.901,
+       "-6": 0.89,
+       "+6": 0.906
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 0.903,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "bearing_wear": {
+      "previous_threshold": 0.4,
+      "clip_recall": {
+       "0": 1.0,
+       "-6": 1.0,
+       "+6": 1.0
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 1.0,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     }
+    }
+   }
+  },
+  "finetuned": {
+   "val_0dB": {
+    "window_fa": 0.0025,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0012,
+     "unbalance_knock": 0.0006,
+     "rattle_buzz": 0.0,
+     "coin_hits": 0.0,
+     "snag_squeal": 0.0,
+     "bearing_wear": 0.0006
+    },
+    "washes": 5,
+    "washes_notified_by_repeats": {
+     "1": 3,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
+    },
+    "notified_washes_k1": {
+     "180309 sheet1kg.mp3": [
+      "inlet_hiss"
+     ],
+     "190921_1003.mp3": [
+      "unbalance_knock",
+      "bearing_wear"
+     ],
+     "ordinary clothes-sOjhQ5.mp3": [
+      "inlet_hiss"
+     ]
+    }
+   },
+   "val_-6dB": {
+    "window_fa": 0.0,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0,
+     "unbalance_knock": 0.0,
+     "rattle_buzz": 0.0,
+     "coin_hits": 0.0,
+     "snag_squeal": 0.0,
+     "bearing_wear": 0.0
+    },
+    "washes": 5,
+    "washes_notified_by_repeats": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0
+    },
+    "notified_washes_k1": {}
+   },
+   "val_+6dB": {
+    "window_fa": 0.0087,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0019,
+     "unbalance_knock": 0.0025,
+     "rattle_buzz": 0.0006,
+     "coin_hits": 0.0025,
+     "snag_squeal": 0.0006,
+     "bearing_wear": 0.0006
+    },
+    "washes": 5,
+    "washes_notified_by_repeats": {
+     "1": 5,
+     "2": 3,
+     "3": 1,
+     "4": 0,
+     "5": 0
+    },
+    "notified_washes_k1": {
+     "170918_0816.mp3": [
+      "coin_hits"
+     ],
+     "180309 sheet1kg.mp3": [
+      "inlet_hiss"
+     ],
+     "190921_1003.mp3": [
+      "unbalance_knock",
+      "rattle_buzz",
+      "coin_hits",
+      "bearing_wear"
+     ],
+     "6.25Thin coat2.85KG.mp3": [
+      "unbalance_knock",
+      "snag_squeal"
+     ],
+     "ordinary clothes-sOjhQ5.mp3": [
+      "inlet_hiss"
+     ]
+    }
+   },
+   "synth_val_recall_0dB": {
+    "inlet_hiss": 0.988,
+    "unbalance_knock": 0.951,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.99,
+    "snag_squeal": 0.93,
+    "bearing_wear": 1.0
+   },
+   "synth_val_negclip_fa_0dB": 0.0,
+   "synth_val_recall_-6dB": {
+    "inlet_hiss": 0.988,
+    "unbalance_knock": 0.951,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.99,
+    "snag_squeal": 0.939,
+    "bearing_wear": 1.0
+   },
+   "synth_val_negclip_fa_-6dB": 0.0,
+   "synth_val_recall_+6dB": {
+    "inlet_hiss": 1.0,
+    "unbalance_knock": 0.951,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.99,
+    "snag_squeal": 0.93,
+    "bearing_wear": 1.0
+   },
+   "synth_val_negclip_fa_+6dB": 0.0,
+   "test_0dB": {
+    "window_fa": 0.0065,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0009,
+     "unbalance_knock": 0.0006,
+     "rattle_buzz": 0.0006,
+     "coin_hits": 0.0009,
+     "snag_squeal": 0.0037,
+     "bearing_wear": 0.0
+    },
+    "washes": 10,
+    "washes_notified_by_repeats": {
+     "1": 8,
+     "2": 3,
+     "3": 2,
+     "4": 1,
+     "5": 1
+    },
+    "notified_washes_k1": {
+     "170405_2040.mp3": [
+      "snag_squeal"
+     ],
+     "180304_underwear1.8kg.mp3": [
+      "snag_squeal"
+     ],
+     "180316towel quilt2.4KG.mp3": [
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "190923_1936.mp3": [
+      "unbalance_knock",
+      "rattle_buzz"
+     ],
+     "191016_2011.mp3": [
+      "unbalance_knock",
+      "rattle_buzz"
+     ],
+     "6.14bed quilt cover2.3KG.mp3": [
+      "snag_squeal"
+     ],
+     "7.6summer clothes2.55KG.mp3": [
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "ordinary clothes-75X37t.mp3": [
+      "inlet_hiss"
+     ]
+    }
+   },
+   "test_-6dB": {
+    "window_fa": 0.0022,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0,
+     "unbalance_knock": 0.0,
+     "rattle_buzz": 0.0,
+     "coin_hits": 0.0006,
+     "snag_squeal": 0.0019,
+     "bearing_wear": 0.0
+    },
+    "washes": 10,
+    "washes_notified_by_repeats": {
+     "1": 4,
+     "2": 1,
+     "3": 1,
+     "4": 1,
+     "5": 0
+    },
+    "notified_washes_k1": {
+     "170405_2040.mp3": [
+      "snag_squeal"
+     ],
+     "180304_underwear1.8kg.mp3": [
+      "snag_squeal"
+     ],
+     "180316towel quilt2.4KG.mp3": [
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "7.6summer clothes2.55KG.mp3": [
+      "coin_hits"
+     ]
+    }
+   },
+   "test_+6dB": {
+    "window_fa": 0.0087,
+    "window_fa_by_type": {
+     "inlet_hiss": 0.0009,
+     "unbalance_knock": 0.0009,
+     "rattle_buzz": 0.0009,
+     "coin_hits": 0.0022,
+     "snag_squeal": 0.004,
+     "bearing_wear": 0.0
+    },
+    "washes": 10,
+    "washes_notified_by_repeats": {
+     "1": 9,
+     "2": 5,
+     "3": 3,
+     "4": 2,
+     "5": 1
+    },
+    "notified_washes_k1": {
+     "170405_2040.mp3": [
+      "snag_squeal"
+     ],
+     "180304_underwear1.8kg.mp3": [
+      "snag_squeal"
+     ],
+     "180316towel quilt2.4KG.mp3": [
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "190923_1936.mp3": [
+      "unbalance_knock",
+      "rattle_buzz"
+     ],
+     "191016_2011.mp3": [
+      "unbalance_knock",
+      "rattle_buzz"
+     ],
+     "6.14bed quilt cover2.3KG.mp3": [
+      "snag_squeal"
+     ],
+     "6.27shirt2KG.mp3": [
+      "unbalance_knock"
+     ],
+     "7.6summer clothes2.55KG.mp3": [
+      "coin_hits",
+      "snag_squeal"
+     ],
+     "ordinary clothes-75X37t.mp3": [
+      "inlet_hiss",
+      "coin_hits"
+     ]
+    }
+   },
+   "synth_test_recall_0dB": {
+    "inlet_hiss": 1.0,
+    "unbalance_knock": 0.96,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.993,
+    "snag_squeal": 0.972,
+    "bearing_wear": 1.0
+   },
+   "synth_test_negclip_fa_0dB": 0.0232,
+   "synth_test_recall_-6dB": {
+    "inlet_hiss": 0.993,
+    "unbalance_knock": 0.96,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.993,
+    "snag_squeal": 0.967,
+    "bearing_wear": 1.0
+   },
+   "synth_test_negclip_fa_-6dB": 0.0193,
+   "synth_test_recall_+6dB": {
+    "inlet_hiss": 1.0,
+    "unbalance_knock": 0.96,
+    "rattle_buzz": 1.0,
+    "coin_hits": 0.993,
+    "snag_squeal": 0.978,
+    "bearing_wear": 1.0
+   },
+   "synth_test_negclip_fa_+6dB": 0.0251,
+   "fitted_policy": {
+    "rules": {
+     "inlet_hiss": {
+      "threshold": 0.8,
+      "min_frames": 100,
+      "repeats": 5
+     },
+     "unbalance_knock": {
+      "threshold": 0.7,
+      "min_frames": 5,
+      "repeats": 4
+     },
+     "rattle_buzz": {
+      "threshold": 0.8,
+      "min_frames": 1,
+      "repeats": 5
+     },
+     "coin_hits": {
+      "threshold": 0.8,
+      "min_frames": 3,
+      "repeats": 5
+     },
+     "snag_squeal": {
+      "threshold": 0.8,
+      "min_frames": 1,
+      "repeats": 4
+     },
+     "bearing_wear": {
+      "threshold": 0.5,
+      "min_frames": 3,
+      "repeats": 5
+     }
+    },
+    "test_washes_notified": {
+     "0": 1,
+     "-6": 1,
+     "+6": 1
+    },
+    "synthetic_test_recall": {
+     "inlet_hiss": {
+      "previous_threshold": 0.7,
+      "clip_recall": {
+       "0": 0.993,
+       "-6": 0.993,
+       "+6": 0.993
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 0.964,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "unbalance_knock": {
+      "previous_threshold": 0.7,
+      "clip_recall": {
+       "0": 0.96,
+       "-6": 0.952,
+       "+6": 0.96
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 0.979,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "rattle_buzz": {
+      "previous_threshold": 0.6,
+      "clip_recall": {
+       "0": 1.0,
+       "-6": 1.0,
+       "+6": 1.0
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 1.0,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "coin_hits": {
+      "previous_threshold": 0.7,
+      "clip_recall": {
+       "0": 0.993,
+       "-6": 0.993,
+       "+6": 0.993
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 0.968,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "snag_squeal": {
+      "previous_threshold": 0.7,
+      "clip_recall": {
+       "0": 0.967,
+       "-6": 0.961,
+       "+6": 0.972
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 0.986,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     },
+     "bearing_wear": {
+      "previous_threshold": 0.4,
+      "clip_recall": {
+       "0": 1.0,
+       "-6": 1.0,
+       "+6": 1.0
+      },
+      "wash_recall_M3_worst": 0.0,
+      "wash_recall_M5_worst": 1.0,
+      "wash_recall_M10_worst": 1.0,
+      "wash_recall_M20_worst": 1.0
+     }
+    }
+   }
+  }
+ },
+ "test_groups": {
+  "170405_2040.mp3": "C",
+  "180304_underwear1.8kg.mp3": "A",
+  "180316towel quilt2.4KG.mp3": "A",
+  "190923_1936.mp3": "C",
+  "191016_2011.mp3": "C",
+  "191105_2043.mp3": "C",
+  "6.14bed quilt cover2.3KG.mp3": "B",
+  "6.27shirt2KG.mp3": "B",
+  "7.6summer clothes2.55KG.mp3": "B",
+  "ordinary clothes-75X37t.mp3": "A"
+ }
+}

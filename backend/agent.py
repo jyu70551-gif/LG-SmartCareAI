@@ -6,9 +6,13 @@ from pymupdf import FileDataError
 
 from case_store import Case, now
 from guided_checks import GUIDES, TOPICS, checks_for, symptom_topic
-from manual_catalog import LABEL_CODES
-from manual_search import MANUALS, explain_alert, has_manual, reviewed_alert_steps, search_oe, source_location
-from support_knowledge import appliance_type, official_code_reference, official_support_steps
+from manual_catalog import ERROR_CODES, LABEL_CODES
+from manual_symptoms import symptom_steps, topic_of
+from manual_search import (MANUAL_ALERTS, MANUALS, display_code, explain_alert, has_manual, known_code,
+                           other_manual_alert, reviewed_alert_steps, search_oe, source_location)
+from support_knowledge import (TOP_LOADER_DISPLAY_CODES, appliance_type, official_code_reference,
+                               official_support_steps)
+from washer_guidance import GUIDANCE, basic_guidance
 
 
 MODEL_LABEL = "제품 라벨에서 ‘모델명’으로 표시된 값을 확인해 알려주시겠어요?"
@@ -32,7 +36,44 @@ TOP_LOADER_ACTION_ILLUSTRATIONS = {
     "reclose_door": "washer-door",
     "open_tap": "inlet-tap",
 }
+ACTION_ILLUSTRATIONS = {
+    "lower_hose": "drain-hose-down",
+    "straighten_hose": "drain-hose-straight",
+    "balance_load": "balance-laundry",
+    "spread_tangled_load": "balance-laundry",
+    "separate_bedding": "washer-load",
+    "reduce_load": "washer-load",
+    "close_door": "washer-stopped",
+    "reclose_door": "washer-stopped",
+    "open_tap": "inlet-tap",
+    "straighten_inlet": "inlet-hose",
+    "unlock_controls": "washer-controls",
+    "clean_tub": "washer-clean-tub",
+    "warm_drain_hose": "washer-frozen-hose",
+    "top_drain_position": "drain-hose-straight",
+    "top_fill_supply": "inlet-tap",
+    "top_fill_sensing": "washer-stopped",
+    "top_spin_load": "balance-laundry",
+    "top_spin_contact": "washer-clear-space",
+    "top_spin_net": "balance-laundry",
+    "front_drain_position": "drain-hose-straight",
+    "front_fill_tap": "inlet-tap",
+    "front_fill_hose": "inlet-hose",
+    "tower_spin_load": "balance-laundry",
+    "tower_spin_amount": "washer-load",
+    "tower_drain_hose": "drain-hose-straight",
+    "mini_drain_hose": "drain-hose-straight",
+    "mini_door_cooldown": "washer-stopped",
+}
 WASHER_TYPE_PROMPT = "모델명을 몰라도 괜찮아요. 사용 중인 세탁기 유형을 골라 주세요."
+# 모델명 대신 말한 제품 유형 (워시타워·워시콤보는 드럼보다 먼저 본다)
+WASHER_TYPE_WORDS = (
+    ("wash_tower", re.compile(r"워시\s*타워")),
+    ("mini_washer", re.compile(r"미니\s*(?:워시|세탁기)|꼬마\s*세탁기")),
+    ("front_loader", re.compile(r"드럼|트롬|앞으로\s*여는|앞문")),
+    ("top_loader", re.compile(r"통돌이|일반\s*세탁기|위로\s*여는|뚜껑\s*(?:있는|달린)")),
+)
+MODEL_UNKNOWN = re.compile(r"모르|몰라|모름|못\s*찾|안\s*보|확인.{0,4}(?:어려|힘들|못|안\s*돼)|없어요|지워져")
 VISIT_PROMPT = "기사님이 방문해서 제품을 점검하도록 신청할까요? ‘네’ 또는 ‘아니요’로 알려주세요."
 CODE_PROMPT = "세탁기 조작부의 디지털 표시창에 에러코드가 있나요? 없으면 ‘코드 없음’이라고 답해 주세요."
 OUTCOME_PROMPT = (
@@ -42,18 +83,51 @@ OUTCOME_PROMPT = (
 TERMINAL_STATES = {"resolved", "service_requested", "service_submitted", "service_declined"}
 MODEL_PATTERN = re.compile(r"(?<![A-Z0-9])[A-Z]{1,3}[0-9][A-Z0-9-]{3,}(?![A-Z0-9])", re.I | re.ASCII)
 CODE_PATTERN = re.compile(
-    r"(?<![A-Z0-9])(?:[A-Z]E|DL|CL|\[L|FF|PF|VS|US|TC[L]?|[A-Z]{1,2}[0-9]{1,2})(?![A-Z0-9])",
+    r"(?<![A-Z0-9])(?:[A-Z]E|[0-9]E|DL|CL|\[L|FF|PF|VS|US|TC[L]?|[A-Z]{1,2}[0-9]{1,2})(?![A-Z0-9])",
     re.I | re.ASCII,
 )
+# 표시창의 7세그먼트 글자를 옮겨 적을 때 자주 헷갈리는 짝 (숫자 → 영문)
+LOOKALIKE = str.maketrans({"0": "O", "1": "I", "5": "S", "Z": "2"})
+# 7세그먼트에서 모양이 비슷해 서로 잘못 읽기 쉬운 글자 묶음 (비슷한 코드 후보 순서에만 쓴다)
+SEGMENT_GROUPS = ("CGO0D", "EF", "I1L", "S5", "Z2", "B8", "UV", "T7", "HN", "PR")
+KEEP_CODE = "표시 그대로예요"
+SPACED_CODE = re.compile(r"(?<![A-Z0-9])([A-Z0-9])\s([A-Z0-9])(?:\s([A-Z0-9]))?(?![A-Z0-9])", re.I | re.ASCII)
+
+
+def code_distance(typed: str, known: str) -> tuple[int, int] | None:
+    """한 글자 바뀜·앞뒤 바뀜만 '비슷한 코드'로 본다. (모양 비슷함 우선, 순서) 또는 None."""
+    if len(typed) == len(known):
+        diff = [i for i, (a, b) in enumerate(zip(typed, known)) if a != b]
+        if len(diff) == 1:
+            a, b = typed[diff[0]], known[diff[0]]
+            return (0 if any(a in g and b in g for g in SEGMENT_GROUPS) else 2, diff[0])
+        if len(diff) == 2 and diff[1] == diff[0] + 1 and typed[diff[0]] == known[diff[1]] and typed[diff[1]] == known[diff[0]]:
+            return (1, 0)
+    return None
 HAZARD = re.compile(
     r"타는\s*냄새|탄\s*냄새|연기|불꽃|스파크|감전|누전|전기\s*작업|"
     r"배선|분해|누수|물(?:이|은)?\s*(?:새[요고는어면지]|샙|샌|샐|샜)|물이\s*새|화재|과열|탄내|타는\s*듯"
 )
-REPEAT = re.compile(r"다시\s*(?:알려|보여|말해|설명)|(?:이전|지난|직전|방금)\s*(?:안내|조치|단계)")
-NOT_DONE = re.compile(r"아직\s*안|안\s*(?:했|해봤|해\s*봤)|못\s*(?:했|해봤|해\s*봤)|시도\s*전")
-SKIPPED = re.compile(r"건너뛰|건너뛸|어려워|어렵|못\s*하겠|시도\s*불가")
-UNRESOLVED = re.compile(r"미해결|안\s*(?:돼|되|됐|해결)|해결\s*(?:안|되지)|여전히|그대로|실패|똑같")
-RESOLVED = re.compile(r"해결\s*(?:됐|되었|됨)|이제\s*(?:돼|되)|정상\s*(?:이에요|입니다|작동)|고쳐졌")
+REPEAT = re.compile(r"다시\s*(?:알려|보여|말해|설명)|(?:이전|지난|직전|방금)\s*(?:안내|조치|단계)|"
+                    r"어떻게\s*(?:하|해)|방법을?\s*(?:모르|알려)|무슨\s*(?:말|뜻)|뭘\s*(?:하|해)")
+NOT_DONE = re.compile(r"아직\s*안|안\s*(?:했|해봤|해\s*봤)|못\s*(?:했|해봤|해\s*봤)|시도\s*전|^아직(?:이요|요)?[.!~ ]*$|"
+                      r"이따|나중에")
+# 지금 해 보겠다는 말: 기록하지 않고 결과를 기다린다.
+LATER = re.compile(r"(?:해|확인해|봐|찾아)\s*볼게|해볼게|잠깐|잠시만|기다려")
+SKIPPED = re.compile(r"건너뛰|건너뛸|어려워|어렵|못\s*하겠|시도\s*불가|무서|겁나|위험해\s*보|자신\s*없")
+UNRESOLVED = re.compile(r"미해결|안\s*(?:돼|되|됐|해결|빠|들어|돌|켜|멈|열|꺼)|해결\s*(?:안|되지)|여전히|그대로|실패|똑같|"
+                        r"아직도|계속\s*(?:떠|나|그래|안)")
+# '여전히·그대로·똑같아요'는 해 본 뒤의 말이라 수행한 것으로 본다. ('해결 안 됐어요'만으로는 해 봤는지 다시 묻는다)
+AFTER_TRY = re.compile(r"여전히|그대로|똑같|아직도|계속\s*(?:떠|나|그래|안)")
+RESOLVED = re.compile(r"해결\s*(?:됐|되었|됨)|이제\s*(?:잘\s*)?(?:돼|되)|잘\s*(?:돼|되|작동)|정상\s*(?:이에요|입니다|작동|으로)|"
+                      r"고쳐졌|괜찮아졌|됐(?:어|어요|습니다|네요)?[.!~ ]*$|(?:빠지|들어오|돌아가|켜지)네|(?:빠|들어와|돌아가|켜)져요|"
+                      r"사라졌|안\s*(?:떠|나)요")
+# 점검 질문에 대한 짧은 대답 (아니요 → 해당 없음, 네 → 해당, 모름 → 확인 어려움)
+ANSWER_NO = re.compile(r"^(?:아뇨|아니|ㄴㄴ|노|nope|no)\b|^(?:아뇨|아니|ㄴㄴ)|아닌데|아니에요|아닙니다|안\s*그래|(?:없|않)(?:어요|습니다|아요)|"
+                       r"안\s*(?:되어|돼)\s*있", re.I)
+ANSWER_YES = re.compile(r"^(?:네|넵|넹|예|응|웅|어|ㅇㅇ|ㅇㅋ|yes|맞|그래|그렇)|맞아|맞습니다|그래요|그런\s*것\s*같|것\s*같아요|"
+                        r"있어요|있습니다|있네|돼\s*있|되어\s*있|아마", re.I)
+UNSURE = re.compile(r"모르|몰라|확인\s*(?:못|안|이\s*안|하기\s*어려)|어디\s*(?:있|에)|뭐(?:예요|에요|죠|지)|뭔(?:가요|지)|무슨")
 TRIED = re.compile(r"해\s*봤|했어|했습|했는데|해\s*보았|시도했|수행했|조치했")
 
 # Match only reviewed customer-facing instructions in the retrieved OE row.
@@ -74,8 +148,12 @@ SYMPTOM_MANUAL_SECTIONS = (
     ("IE", re.compile(r"급수.{0,12}(?:안\s*돼|안\s*되|멈|못)|물이\s*(?:안\s*들어|들어오지)")),
     ("DE", re.compile(r"(?:문|뚜껑).{0,10}(?:안\s*닫|닫히지)")),
     ("DOOR_LOCKED", re.compile(r"(?:문|도어|서랍|뚜껑).{0,10}(?:안\s*열|열리지)")),
-    ("UE", re.compile(r"세탁물.{0,12}(?:한쪽.{0,8}치우|뭉쳤|뭉쳐)")),
+    ("UE", re.compile(r"세탁물.{0,12}(?:한쪽.{0,8}치우|뭉쳤|뭉쳐)|"
+                       # '탈수가 안 돼요'처럼 탈수 자체가 안 될 때만 (‘탈수 중 배수가 멈췄어요’는 배수 증상)
+                       r"탈수(?:가|는|이)?\s*(?:안\s*(?:돼|되|됨)|되지\s*않|못\s*해|잘\s*안)")),
+    ("CL", re.compile(r"잠금\s*표시|자물쇠\s*표시|버튼.{0,8}잠(?:금|겨)|잠금.{0,8}버튼|버튼\s*잠금")),
 )
+SPIN_NOISE = re.compile(r"탈수.{0,20}(?:소음|쿵|덜덜|부딪|진동)|(?:소음|쿵|덜덜|부딪|진동).{0,20}탈수")
 
 
 def observed_hose_conditions(text: str) -> set[str]:
@@ -123,6 +201,7 @@ class SelfCareAgent:
         self.results_only = False
         self.no_displayed_code = False
         self.check_total = 0
+        self.suggested_codes = []
         self.web = web
 
     def start(self) -> str:
@@ -162,8 +241,11 @@ class SelfCareAgent:
             elif self.case.status == "awaiting_action_result" and self.case.actions:
                 action = self.case.actions[-1]
                 # Attach a photo only to the actual instruction, not to later result prompts.
-                if action["instruction"] in message and self.image_washer_type() == "top_loader":
-                    illustration = TOP_LOADER_ACTION_ILLUSTRATIONS.get(action["action_id"])
+                if action["instruction"] in message:
+                    action_id = action["action_id"]
+                    illustration = ACTION_ILLUSTRATIONS.get(action_id)
+                    if self.image_washer_type() == "top_loader":
+                        illustration = TOP_LOADER_ACTION_ILLUSTRATIONS.get(action_id, illustration)
             if illustration:
                 self.case.messages[-1]["illustration"] = illustration
         return message
@@ -188,6 +270,13 @@ class SelfCareAgent:
         if self.case.status in TERMINAL_STATES:
             return self.reply("이 상담은 종료되었습니다.")
         if self.case.status == "collecting_report":
+            if (self.web and not self.case.actions and not self.case.service_reason
+                    and self.can_guide(text) and not HAZARD.search(text)):
+                # 양식 대신 채팅으로 증상을 말해도, 점검할 수 있는 증상이면 바로 안내한다.
+                self.case.symptoms.append(text)
+                guided = self.symptom_guidance(self.told_symptoms())
+                if guided:
+                    return self.reply("말씀하신 증상으로 먼저 확인할게요.\n" + guided)
             return self.reply("아래 양식에 상세 증상을 기록해 주세요.")
         if self.case.status == "choosing_washer_type":
             for kind, name in WASHER_TYPE_CHOICES.items():
@@ -234,28 +323,69 @@ class SelfCareAgent:
         models = {model.upper() for model in MODEL_PATTERN.findall(text)}
         if case.device_id and models - {case.model}:
             return "현재 상담은 선택한 기기로 진행 중이에요. 다른 기기라면 새 상담에서 선택해 주세요."
+        only_model = only_type = False  # 모델명·제품 유형만 답한 입력은 코드나 증상으로 기록하지 않는다
+        if not models and self.web and not case.model and not self.asked_code:
+            # 'TR14 WK1', 'T R 1 4 W K 1'처럼 띄어 쓴 모델명은 붙여서 본다 (영문·숫자만 있는 입력일 때만).
+            joined = re.sub(r"\s+", "", text).upper()
+            if re.fullmatch(r"[A-Z0-9 ]{4,40}", text.strip(), re.I | re.ASCII) and MODEL_PATTERN.fullmatch(joined):
+                models, only_model = {joined}, True
         if len(models) == 1:
             case.model = models.pop()
         elif self.web and not case.model and not self.asked_code and re.fullmatch(r"[A-Z0-9.-]{2,40}", text, re.I | re.ASCII):
             case.model = text.upper()
-        codes = {code.upper() for code in CODE_PATTERN.findall(text)}
+        if self.web and case.model and not case.device_id and not has_manual(self.archive, case.model):
+            # 'F21WDU-AA', 'F21WDU.AKOR'처럼 뒤에 붙은 세부 표기는 떼고 등록된 매뉴얼 모델로 본다.
+            base = re.split(r"[-.]", case.model, maxsplit=1)[0]
+            if base != case.model and has_manual(self.archive, base):
+                case.model = base
+        if self.web and not case.model and not case.washer_type and case.category == "washer":
+            kind = next((kind for kind, pattern in WASHER_TYPE_WORDS if pattern.search(text)), None)
+            if kind:
+                # '통돌이요', '트롬 세탁기' → 모델명 없이 제품 유형으로 진행한다.
+                case.washer_type = kind
+                only_type = not self.can_guide(text)
+            elif MODEL_UNKNOWN.search(text) and not MODEL_PATTERN.search(text):
+                case.status = "choosing_washer_type"
+                return WASHER_TYPE_PROMPT
+        offered, self.suggested_codes = bool(self.suggested_codes), []
+        # 비슷한 코드 후보를 보고도 처음 입력한 코드가 맞다고 한 경우: 그 코드로 계속 진행한다.
+        keep = offered and text == KEEP_CODE
+        codes = set() if keep or only_model else {code.upper() for code in CODE_PATTERN.findall(text)}
+        if not codes and self.web and self.asked_code:
+            # 'u e'처럼 글자 사이를 띄어 쓴 코드: 붙였을 때 알려진 코드일 때만 받아들인다.
+            spaced = {"".join(group).upper() for group in SPACED_CODE.findall(text)}
+            codes = {code for code in spaced if self.code_known(code)}
         if self.web and self.asked_code and text in LABEL_CODES:
             codes = {LABEL_CODES[text]}
+        if (len(codes) > 1 and self.web and not offered and not case.error_code
+                and (self.asked_code or case.model or case.washer_type)):
+            # 'dE랑 UE 번갈아 떠요': 한 번에 하나씩 안내하므로 지금 보이는 코드를 고르게 한다 (나머지는 증상 기록에 남는다).
+            case.symptoms.append(text)
+            self.suggested_codes = [display_code("CL" if code.upper() == "[L" else code.upper())
+                                    for code in dict.fromkeys(CODE_PATTERN.findall(text))][:4]
+            return ("코드가 여러 개 보이는군요. 말씀하신 내용은 기록해 둘게요.\n"
+                    "한 번에 하나씩 확인할게요. 지금 표시창에 보이는 코드(또는 가장 자주 보이는 코드)를 골라 주세요.")
         if len(codes) == 1:
             detected = codes.pop()
             case.error_code = "CL" if detected == "[L" else detected
             case.display_label = text if self.web and text in LABEL_CODES and re.search(r"[가-힣]", text) else None
             case.display_code_status = "reported"
-        elif self.web and self.asked_code and re.fullmatch(r"[A-Z0-9-]{2,12}", text, re.I | re.ASCII):
+        elif not keep and self.web and self.asked_code and re.fullmatch(r"[A-Z0-9-]{2,12}", text, re.I | re.ASCII):
             case.error_code = text.upper()
             case.display_label = None
             case.display_code_status = "reported"
+        read_as = None
+        if self.web and case.error_code and not self.code_known(case.error_code):
+            alternative = case.error_code.translate(LOOKALIKE)
+            if alternative != case.error_code and self.code_known(alternative):
+                read_as = f"‘{case.error_code}’는 표시창의 ‘{display_code(alternative)}’로 보고 안내할게요. 다르면 다시 알려 주세요."
+                case.error_code = alternative
         if re.search(r"코드\s*(?:는\s*)?(?:없|안\s*보)", text) or text == "코드 확인 어려움":
             self.no_displayed_code = True
             case.error_code = None
             case.display_label = None
             case.display_code_status = "unconfirmed" if text == "코드 확인 어려움" else "not_displayed"
-        symptom = MODEL_PATTERN.sub("", text).strip()
+        symptom = "" if keep or only_model or only_type else MODEL_PATTERN.sub("", text).strip()
         if symptom and not re.fullmatch(r"(?:모델(?:명)?\s*(?:은|이)?\s*)?(?:이에요|예요|입니다)?[.! ]*", symptom):
             case.symptoms.append(text)
         if not case.model and not case.washer_type:
@@ -281,6 +411,12 @@ class SelfCareAgent:
             return "이 제품 유형의 자가조치 매뉴얼은 아직 등록되지 않았어요. 서비스센터가 확인할 증상을 기록해 주세요."
         if self.web and (self.no_displayed_code or (self.asked_code and case.error_code is None)):
             case.display_code_status = case.display_code_status or "unconfirmed"
+            told = self.told_symptoms()
+            if told and self.can_guide(told) and not HAZARD.search(told):
+                # '물이 안 빠져요'처럼 이미 증상을 말했으면 다시 적게 하지 않고 바로 해당 점검으로 이어간다.
+                guided = self.symptom_guidance(told)
+                if guided:
+                    return "말씀하신 증상으로 먼저 확인할게요. 표시창 코드는 없는 것으로 기록했어요.\n" + guided
             case.status = "collecting_report"
             return (
                 "에러코드 없이 증상을 판단할게요. 문제가 나타난 상황을 적어주시면 "
@@ -288,16 +424,50 @@ class SelfCareAgent:
             )
         if self.web and case.error_code is None and not self.asked_code:
             self.asked_code = True
+            told = self.told_symptoms()
+            if told and self.can_guide(told):
+                # 모델명과 함께 증상을 말했으면 증상을 받아 두었다고 알리고 코드만 묻는다 ('코드 없음'이면 바로 그 증상으로 점검).
+                return "말씀하신 증상은 기록해 두었어요. " + CODE_PROMPT
             return CODE_PROMPT
-        if self.web and case.model and not has_manual(self.archive, case.model):
-            case.status = "collecting_report"
-            return f"{case.model} 모델의 매뉴얼은 아직 등록되지 않았어요. 서비스센터가 확인할 증상을 기록해 주세요."
+        explanation = None
+        guidance = None
         if self.web and case.error_code:
             explanation = explain_alert(case.model, case.error_code, self.archive) if case.model else None
+            guidance = basic_guidance(case.error_code)
+            if guidance:
+                label, meaning, _, service = guidance
+                heading = f"{label} · {meaning}"
+                if not explanation:
+                    explanation = heading
+                    if case.model:
+                        explanation += "\n이 모델의 매뉴얼에서는 이 표시를 확인하지 못했어요."
+                elif case.model not in MANUALS or service:
+                    explanation = f"{heading}\n{explanation.partition(' · ')[2]}"
+            if not explanation:
+                explanation = self.other_manual_explanation(case.error_code)
+            if not explanation and not offered:
+                similar = self.similar_codes(case.error_code)
+                if similar:  # 상태는 'collecting' 그대로: 후보 버튼을 누르거나 다시 입력하면 그 코드로 안내한다.
+                    self.suggested_codes = similar
+                    listed = ", ".join(f"‘{code}’" for code in similar)
+                    question = f"혹시 {listed}인가요?" if len(similar) == 1 else f"혹시 {listed} 중 하나인가요?"
+                    return (f"‘{display_code(case.error_code)}’ 코드는 등록된 안내에서 찾지 못했어요. "
+                            f"표시창에서 비슷하게 보이는 다른 코드일 수 있어요.\n{question} "
+                            f"맞는 코드를 누르거나, 표시가 정확하면 ‘{KEEP_CODE}’를 눌러 주세요.")
+            if explanation and read_as:
+                explanation = f"{read_as}\n{explanation}"
+        if (self.web and case.model and not has_manual(self.archive, case.model)
+                and not (guidance and case.guidance_mode == "hybrid")):
+            case.status = "collecting_report"
+            prompt = f"{case.model} 모델의 매뉴얼은 아직 등록되지 않았어요. 서비스센터가 확인할 증상을 기록해 주세요."
+            return f"{explanation}\n\n{prompt}" if explanation else prompt
+        if self.web and case.error_code:
             if explanation is None:
                 explanation = (f"{case.error_code} · 이 모델의 매뉴얼에서 코드의 의미를 확인하지 못했어요."
-                               if case.model else f"표시된 코드 {case.error_code}를 기록했어요. 선택한 세탁기 유형의 공식 안내를 확인할게요.")
-            return explanation + "\n" + self.manual_guidance(" ".join(case.symptoms))
+                               if case.model else f"{case.error_code} · 등록된 안내에서 뜻을 확인하지 못했어요. 표시가 정확한지 확인해 주세요.")
+                explanation += ("\n숫자 0과 영문 O, 1과 I처럼 표시창에서 헷갈리기 쉬운 글자인지 한 번 더 봐 주세요. "
+                                "코드가 계속 보이면 전원을 끄기 전에 표시창 사진을 남겨 두면 점검에 도움이 돼요.")
+            return explanation + "\n\n" + self.manual_guidance(" ".join(case.symptoms))
         if case.model not in MANUALS:
             return self.offer_service("unregistered_model", f"{case.model} 모델의 매뉴얼은 아직 등록되지 않았어요.")
 
@@ -326,18 +496,27 @@ class SelfCareAgent:
     def check_condition(self, text: str) -> str:
         action = self.condition
         answer = text.strip(" .!?")
-        if SKIPPED.search(text) or re.search(r"모르|몰라|확인\s*(?:못|안)", text):
+        if LATER.search(text) and not (ANSWER_YES.search(text) or ANSWER_NO.search(text)):
+            return "네, 확인해 보시고 알려 주세요. " + action["condition"]
+        if SKIPPED.search(text) or UNSURE.search(text):
             self.record_check(action, "unconfirmed", text)
             if self.web and self.pending:
                 return "확인하기 어려운 항목은 넘기고 다음 항목을 확인할게요.\n" + self.next_action()
             return self.request_report_or_service("condition_unconfirmed", "매뉴얼의 점검 조건을 확인하기 어려워요.")
         hose_pattern = HOSE_SYMPTOMS.get(action["action_id"])
-        if answer in {"아니", "아니요"} or (hose_pattern and re.search(r"없|안\s*(?:올|꺾|접)|않", text)):
+        if answer in {"아니", "아니요"} or (hose_pattern and re.search(r"없|안\s*(?:올|꺾|접)|않", text)) or ANSWER_NO.search(text):
             self.record_check(action, "not_applicable", text)
             return self.next_action()
-        if answer in {"네", "예", "응", "웅", "맞아요"} or (hose_pattern and hose_pattern.search(text)):
+        if (answer in {"네", "예", "응", "웅", "맞아요"} or (hose_pattern and hose_pattern.search(text))
+                or (ANSWER_YES.search(text) and not RESOLVED.search(text))):
             self.record_check(action, "confirmed", text)
             return self.offer_action(action)
+        if RESOLVED.search(text) and not UNRESOLVED.search(text):
+            # 점검 질문 중에 이미 해결됐다고 하면 같은 질문을 되풀이하지 않고 해결로 마친다.
+            self.record_check(action, "resolved_before_check", text)
+            self.condition = None
+            self.case.status = "resolved"
+            return "문제가 해결된 것으로 기록했어요. 상담을 마칠게요."
         return action["condition"] + " ‘네’, ‘아니요’, ‘확인 어려워요’ 중 하나로 알려주세요."
 
     def record_check(self, action: dict, result: str, response: str) -> None:
@@ -358,13 +537,18 @@ class SelfCareAgent:
         if self.results_only and short_answer in {"네", "예", "응", "웅", "아니", "아니요"}:
             result = "unresolved" if short_answer.startswith("아니") else "resolved"
             performed = True
+        elif REPEAT.search(text):
+            return self.describe(action, repeat=True)
         elif SKIPPED.search(text):
             result, performed = "skipped", False
+        elif LATER.search(text) and not (UNRESOLVED.search(text) or RESOLVED.search(text)):
+            return "네, 해 보시고 결과를 알려 주세요. ‘해결됐어요’ 또는 ‘해봤지만 안 돼요’라고 답해 주시면 돼요."
         elif NOT_DONE.search(text):
             action.update(performed=False, result="not_attempted", customer_response=text, responded_at=now())
             self.results_only = False
             return "아직 수행하지 않은 것으로 기록했어요. " + OUTCOME_PROMPT
-        elif UNRESOLVED.search(text) and not TRIED.search(text) and action["performed"] is not True:
+        elif (UNRESOLVED.search(text) and not TRIED.search(text) and not AFTER_TRY.search(text)
+              and action["performed"] is not True):
             self.results_only = False
             return "현재 안내한 조치를 직접 해보셨나요? ‘네’ 또는 ‘아니요’로 알려주세요."
         elif UNRESOLVED.search(text):
@@ -372,7 +556,7 @@ class SelfCareAgent:
         elif RESOLVED.search(text):
             result = "resolved"
             performed = True if TRIED.search(text) else action["performed"]
-        elif TRIED.search(text) or short_answer in {"네", "예", "응", "웅"}:
+        elif TRIED.search(text) or short_answer in {"네", "예", "응", "웅", "ㅇㅇ", "넵", "넹"}:
             if self.results_only:
                 return "문제가 해결됐다면 ‘해결됐어요’, 계속되면 ‘해봤지만 안 돼요’라고 알려주세요."
             action.update(performed=True, customer_response=text, responded_at=now())
@@ -482,13 +666,64 @@ class SelfCareAgent:
             step = self.case.actions[-1]
         else:
             return None
-        if not step:
+        if not step or "condition" not in step:
+            # 확인 질문이 없는 조치(main의 '세탁기 공통 점검' 등)는 카드 대신 일반 답변으로 보여준다.
             return None
         remaining = len(self.pending)
         total = max(self.check_total, remaining + 1)
         return {"title": step.get("title", "제품 상태 확인"), "question": step["condition"],
                 "instruction": step["instruction"], "source": step["source"],
                 "supplement": step.get("supplement"), "index": total - remaining, "total": total}
+
+    def code_known(self, code: str) -> bool:
+        return bool(basic_guidance(code)) or code in LABEL_CODES.values() or known_code(self.archive, code)
+
+    def symptom_guidance(self, told: str) -> str | None:
+        """증상만으로 안내할 점검이 있으면 그 안내, 없으면 None (상태를 되돌려 기존처럼 증상 기록을 받는다)."""
+        answer = self.manual_guidance(told)
+        if self.case.status in {"checking_condition", "awaiting_action_result"}:
+            return answer
+        self.pending, self.case.service_reason = [], None
+        self.case.status = "collecting_report"
+        return None
+
+    def told_symptoms(self) -> str:
+        """채팅으로 말한 증상 (코드 버튼 문구는 뺀다)."""
+        buttons = {"코드 없음", "코드 확인 어려움", "모델명 확인 어려움", KEEP_CODE}
+        return " ".join(text for text in self.case.symptoms if text not in buttons)
+
+    def can_guide(self, text: str) -> bool:
+        """증상만으로 점검을 시작할 수 있는지: 표시 코드에 해당하는 증상이거나 사용설명서 증상 표의 주제."""
+        return bool(self.symptom_section(text) or topic_of(text))
+
+    @staticmethod
+    def symptom_section(text: str) -> str | None:
+        matches = [section for section, pattern in SYMPTOM_MANUAL_SECTIONS if pattern.search(text)]
+        if len(matches) == 1:
+            return matches[0]
+        return "SPIN_NOISE" if not matches and SPIN_NOISE.search(text) else None
+
+    def similar_codes(self, code: str, limit: int = 4) -> list[str]:
+        """처음 보는 코드와 한 글자만 다르거나 앞뒤가 바뀐 등록 코드 (모양이 비슷한 글자, 내 제품 유형 버튼 우선)."""
+        buttons = {item.upper() for item in (TOP_LOADER_DISPLAY_CODES if self.case.washer_type == "top_loader" else MANUAL_ALERTS)}
+        ranked = []
+        for known in sorted(set(GUIDANCE) | ERROR_CODES):
+            distance = code_distance(code, known)
+            if distance and self.code_known(known):
+                ranked.append(((distance[0], known not in buttons, distance[1], known), display_code(known)))
+        return [shown for _, shown in sorted(ranked)[:limit]]
+
+    def other_manual_explanation(self, code: str) -> str | None:
+        """내 모델 안내에 없는 표시를 다른 LG 세탁기 사용설명서에서 찾아 원문 그대로 보여준다."""
+        found = other_manual_alert(self.archive, code, self.case.washer_type, exclude=self.case.model)
+        if not found:
+            return None
+        model, document, location, excerpt = found
+        reference = f"PDF {location}쪽" if isinstance(location, int) else f"HTML 도움말 {location}"
+        lead = "이 모델의 매뉴얼에서는 이 표시를 찾지 못했어요. " if self.case.model else ""
+        return (f"{display_code(code)} · {lead}다른 LG 세탁기 사용설명서({model})에는 이렇게 적혀 있어요.\n"
+                f"“{excerpt}” ({document} {reference})\n"
+                "모델마다 뜻이 다를 수 있어요. 같은 표시가 계속되면 서비스센터에서 확인해 주세요.")
 
     def manual_guidance(self, detail: str) -> str:
         self.pending = []
@@ -514,10 +749,11 @@ class SelfCareAgent:
                 self.archive, self.case.model, section or ("OE" if observed else None), detail,
                 washer_type=self.image_washer_type(),
             )
-            if not support and not self.pending:
-                support = checks_for(self.image_washer_type(), section or ("OE" if observed else None))
-                if support:
-                    match = "reviewed"
+            # 매뉴얼 묶음 없이도 쓰는 검토 요약이 양쪽에 있다: main의 REVIEWED_ARTICLES(1단계)와 guided_checks(단계별).
+            # 같은 주제면 제목·단계가 있는 guided_checks를 쓰고, 그 주제가 없을 때만 main의 검토 규칙을 쓴다.
+            guided = [] if self.pending else checks_for(self.image_washer_type(), section or ("OE" if observed else None))
+            if guided and all(item["source"].get("knowledge_version") == "reviewed" for item in support):
+                support, match = guided, "reviewed"
             self.case.guidance_match = match
             for extra in support:
                 if extra["action_id"] in {"top_drain_position", "front_drain_position"}:
@@ -528,12 +764,42 @@ class SelfCareAgent:
                 self.pending.append(extra)
             if support:
                 self.check_total = len(self.pending)
-                mode = "OpenAI 매칭" if match == "openai" else "로컬 매칭"
-                return f"LG전자 공식 지원 자료에서 관련 항목을 찾았어요. ({mode})\n" + self.next_action()
+                return self.next_action()
+        if (not self.pending and not code and section not in GUIDANCE
+                and self.web and self.case.category == "washer"):
+            # 코드 없는 증상: 사용설명서 '고장 신고 전 확인하기' 증상 표의 같은 주제 행을 원문 그대로 점검한다.
+            topic = topic_of(detail)
+            steps, shown = (symptom_steps(self.archive, topic, self.case.model, self.case.washer_type, detail=detail)
+                             if topic else ([], None))
+            if steps:
+                self.pending = steps
+                self.check_total = len(self.pending)
+                if shown == self.case.model:
+                    note = ""
+                elif self.case.model:
+                    note = (f" {self.case.model} 사용설명서에는 이 증상이 없어 같은 제품 유형의 {shown} 사용설명서 기준이에요. "
+                            "모델마다 조금 다를 수 있어요.")
+                else:
+                    note = f" 모델을 몰라 같은 제품 유형의 {shown} 사용설명서 기준이에요. 모델마다 조금 다를 수 있어요."
+                return f"사용설명서의 ‘고장 신고 전 확인하기’ 표에서 같은 증상을 찾았어요.{note}\n" + self.next_action()
         if self.pending:
             self.check_total = len(self.pending)
             return "매뉴얼에 나온 점검 항목을 하나씩 확인할게요.\n" + self.next_action()
         guidance = "적용할 수 있는 자가조치 근거를 찾지 못했어요."
+        # 코드가 없어도 증상이 한 가지 표시(OE·IE·dE·UE)에 해당하면 그 공통 점검을 쓴다.
+        basic_key = code or (section if section in GUIDANCE else None)
+        if self.web and self.case.category == "washer" and self.case.guidance_mode == "hybrid" and basic_key:
+            basic = basic_guidance(basic_key)
+            if basic:
+                _, _, instruction, service = basic
+                if not service:
+                    return self.offer_action({
+                        "action_id": f"basic_{basic_key.lower()}", "instruction": instruction,
+                        "source": {"manual_name": "세탁기 공통 점검", "general": True},
+                    })
+                return self.request_report_or_service(
+                    "inspection_required", f"먼저 안전하게 확인해 주세요. {instruction}"
+                )
         if self.web and self.case.category == "washer" and self.case.guidance_mode == "hybrid" and code:
             link = official_code_reference(self.archive, self.case.model, code, self.case.washer_type)
             if link:
@@ -546,6 +812,12 @@ class SelfCareAgent:
         source = action["source"]
         step = sum(item.get("symptom_revision", 0) == self.case.symptom_revision for item in self.case.actions)
         label = "직전 안내" if repeat else f"자가조치 {step}단계"
+        if source.get("general"):
+            return f"{label}. 세탁기 공통 점검이에요. {action['instruction']}\n{OUTCOME_PROMPT}"
+        if action.get("info"):
+            return (f"사용설명서 안내예요. {action['instruction']}\n"
+                    f"출처: {source['manual_name']} ({source['document_id']}), {source_location(source)}\n"
+                    "이 안내로 해결됐나요? ‘해결됐어요’ 또는 ‘해봤지만 안 돼요’로 알려주세요.")
         supplement = action.get("supplement")
         extra = (f"\nLG전자 공식 도움말 보충 안내: {supplement['instruction']}\n"
                  f"출처: {supplement['source']['source_url']}" if supplement else "")

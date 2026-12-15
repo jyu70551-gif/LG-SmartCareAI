@@ -1,0 +1,14 @@
+{
+  "model": "representative_joint_v1",
+  "format_version": 1,
+  "files": {
+    "config.json": "3aa03efd1ce58785a881497b22eb54b3292c48396f0415fbf037778b9d32b8d4",
+    "evaluation.json": "2e58d257633248ce83112e3482eb6abf774a0eb3f58a1ab2fcfa45f2a3b0d61a",
+    "model.pt": "144f3894d3c93797f04c9df79c976788f6dbc317e0e92c2dde7dc721d5e1eed0",
+    "normalization.npz": "bde8e3f9bd4821c0e1a0d166cd155f242e2f467d8c967615d72ef13e409054de",
+    "stage.joblib": "132515ddee5ebeb26f1808a7110da03831c6dd8a3272ae5d6cb2772a62d240e8",
+    "encoder/best.pt": "c1281b84287a52820ad46a5e84fffdb999c202c440a2da891e282e5e4960597b",
+    "encoder/norm.npz": "ce14be1a65fc1f6efcc8af9038ae4c845f5557749e97448f5f59bdb4210057b2",
+    "encoder/postproc.json": "31e3e28c2d569041f8c90a106e54ef8aa51fb5e7bbcb0171fa858e3da0193ea4"
+  }
+}

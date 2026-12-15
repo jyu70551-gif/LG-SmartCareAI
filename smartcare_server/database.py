@@ -8,7 +8,7 @@ from sqlalchemy import func, inspect, select, text, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.dialects.postgresql import insert
 
-from models import AnomalyWindow, AudioClip, AudioWindow, ConsultationNote, CustomerCheck, Notification, PushAttempt, SoundEvent, SupportSummary, WashSession, now, uid
+from models import AppUser, Device, AnomalyWindow, AudioClip, AudioWindow, ConsultationNote, CustomerCheck, Notification, PushAttempt, SoundEvent, SupportSummary, WashSession, now, uid
 from audio_evidence import save_clips, remove_clips
 from support_summary import build_facts, facts_hash, rule_summary
 
@@ -28,12 +28,35 @@ class Database:
             await s.execute(select(AudioClip.id).limit(0))
             await s.execute(select(AnomalyWindow.id).limit(0))
             await s.execute(select(Notification.kind).limit(0))
+            await s.execute(select(Device.id).limit(0))
+            await s.execute(select(WashSession.device_id).limit(0))
 
     async def close(self): await self.engine.dispose()
 
-    async def start_session(self, session_id):
+    async def create_user(self, name):
         async with self.sessions.begin() as s:
-            s.add(WashSession(id=session_id))
+            user = AppUser(name=name)
+            s.add(user); await s.flush()
+            return row(user)
+
+    async def create_device(self, user_id, name):
+        async with self.sessions.begin() as s:
+            if await s.get(AppUser, user_id) is None: raise ValueError('User not found')
+            device = Device(user_id=user_id, name=name)
+            s.add(device); await s.flush()
+            return row(device)
+
+    async def start_session(self, session_id, user_id=None, device_id=None):
+        async with self.sessions.begin() as s:
+            if user_id and await s.get(AppUser, user_id) is None: raise ValueError('User not found')
+            if device_id:
+                device = await s.get(Device, device_id)
+                if device is None: raise ValueError('Device not found')
+                if user_id and device.user_id != user_id: raise ValueError('Device does not belong to user')
+                user_id = device.user_id
+            item = WashSession(id=session_id, user_id=user_id, device_id=device_id)
+            s.add(item); await s.flush()
+            return {'user_id': user_id, 'device_id': device_id}
 
     async def end_session(self, session_id, status, elapsed, received, discarded):
         async with self.sessions.begin() as s:
@@ -106,6 +129,32 @@ class Database:
         async with self.sessions.begin() as s:
             await s.execute(update(WashSession).where(WashSession.id == session_id).values(anomaly_summary=summary))
 
+    async def finalize_anomaly_summary(self, session_id, summary, completed):
+        """Serialize completed-wash history per device; never reuse legacy anonymous JSON history."""
+        summary = dict(summary)
+        summary.update(recorded_in_history=False, history_scope='none', repeat_phases=[], completed=completed)
+        async with self.sessions.begin() as s:
+            item = await s.get(WashSession, session_id)
+            if item is None: raise ValueError('Session not found')
+            if item.anomaly_finalized_at is not None: return item.anomaly_summary
+            if item.device_id:
+                await s.scalar(select(Device).where(Device.id == item.device_id).with_for_update())
+            eligible = bool(completed and item.device_id and summary.get('windows', 0) >= summary.get('min_windows', 30))
+            if eligible:
+                previous = (await s.scalars(select(WashSession).where(
+                    WashSession.device_id == item.device_id, WashSession.id != session_id,
+                    WashSession.anomaly_summary['recorded_in_history'].as_boolean().is_(True)
+                ).order_by(WashSession.anomaly_finalized_at.desc()).limit(2))).all()
+                counts = {}
+                for phases in [p.anomaly_summary.get('alarm_phases', []) for p in previous] + [summary.get('alarm_phases', [])]:
+                    for phase in set(phases): counts[phase] = counts.get(phase, 0) + 1
+                repeat = sorted(p for p, count in counts.items() if count >= 2)
+                summary.update(recorded_in_history=True, history_scope='device', repeat_phases=repeat)
+                if repeat: summary['level'] = '고장 의심 (반복)' + (' · 861Hz 반복' if '861Hz 반복' in summary['level'] else '')
+            item.anomaly_summary = summary
+            item.anomaly_finalized_at = now()
+        return summary
+
     async def finish_notification(self, notification_id, advice=None):
         values = {'status': 'failed'} if advice is None else {
             **{k: advice.get(k) for k in ['title', 'message', 'source', 'model', 'reason', 'reference_url', 'reference_coverage']},
@@ -124,9 +173,12 @@ class Database:
             await s.execute(update(PushAttempt).where(PushAttempt.id == attempt_id).values(
                 status=result['status'], finished_at=now(), provider_message_id=result.get('provider_message_id')))
 
-    async def list_sessions(self, limit, offset):
+    async def list_sessions(self, limit, offset, user_id=None, device_id=None):
         async with self.sessions() as s:
-            items = [row(x) for x in (await s.scalars(select(WashSession).order_by(
+            query = select(WashSession)
+            if user_id: query = query.where(WashSession.user_id == user_id)
+            if device_id: query = query.where(WashSession.device_id == device_id)
+            items = [row(x) for x in (await s.scalars(query.order_by(
                 WashSession.created_at.desc(), WashSession.id).limit(limit).offset(offset))).all()]
             ids = [x['id'] for x in items]
             if not ids: return []

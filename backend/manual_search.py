@@ -1,9 +1,9 @@
 import re
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 import pymupdf
-from manual_catalog import catalog_for, catalog_rows
+from manual_catalog import catalog_for, catalog_rows, documents_for
 
 
 MANUALS = {
@@ -58,9 +58,76 @@ def alerts_for(archive: Path, model: str) -> list[str]:
         return []
     if not entry:
         return []
-    canonical = {label.upper(): label for label in MANUAL_ALERTS}
-    return [location[0][1] if re.search(r"[가-힣]", location[0][1]) else canonical.get(code, code)
+    return [location[0][1] if re.search(r"[가-힣]", location[0][1]) else display_code(code)
             for code, location in entry[2].items()]
+
+
+# 표시창에 보이는 대소문자 그대로 (내부 코드는 대문자)
+DISPLAY_CODES = {**{label.upper(): label for label in MANUAL_ALERTS},
+                 "TC": "tC", "VS": "vS", "US": "uS", "DE1": "dE1", "DE2": "dE2", "DE3": "dE3",
+                 "DE4": "dE4", "DHE": "dHE", "CD": "Cd", "HOT": "Hot", "TS": "tS"}
+
+
+def display_code(code: str) -> str:
+    return DISPLAY_CODES.get(code, code)
+
+
+def manual_excerpt(body: str, limit: int = 220) -> str:
+    """매뉴얼 항목 본문을 문장 단위로 잘라 그대로 보여준다(요약·재작성하지 않음)."""
+    text = " ".join(body.split())
+    text = re.sub(r"\(\s*(\d{4}-\d{4})\s*\)", r"(\1)", text)
+    # PDF 표에서 다음 표시 항목(예: 'UP 업그레이드 알림')이 이어 붙은 경우 그 앞에서 자른다.
+    nxt = re.search(r"(?<=[.?] )(?:[A-Za-z]{1,3}[0-9]?|\[L) (?=[가-힣])", text)
+    if nxt:
+        text = text[:nxt.start()].rstrip()
+    if len(text) <= limit:
+        return text
+    cut = max(text.rfind(mark, 0, limit) for mark in (". ", "? ", "요. "))
+    return text[:cut + 1] if cut > 40 else text[:limit].rstrip() + "…"
+
+
+def manual_row(archive: Path, model: str, code: str):
+    """(위치, 제목, 본문 발췌) 또는 None. 카탈로그에 있는 모델만."""
+    try:
+        entry = catalog_for(archive).get(model)
+        if not entry or code not in entry[2]:
+            return None
+        for location, label, body in catalog_rows(archive, entry, code):
+            if body.strip():
+                return location, label, manual_excerpt(body)
+    except (OSError, ValueError, KeyError, BadZipFile, pymupdf.FileDataError):
+        return None
+    return None
+
+
+def other_manual_alert(archive: Path, code: str, washer_type: str | None = None, exclude: str | None = None):
+    """다른 LG 세탁기 매뉴얼에서 같은 표시를 찾는다. 같은 유형(통돌이 T… / 그 외)을 먼저 본다.
+    반환: (모델, 문서 ID, 위치, 본문 발췌) 또는 None."""
+    try:
+        documents = [d for d in documents_for(archive) if code in d[3] and exclude not in d[2]]
+    except (OSError, ValueError, BadZipFile):
+        return None
+    top = washer_type == "top_loader"
+    if washer_type:
+        same = [d for d in documents if d[0].startswith("T") == top]
+        documents = same or documents
+    for filename, document, models, locators in sorted(documents):
+        try:
+            for location, _, body in catalog_rows(archive, (filename, document, locators), code):
+                if body.strip():
+                    return filename.split("_", 1)[0], document, location, manual_excerpt(body)
+        except (OSError, KeyError, BadZipFile, pymupdf.FileDataError):
+            continue
+    return None
+
+
+def known_code(archive: Path | None, code: str) -> bool:
+    if code in ALERT_SUMMARIES:
+        return True
+    try:
+        return bool(archive) and any(code in d[3] for d in documents_for(archive))
+    except (OSError, ValueError, BadZipFile):
+        return False
 
 
 def source_location(source: dict) -> str:
@@ -79,13 +146,16 @@ def explain_alert(model: str, code: str, archive: Path | None = None) -> str | N
             return None
         location, label = locations[0]
         reference = f"PDF {location}쪽" if isinstance(location, int) else f"HTML 도움말 {location}"
+        row = manual_row(archive, model, code)
+        if row:
+            return f"{display_code(code)} · 사용설명서 내용: {row[2]} ({entry[1]} {reference})"
         return f"{code} · 해당 모델 매뉴얼의 ‘{label}’ 항목에 해당해요. ({entry[1]} {reference})"
     if model not in ALERT_PAGES or code not in ALERT_SUMMARIES:
         return None
     summary, page_index = ALERT_SUMMARIES[code]
-    display_code = next(label for label in MANUAL_ALERTS if label.upper() == code)
+    shown = next(label for label in MANUAL_ALERTS if label.upper() == code)
     page = ALERT_PAGES[model][page_index]
-    return f"{display_code} · {summary} (LG 사용설명서 PDF {page}쪽)"
+    return f"{shown} · {summary} (LG 사용설명서 PDF {page}쪽)"
 
 
 # Search patterns cover only customer-operable steps reviewed in these PDFs.

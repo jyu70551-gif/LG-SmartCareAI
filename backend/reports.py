@@ -82,7 +82,8 @@ def customer_report(case: Case, archive=None) -> dict:
                              and item.get("symptom_revision", 0) == case.symptom_revision],
         "manual_references": list(dict.fromkeys(
             f"{item['source']['document_id']} {source_location(item['source'])}"
-            for item in [*case.checks, *case.actions] if item.get("source")
+            # '세탁기 공통 점검'처럼 문서 번호가 없는 안내는 매뉴얼 출처 목록에서 뺀다.
+            for item in [*case.checks, *case.actions] if (item.get("source") or {}).get("document_id")
         )),
         "actions": [{"description": item["instruction"], "result": item["result"],
                      "previous": item.get("symptom_revision", 0) < case.symptom_revision} for item in case.actions],

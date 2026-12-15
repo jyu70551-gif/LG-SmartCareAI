@@ -22,6 +22,8 @@ export type Simulator = {
 export const formatTime = (seconds: number) =>
   [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':')
 
+export const displayErrorCode = (condition: Condition) => condition === 'abnormal' ? 'E1' : ''
+
 type Action =
   | { type: 'washer'; value: Washer }
   | { type: 'course'; value: Course }

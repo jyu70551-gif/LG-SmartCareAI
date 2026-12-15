@@ -258,6 +258,11 @@ display:flex;align-items:center;justify-content:center;overflow:hidden;white-spa
 .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .trend{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .trend svg{flex:0 0 auto;color:var(--accent)}.trend .val{font-size:13px;color:var(--ink2)}.trend .lbl{display:block;font-size:12px;color:var(--sub)}
+.audio-strip{display:flex;height:30px;overflow:hidden;border-radius:5px;background:var(--s-etc);margin-top:12px}
+.audio-strip span{flex:1;min-width:0;border-right:2px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;white-space:nowrap}
+.audio-chart{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.audio-chart svg{width:100%;height:auto;display:block;color:var(--accent)}.audio-chart .guide{stroke:var(--line2);stroke-width:1}.audio-chart .line{fill:none;stroke:currentColor;stroke-width:2}.audio-chart circle{fill:currentColor}.audio-chart text{fill:var(--sub);font-size:10px}
+.audio-chart .caption{font-size:12px;color:var(--sub);margin:0 0 6px}.audio-details{margin-top:12px}
 /* 표 */
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -284,6 +289,24 @@ td.num,th.num{text-align:right}td.nw{white-space:nowrap}tr.total td{font-weight:
 .facts>div:nth-child(3){border-left:0}.facts>div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.07)}}
 @media (max-width:640px){.hero-top,.hero-main{padding-left:18px;padding-right:18px}.facts>div{padding-left:18px;padding-right:18px}
 .hero-main{grid-template-columns:1fr;gap:16px}.cause{font-size:24px}.hero-top .visit{margin-left:0}}
+@media (max-width:480px){
+  :root{--ink:#142f45;--ink2:#294859;--sub:#3a5c70;--line:#d5e9f0;--line2:#bbdce7;--card:#fff;--soft:#edf8fb;
+  --navy:#124f70;--navy2:#176786;--on-navy:#f0fcff;--on-navy2:#e4f7fb;--accent:#14668d}
+  body{background:linear-gradient(155deg,#bceaf8,#e2f9f1 42%,#f1f6fb 65%);overflow-wrap:anywhere;font-size:15px;line-height:1.65}
+  main{padding:0 10px 24px}.hero{margin-top:10px;background:linear-gradient(140deg,#124668,#116780 70%,#17766e);box-shadow:0 10px 22px #154a641f}
+  .hero-top,.hero-main,.facts>div{padding-left:12px;padding-right:12px}
+  .hero-main{padding-block:16px}.cause{font-size:22px;line-height:1.35}
+  .hero-top{font-size:13px}.conf,.urg small,.facts small{font-size:13px;line-height:1.5}
+  .facts span{font-size:12px}.facts b{font-size:15px}
+  .layout>*{min-width:0}.layout,.col{gap:12px}.panel{overflow:auto;padding:15px 13px;border-radius:18px;box-shadow:0 6px 18px #194d6910}audio{max-width:100%}
+  .ph{flex-wrap:wrap;gap:4px 8px;margin-bottom:12px}.ph h2{font-size:17px}.ph .aside{flex-basis:100%;margin-left:0}
+  .steps>li{grid-template-columns:minmax(0,1fr) 24px;gap:8px;padding:10px 8px 10px 38px;background:var(--soft);border-radius:12px}
+  .steps>li+li{margin-top:9px}.steps>li:last-child{padding-bottom:10px}
+  .steps>li::before{left:8px;top:11px;width:23px;height:23px}.steps>li::after{display:none}
+  .steps b.q{font-size:15px;line-height:1.45}.steps>li>input{width:22px;height:22px}
+  .br{grid-template-columns:minmax(0,1fr);gap:2px;line-height:1.55;margin-top:8px}.br .k{justify-self:start;padding-inline:6px}
+  .notice h3{font-size:15px}.notice li,.repro,.sub{font-size:14px}
+}
 @media print{:root{--page:#fff;--shadow:none}body{font-size:12px}main{max-width:none;padding:0}.hero{margin:0;border-radius:0}
 audio,.vbar,.foot details{display:none}.layout{grid-template-columns:1fr 300px}.panel,.notice{break-inside:avoid}
 .hero,.urg,.notice,.pill,.steps>li::before,.rk,.bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -291,7 +314,8 @@ audio,.vbar,.foot details{display:none}.layout{grid-template-columns:1fr 300px}.
 
 STAGE_CLASS = {"급수": "fill", "세탁": "wash", "불림": "soak", "헹굼": "rinse", "배수": "drain", "탈수": "spin"}
 LEVEL = {"긴급": "hi", "높음": "hi", "보통": "mid", "중간": "mid", "낮음": "lo"}
-RESULT = {"unresolved": "해결 안 됨", "tried_failed": "해결 안 됨", "resolved": "해결", "skipped": "건너뜀", "not_done": "안 함"}
+RESULT = {"unresolved": "해결 안 됨", "tried_failed": "해결 안 됨", "resolved": "해결", "skipped": "건너뜀", "not_done": "안 함",
+          "notified": "알림으로 안내함 · 결과 미확인", "unknown": "결과 미확인"}
 
 
 def prob(c):
@@ -467,22 +491,25 @@ def to_html(r):
 
     # 상단 띠: 결론
     top_score = max(min(float(top.get("score") or 0), 1), 0)
+    sound_fact = "<br>".join(f"{e(g['sound'])} {g['repeat_count']}회" for g in r.get("sound_groups") or [])
     part_lines = "<br>".join(e(p["name"]) + (f" × {p['qty']}" if p["qty"] > 1 else "") for p in parts) or "없음"
     hero = (f"<header class='hero'><div class='hero-top'><span class='eb'>기사 방문 전 리포트</span><span class='dot'></span>"
-            f"<span>상담 {e(r['case_id'])}</span>"
+            f"<span>{'' if r.get('source') == 'uc2_sound' else '상담 '}{e(r['case_id'])}</span>"
             + (f"<span class='dot'></span><span>연락처 <b style='color:#fff'>{e(s['callback_phone'])}</b></span>" if s.get("callback_phone") else "")
             + f"<span class='visit'>희망 방문 <b>{e((s['preferred_visit_at'] or '-').replace('T', ' ')[:16])}</b></span></div>"
             "<div class='hero-main'><div>"
             f"<div class='model'><b>{e(s['model'] or '모델 미확인')}</b><span class='code'>{e(code) if code else '코드 없음'}</span></div>"
-            f"<div class='cl'>1순위 추정 원인</div><div class='cause'>{e(s['top_cause'])}</div>"
-            f"<div class='conf'><span class='cp'>가능성 {e(s['top_confidence'])}<i><s style='width:{top_score * 100:.0f}%'></s></i>{top_score:.2f}</span>"
-            "<span>규칙 기반 추정 · 최종 진단은 현장에서</span></div></div>"
+            f"<div class='cl'>먼저 확인할 원인</div><div class='cause'>{e(s['top_cause'])}</div>"
+            f"<div class='conf'><span class='cp'>사전 점수 {top_score:.2f}<i><s style='width:{top_score * 100:.0f}%'></s></i></span>"
+            "<span>원인은 현장 점검 후 확정합니다.</span></div></div>"
             f"<div class='urg u-{u}'><span>긴급도</span><b>{e(s['urgency'])}</b><small>{e(s['urgency_reason'])}</small></div></div>"
             "<div class='facts'>"
             f"<div><span>지참 부품</span><b>{part_lines}</b>"
             + (f"<small class='warn-t'>재고 부족 {len(lack)}건 · 사전 발주</small>" if lack else ("" if parts else "<small>현장 점검 우선</small>")) + "</div>"
             f"<div><span>예상 비용</span><b>{e(cost)}</b><small>보증 {e(w['status'])}</small></div>"
-            f"<div><span>정지 시점</span><b>{e(t['stopped_at'] or '정지 기록 없음')}</b></div>"
+            + (f"<div><span>감지된 소리</span><b>{sound_fact}</b>"
+               f"<small>세탁 {len(r.get('sound_session_ids') or [])}회 기록</small></div>" if r.get("sound_groups")
+               else f"<div><span>정지 시점</span><b>{e(t['stopped_at'] or '정지 기록 없음')}</b></div>")
             + (f"<div><span>사용 기간</span><b>{w['months']}개월</b><small>구매 {e(s.get('purchase_date'))}</small></div>"
                if w["months"] is not None else "<div><span>사용 기간</span><b>구매일 미확인</b><small>현장에서 확인</small></div>")
             + "</div></header>")
@@ -501,13 +528,13 @@ def to_html(r):
         chip = f"<span class='chip'>원인 {st['rank'] + 1}</span>" if st.get("rank") is not None else ""
         br = ""
         if st.get("found"):
-            br = (f"<div class='br y'><span class='k'>보이면</span><span><b>{e(st['found'])}</b><span class='to'>→</span>{e(st['then'])}</span></div>"
-                  f"<div class='br n'><span class='k'>아니면</span><span>{e(st['else'])}</span></div>")
+            br = (f"<div class='br y'><span class='k'>해당하면</span><span><b>{e(st['found'])}</b><span class='to'>→</span>{e(st['then'])}</span></div>"
+                  f"<div class='br n'><span class='k'>해당 없으면</span><span>{e(st['else'])}</span></div>")
         steps.append(f"<li><div><b class='q'>{e(st['check'])}</b>{chip}{br}</div><input type='checkbox' aria-label='완료'></li>")
     body = "<ol class='steps'>" + "".join(steps) + "</ol>"
     if r["reproduce"]:
         body += "<div class='repro'><b>현장 재현 방법</b><ul>" + "".join(f"<li>{e(x)}</li>" for x in r["reproduce"]) + "</ul></div>"
-    left = [panel("현장 점검 순서", body, "위에서부터 · 해당하면 그 단계에서 종료", len(steps))]
+    left = [panel("현장 점검 순서", body, "위에서부터 확인해 주세요.", len(steps))]
 
     # 왼쪽: 추정 원인
     hyps = []
@@ -530,17 +557,72 @@ def to_html(r):
                     + (f"<details class='more'><summary>근거 {len(hidden)}개 {'보기' if low else '더 보기'}</summary><ul class='ev'>"
                        + "".join(f"<li{c}>{e(x)}</li>" for x, c in hidden) + "</ul></details>" if hidden else "")
                     + (f"<div class='hp'>관련 부품 · {e(hp)}</div>" if hp else "") + "</div>")
-    left.append(panel("추정 원인", "".join(hyps), "규칙 기반 · 점수 높은 순", len(hyps)))
+    left.append(panel("의심되는 원인", "".join(hyps), "먼저 확인할 항목부터", len(hyps)))
+
+    # 왼쪽: 소리 감지 기록 (UC2)
+    if r.get("sound_groups") and not r.get("sound_analysis"):
+        st_ko = {"soak": "불림", "inlet": "급수", "wash": "세탁", "spin": "탈수", "unknown": "미확인"}
+        left.append(panel("소리 감지 기록", "<div class='wrap'><table><tr><th>소리</th><th class='num'>감지 횟수</th><th class='num'>세탁 회차</th><th>단계</th></tr>"
+                          + "".join(f"<tr><td><b>{e(g['sound'])}</b></td><td class='num'>{g['repeat_count']}회</td><td class='num'>{g['sessions']}회</td>"
+                                    f"<td>{e(', '.join(st_ko.get(k, k) for k in g['stage_keys']))}</td></tr>" for g in r["sound_groups"])
+                          + "</table></div>", "자동 소리 감지 · 세탁 기록 " + str(len(r.get("sound_session_ids") or [])) + "건"))
 
     # 왼쪽: ThinQ 로그
-    stats = [f"<div>최대 회전<b>{t['max_rpm']:,}rpm</b></div>", f"<div>최대 진동<b>{t['max_vibration_g']:.2f}g</b></div>"]
+    if r.get("sound_analysis"):
+        analysis = r["sound_analysis"]
+        names = {"normal": "정상·배경", "hold": "판정 보류", "coin_hits": "금속 충돌", "unbalance_knock": "탈수 치우침", "rattle_buzz": "덜덜 진동", "snag_squeal": "끽끽 마찰", "inlet_hiss": "급수 쉬익", "bearing_wear": "베어링 마모"}
+        stages = {"inlet": "급수", "wash": "세탁", "spin": "탈수", "soak": "불림", "unknown": "미확인"}
+        rows = []
+        for index, window in enumerate(analysis.get("window_representatives") or []):
+            stage = (analysis.get("stages") or [])[index:index + 1]
+            stage_label = stages.get(stage[0].get("label"), stage[0].get("label")) if stage else "미확인"
+            score = window.get("score")
+            score_text = f"{score:.2f}" if isinstance(score, (float, int)) else "-"
+            rows.append(f"<tr><td>{e(window.get('start_s'))}~{e(window.get('end_s'))}초</td><td>{e(names.get(window.get('label'), window.get('label')))}</td><td>{e(score_text)}</td><td>{e(stage_label)}</td></tr>")
+        passed = [names.get(d.get("label"), d.get("label")) + f" ({d.get('count')}개 구간)" for d in analysis.get("decisions", []) if d.get("passed")]
+        windows = analysis.get("window_representatives") or []
+        stage_rows = analysis.get("stages") or []
+        stage_css = {"inlet": "st-fill", "wash": "st-wash", "spin": "st-spin", "soak": "st-soak"}
+        strip = "".join(f"<span class='{stage_css.get(stage_rows[i].get('label'), '') if i < len(stage_rows) else ''}'>"
+                        f"{e(stages.get(stage_rows[i].get('label'), '미확인') if i < len(stage_rows) else '미확인')}</span>"
+                        for i in range(len(windows)))
+        winning = next((d for d in analysis.get("decisions", []) if d.get("passed")), None)
+        label = winning.get("label") if winning else None
+        points = []
+        for index, window in enumerate(windows):
+            value = (window.get("probabilities") or {}).get(label) if label else None
+            if value is None and label and window.get("label") == label:
+                value = window.get("score")
+            if isinstance(value, (int, float)) and 0 <= value <= 1:
+                points.append((index, value))
+        width, height = 300, 110
+        x = lambda i: 30 + (i + .5) * 255 / max(len(windows), 1)
+        y = lambda value: 85 - value * 70
+        segments = "".join(f"<line class='line' x1='{x(a):.1f}' y1='{y(v):.1f}' x2='{x(b):.1f}' y2='{y(w):.1f}'/>"
+                           for (a, v), (b, w) in zip(points, points[1:]) if b == a + 1)
+        circles = "".join(f"<circle cx='{x(i):.1f}' cy='{y(v):.1f}' r='3'><title>{i * 10}~{(i + 1) * 10}초: {v:.2f}</title></circle>" for i, v in points)
+        chart = (f"<div class='audio-chart'><p class='caption'>{e(names.get(label, label) if label else '최종 이상음 없음')} · 10초 구간별 모델 점수 (0~1)</p>"
+                 + f"<svg viewBox='0 0 {width} {height}' role='img' aria-label='최종 소리 유형의 10초 구간별 모델 점수 그래프'>"
+                 + "<line class='guide' x1='30' y1='15' x2='285' y2='15'/><line class='guide' x1='30' y1='50' x2='285' y2='50'/><line class='guide' x1='30' y1='85' x2='285' y2='85'/>"
+                 + "<text x='4' y='19'>1.0</text><text x='4' y='54'>0.5</text><text x='4' y='89'>0.0</text>"
+                 + segments + circles + "<text x='30' y='105'>00:00</text><text x='260' y='105'>00:50</text></svg></div>") if points else "<p class='muted'>표시할 최종 소리 유형의 점수가 없습니다.</p>"
+        body = (f"<p>최종 판정: <b>{e(', '.join(passed) or '통과한 이상음 없음')}</b></p>"
+                + "<p class='small'>음원 구간별 세탁 단계 추정</p><div class='audio-strip' aria-label='10초 단위 세탁 단계 추정'>" + strip + "</div>"
+                + "<div class='axis'><span>00:00</span><span>00:50</span></div>" + chart
+                + "<details class='audio-details'><summary>구간별 결과 보기</summary><div class='wrap'><table><tr><th>음원 구간</th><th>대표 소리</th><th>대표 점수</th><th>단계 추정</th></tr>"
+                + "".join(rows) + "</table></div></details>"
+                + "<p class='muted'>50초 시연 음원을 10초씩 분석한 결과입니다. 단계는 소리 기반 참고 추정이며, 점수는 고장 확률이 아닙니다. ThinQ 회전수·진동값과 실제 고장 여부는 확인되지 않았습니다.</p>")
+        left.append(panel("이상 소음 분석", body, e(analysis.get("model"))))
+    elif t.get("max_rpm") is None:
+        left.append(panel("ThinQ 로그", f"<p class='muted' style='margin:0'>아직 연결되지 않음 · {e(t.get('note') or '로그 없음')}</p>"))
+    stats = [] if t.get("max_rpm") is None else [f"<div>최대 회전<b>{t['max_rpm']:,}rpm</b></div>", f"<div>최대 진동<b>{t['max_vibration_g']:.2f}g</b></div>"]
     if t["stopped_at"]:
         stats.append(f"<div class='t-hi'>정지 시점<b>{e(t['stopped_at'])}</b></div>")
-    left.append(panel("ThinQ 로그", "<div class='stats'>" + "".join(stats) + "</div>"
+    if stats: left.append(panel("ThinQ 로그", "<div class='stats'>" + "".join(stats) + "</div>"
                       + _timeline_html(t, r["sound_clips"], e) + _sparkline(t["spin_vibration_trend"])
                       + ("<ul class='evlog'>" + "".join(f"<li><span class='tm'>{int(x['t']) // 60:02d}:{int(x['t']) % 60:02d}</span>"
                                                        f"<span class='st'>{e(x['stage'])}</span><span>{e(x['event'])}</span></li>" for x in t["events"]) + "</ul>"
-                         if t.get("events") else ""), "세탁 코스 · 정지·녹음 위치"))
+                         if t.get("events") else ""), "세탁 코스 · 정지·녹음 위치" + (f" · 소리 감지와 같은 세탁 ({e(t['course_id'])})" if t.get("course_id") else "")))
 
     # 왼쪽: 비용
     money = (f"<div class='kv'><span>보증 <b>{e(w['status'])}</b></span>"
@@ -555,7 +637,14 @@ def to_html(r):
     right = []
     alerts = []
     if code_c and code_t and code_c != code_t:
-        alerts.append(f"<li><b>고객이 말한 코드 {e(code_c)} ≠ ThinQ 기록 {e(code_t)}</b> — ThinQ 기준으로 판단</li>")
+        alerts.append(f"<li><b>고객이 본 코드 {e(code_c)}와 ThinQ 기록 {e(code_t)}가 다릅니다.</b> 현장에서 표시창과 기록을 함께 확인해 주세요.</li>")
+    tri = r.get("triage") or {}
+    if tri.get("level") == "corroborated":
+        basis = {"manual": "대응 근거: 매뉴얼 에러코드 표", "assumption": "대응 근거: 시연용 가정값"}.get(tri.get("basis"))
+        alerts.append(f"<li><b>소리와 ThinQ 기록이 같은 증상을 가리킵니다.</b> {e(tri['reason'].split(': ', 1)[-1])}"
+                      + (f" <small>({basis})</small>" if basis else "") + "</li>")
+    elif tri.get("level") == "sound_only":
+        alerts.append("<li><b>ThinQ 기록에서는 같은 증상이 확인되지 않았습니다.</b> 녹음을 먼저 듣고, 고객이 들은 소리와 같은지 확인해 주세요.</li>")
     for f in r["revisit"]["flags"]:
         head, _, tail = f.partition(" → ")
         alerts.append(f"<li><b>{e(head)}</b>" + (f" — {e(tail)}" if tail else "") + "</li>")
@@ -568,7 +657,7 @@ def to_html(r):
         right.append("<section class='notice n-hi'><h3>방문 전 꼭 확인</h3><ul>" + "".join(alerts) + "</ul></section>")
     tried = r["self_fix_tried"]
     if tried:
-        right.append("<section class='notice n-mid'><h3>고객이 이미 해본 조치 · 같은 안내 반복 금지</h3><ul>"
+        right.append("<section class='notice n-mid'><h3>고객에게 안내했거나 고객이 해본 조치</h3><ul>"
                      + "".join(f"<li>{e(a['instruction'])} <span class='muted'>· {e(RESULT.get(a['result'], a['result']))}</span></li>" for a in tried)
                      + "</ul></section>")
     sym = ("<ul class='quote'>" + "".join(f"<li>{e(x)}</li>" for x in s["symptom_customer"]) + "</ul>"
@@ -578,14 +667,16 @@ def to_html(r):
     right.append(panel("고객 증상", sym, "고객 표현 그대로"))
     if r["sound_clips"]:
         def match(c):
+            if c.get("stage_text"):
+                return f"<span class='hold'>{e(c['stage_text'])}</span>"
             if c["stage_match"] is None:
                 return "<span class='hold'>판정 보류</span>"
             return "<span class='ok'>단계 일치</span>" if c["stage_match"] else "<span class='bad'>단계 불일치</span>"
         clips = "".join(f"<div class='clip'><span class='tm'>{e(c['mmss'])}</span><span class='why'>{e(c['reason'])} · {match(c)}</span>"
                         f"<div class='meta'>{e(c['pattern'])}</div>{player(c['clip'])}</div>" for c in r["sound_clips"])
     else:
-        clips = "<p class='muted'>녹음 없음 (트리거 없음 또는 고객 미동의)</p>"
-    right.append(panel("녹음", clips, "시연용 공개 녹음" if r["sound_clips"] else "", len(r["sound_clips"])))
+        clips = "<p class='muted'>첨부된 녹음이 없습니다.</p>"
+    right.append(panel("녹음", clips, ("소리 감지 녹음 구간" if r.get("source") == "uc2_sound" else "시연용 공개 녹음") if r["sound_clips"] else "", len(r["sound_clips"])))
     hist = r["revisit"]["history"]
     right.append(panel("같은 기기 이전 상담", "<ul class='hist'>" + "".join(
         f"<li><span class='d'>{e(x['date'])}</span> · {e(x['code']) if x.get('code') not in (None, '', '-') else '코드 없음'} · {e(' / '.join(x['symptoms']))}<span class='r'>{e(x['visit_result'])}</span></li>"

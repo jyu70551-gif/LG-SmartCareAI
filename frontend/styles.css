@@ -280,3 +280,21 @@ dd { white-space: pre-wrap; }
   main { margin-block: 26px; min-height: calc(100dvh - 52px); border-radius: 20px; box-shadow: 0 10px 40px #3a272e0a; padding: 32px 28px 48px; }
   #code-sheet { margin: auto; border-radius: 20px; }
 }
+
+/* main에서 온 기능 스타일: 공식 영상, 리포트 버튼, 소리 알림 상담, 답변 문단 */
+.guide-video { margin: 10px 0 4px; width: min(100%, 32rem); white-space: normal; }
+.message:has(.guide-video) { width: 100%; max-width: 100%; padding-inline: 10px; }
+.guide-video figcaption { color: var(--ink); font-weight: 600; }
+.guide-video iframe { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; margin: 8px 0; border: 0; border-radius: 12px; }
+.report-button { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff;
+  color: var(--accent); text-decoration: none; }
+.report-button:hover { border-color: var(--accent); }
+.report-button strong { display: block; font-size: 16px; }
+.report-button small { display: block; margin-top: 2px; color: var(--muted); font-weight: 400; }
+.message.sound-notice { background: var(--tint); color: var(--accent); font-weight: 700; font-size: 13px; padding: 6px 12px; }
+.message audio { display: block; width: 100%; max-width: 320px; margin-top: 6px; }
+.message small { display: block; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.reply-paragraph, .reply-source { line-height: 1.65; }
+.reply-paragraph + .reply-paragraph, .reply-source + .reply-paragraph { margin-top: 10px; }
+.reply-source { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.reply-paragraph strong { font-weight: 750; }
