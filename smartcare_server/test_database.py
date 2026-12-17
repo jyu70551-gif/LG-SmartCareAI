@@ -22,15 +22,21 @@ from database import Database
 from db_runtime import loop_factory
 import server
 import audio_evidence
-from test_pipeline import event
+from test_pipeline import event, analyzed
+import numpy as np
 
 class DatabaseTests(unittest.TestCase):
+    def setUp(self):
+        policy = patch.dict(os.environ, {'EVENT_ALERT_POLICY': 'immediate'})   # storage tests use first-detection alerts
+        policy.start()
+        self.addCleanup(policy.stop)
+
     def test_first_notification_only_even_after_five_minutes_and_push_failure(self):
         with patch.dict(os.environ, {'ANOMALY_ENABLED': '0'}), \
              patch('server.Detector') as detector, patch('server.Adviser') as adviser, \
              patch('server.push_notification', new_callable=AsyncMock) as push:
-            detector.return_value.detect.side_effect = (
-                [[event()]] + [[]] * 29 + [[event()], [event('rattle_buzz')]])
+            detector.return_value.analyze.side_effect = analyzed((
+                [[event()]] + [[]] * 29 + [[event()], [event('rattle_buzz')]]))
             adviser.return_value.client = None
             adviser.return_value.explain = AsyncMock(return_value={
                 'title': 'Deduplication test', 'message': 'test', 'source': 'rule'})
@@ -55,9 +61,9 @@ class DatabaseTests(unittest.TestCase):
 
     def test_evidence_context_customer_checks_and_repeat_count(self):
         with patch('server.Detector') as detector, patch('server.Adviser') as adviser, patch('server.push_notification') as push:
-            detector.return_value.detect.side_effect = [
+            detector.return_value.analyze.side_effect = analyzed([
                 [{**event('rattle_buzz'), 'onset': 8., 'offset': 10.}],
-                [{**event('rattle_buzz'), 'onset': 0., 'offset': 2.}], []]
+                [{**event('rattle_buzz'), 'onset': 0., 'offset': 2.}], []])
             adviser.return_value.client = None
             adviser.return_value.explain = AsyncMock(return_value={'title': 'DB 검증 알림', 'message': 'test',
                 'source': 'rule', 'reason': 'integration_test'})
@@ -107,8 +113,8 @@ class DatabaseTests(unittest.TestCase):
         advice = {'title': 'DB 검증 알림', 'message': '로컬 DB 저장 검증용 기록입니다.',
                   'source': 'rule', 'reason': 'integration_test'}
         with patch('server.Detector') as detector, patch('server.Adviser') as adviser, patch('server.push_notification') as push:
-            detector.return_value.detect.side_effect = [[event('door_lock', True), event()],
-                                                      [event('door_lock', True), event()], []]
+            detector.return_value.analyze.side_effect = analyzed([[event('door_lock', True), event()],
+                                                      [event('door_lock', True), event()], []])
             adviser.return_value.client = None
             adviser.return_value.explain = AsyncMock(return_value=advice)
             push.return_value = {'status': 'accepted_by_provider', 'provider_message_id': 'integration-test'}
@@ -161,7 +167,7 @@ class DatabaseTests(unittest.TestCase):
             guide = server.Adviser()
         with patch('server.Detector') as detector, patch('server.Adviser') as adviser, \
                 patch('server.AnomalyDetector', return_value=fake_detector(session)), patch('server.push_notification') as push:
-            detector.return_value.detect.side_effect = [[], [event()], [], []]
+            detector.return_value.analyze.side_effect = analyzed([[], [event()], [], []])
             adviser.return_value.client = None
             adviser.return_value.knowledge, adviser.return_value.guide = guide.knowledge, guide.guide
             adviser.return_value.explain = AsyncMock(return_value={'title': 'DB 검증 알림', 'message': 'test',

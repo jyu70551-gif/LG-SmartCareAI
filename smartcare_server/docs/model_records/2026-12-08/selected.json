@@ -1,0 +1,5 @@
+{
+ "selected": "epoch4",
+ "rule": "recall within 0.01 mean / 0.03 min of service, then lowest validation-wash window FA",
+ "recall_constraint_met": true
+}

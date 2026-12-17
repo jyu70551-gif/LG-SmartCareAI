@@ -258,6 +258,11 @@ display:flex;align-items:center;justify-content:center;overflow:hidden;white-spa
 .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .trend{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .trend svg{flex:0 0 auto;color:var(--accent)}.trend .val{font-size:13px;color:var(--ink2)}.trend .lbl{display:block;font-size:12px;color:var(--sub)}
+.audio-strip{display:flex;height:30px;overflow:hidden;border-radius:5px;background:var(--s-etc);margin-top:12px}
+.audio-strip span{flex:1;min-width:0;border-right:2px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;white-space:nowrap}
+.audio-chart{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.audio-chart svg{width:100%;height:auto;display:block;color:var(--accent)}.audio-chart .guide{stroke:var(--line2);stroke-width:1}.audio-chart .line{fill:none;stroke:currentColor;stroke-width:2}.audio-chart circle{fill:currentColor}.audio-chart text{fill:var(--sub);font-size:10px}
+.audio-chart .caption{font-size:12px;color:var(--sub);margin:0 0 6px}.audio-details{margin-top:12px}
 /* 표 */
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -555,7 +560,7 @@ def to_html(r):
     left.append(panel("의심되는 원인", "".join(hyps), "먼저 확인할 항목부터", len(hyps)))
 
     # 왼쪽: 소리 감지 기록 (UC2)
-    if r.get("sound_groups"):
+    if r.get("sound_groups") and not r.get("sound_analysis"):
         st_ko = {"soak": "불림", "inlet": "급수", "wash": "세탁", "spin": "탈수", "unknown": "미확인"}
         left.append(panel("소리 감지 기록", "<div class='wrap'><table><tr><th>소리</th><th class='num'>감지 횟수</th><th class='num'>세탁 회차</th><th>단계</th></tr>"
                           + "".join(f"<tr><td><b>{e(g['sound'])}</b></td><td class='num'>{g['repeat_count']}회</td><td class='num'>{g['sessions']}회</td>"
@@ -563,7 +568,52 @@ def to_html(r):
                           + "</table></div>", "자동 소리 감지 · 세탁 기록 " + str(len(r.get("sound_session_ids") or [])) + "건"))
 
     # 왼쪽: ThinQ 로그
-    if t.get("max_rpm") is None:
+    if r.get("sound_analysis"):
+        analysis = r["sound_analysis"]
+        names = {"normal": "정상·배경", "hold": "판정 보류", "coin_hits": "금속 충돌", "unbalance_knock": "탈수 치우침", "rattle_buzz": "덜덜 진동", "snag_squeal": "끽끽 마찰", "inlet_hiss": "급수 쉬익", "bearing_wear": "베어링 마모"}
+        stages = {"inlet": "급수", "wash": "세탁", "spin": "탈수", "soak": "불림", "unknown": "미확인"}
+        rows = []
+        for index, window in enumerate(analysis.get("window_representatives") or []):
+            stage = (analysis.get("stages") or [])[index:index + 1]
+            stage_label = stages.get(stage[0].get("label"), stage[0].get("label")) if stage else "미확인"
+            score = window.get("score")
+            score_text = f"{score:.2f}" if isinstance(score, (float, int)) else "-"
+            rows.append(f"<tr><td>{e(window.get('start_s'))}~{e(window.get('end_s'))}초</td><td>{e(names.get(window.get('label'), window.get('label')))}</td><td>{e(score_text)}</td><td>{e(stage_label)}</td></tr>")
+        passed = [names.get(d.get("label"), d.get("label")) + f" ({d.get('count')}개 구간)" for d in analysis.get("decisions", []) if d.get("passed")]
+        windows = analysis.get("window_representatives") or []
+        stage_rows = analysis.get("stages") or []
+        stage_css = {"inlet": "st-fill", "wash": "st-wash", "spin": "st-spin", "soak": "st-soak"}
+        strip = "".join(f"<span class='{stage_css.get(stage_rows[i].get('label'), '') if i < len(stage_rows) else ''}'>"
+                        f"{e(stages.get(stage_rows[i].get('label'), '미확인') if i < len(stage_rows) else '미확인')}</span>"
+                        for i in range(len(windows)))
+        winning = next((d for d in analysis.get("decisions", []) if d.get("passed")), None)
+        label = winning.get("label") if winning else None
+        points = []
+        for index, window in enumerate(windows):
+            value = (window.get("probabilities") or {}).get(label) if label else None
+            if value is None and label and window.get("label") == label:
+                value = window.get("score")
+            if isinstance(value, (int, float)) and 0 <= value <= 1:
+                points.append((index, value))
+        width, height = 300, 110
+        x = lambda i: 30 + (i + .5) * 255 / max(len(windows), 1)
+        y = lambda value: 85 - value * 70
+        segments = "".join(f"<line class='line' x1='{x(a):.1f}' y1='{y(v):.1f}' x2='{x(b):.1f}' y2='{y(w):.1f}'/>"
+                           for (a, v), (b, w) in zip(points, points[1:]) if b == a + 1)
+        circles = "".join(f"<circle cx='{x(i):.1f}' cy='{y(v):.1f}' r='3'><title>{i * 10}~{(i + 1) * 10}초: {v:.2f}</title></circle>" for i, v in points)
+        chart = (f"<div class='audio-chart'><p class='caption'>{e(names.get(label, label) if label else '최종 이상음 없음')} · 10초 구간별 모델 점수 (0~1)</p>"
+                 + f"<svg viewBox='0 0 {width} {height}' role='img' aria-label='최종 소리 유형의 10초 구간별 모델 점수 그래프'>"
+                 + "<line class='guide' x1='30' y1='15' x2='285' y2='15'/><line class='guide' x1='30' y1='50' x2='285' y2='50'/><line class='guide' x1='30' y1='85' x2='285' y2='85'/>"
+                 + "<text x='4' y='19'>1.0</text><text x='4' y='54'>0.5</text><text x='4' y='89'>0.0</text>"
+                 + segments + circles + "<text x='30' y='105'>00:00</text><text x='260' y='105'>00:50</text></svg></div>") if points else "<p class='muted'>표시할 최종 소리 유형의 점수가 없습니다.</p>"
+        body = (f"<p>최종 판정: <b>{e(', '.join(passed) or '통과한 이상음 없음')}</b></p>"
+                + "<p class='small'>음원 구간별 세탁 단계 추정</p><div class='audio-strip' aria-label='10초 단위 세탁 단계 추정'>" + strip + "</div>"
+                + "<div class='axis'><span>00:00</span><span>00:50</span></div>" + chart
+                + "<details class='audio-details'><summary>구간별 결과 보기</summary><div class='wrap'><table><tr><th>음원 구간</th><th>대표 소리</th><th>대표 점수</th><th>단계 추정</th></tr>"
+                + "".join(rows) + "</table></div></details>"
+                + "<p class='muted'>50초 시연 음원을 10초씩 분석한 결과입니다. 단계는 소리 기반 참고 추정이며, 점수는 고장 확률이 아닙니다. ThinQ 회전수·진동값과 실제 고장 여부는 확인되지 않았습니다.</p>")
+        left.append(panel("이상 소음 분석", body, e(analysis.get("model"))))
+    elif t.get("max_rpm") is None:
         left.append(panel("ThinQ 로그", f"<p class='muted' style='margin:0'>아직 연결되지 않음 · {e(t.get('note') or '로그 없음')}</p>"))
     stats = [] if t.get("max_rpm") is None else [f"<div>최대 회전<b>{t['max_rpm']:,}rpm</b></div>", f"<div>최대 진동<b>{t['max_vibration_g']:.2f}g</b></div>"]
     if t["stopped_at"]:

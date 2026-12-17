@@ -7,12 +7,33 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from case_store import JsonCaseStore
+from case_store import Case, JsonCaseStore
 from reports import technician_report
 from web_app import KST, SmartCareServer
 
 
 class WebConsultationTest(unittest.TestCase):
+    def test_schedule_restricts_visit_hours(self):
+        with TemporaryDirectory() as folder, SmartCareServer(("127.0.0.1", 0), store=JsonCaseStore(Path(folder))) as server:
+            worker = threading.Thread(target=server.serve_forever)
+            worker.start()
+            conn = HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+            owner = str(uuid4())
+            date = (datetime.now(KST) + timedelta(days=2)).strftime("%Y-%m-%d")
+            try:
+                for time, expected in (("08:59", 400), ("09:00", 200), ("18:00", 200), ("18:01", 400)):
+                    case = Case(browser_id=owner, status="service_requested")
+                    server.store.save(case)
+                    conn.request("POST", f"/api/cases/{case.case_id}/schedule", json.dumps({"date": date, "time": time}),
+                                 {"X-SmartCare-Browser": owner, "Content-Type": "application/json"})
+                    response = conn.getresponse()
+                    response.read()
+                    self.assertEqual(response.status, expected, time)
+            finally:
+                conn.close()
+                server.shutdown()
+                worker.join()
+
     def test_front_loader_dl_without_model(self):
         with TemporaryDirectory() as folder, SmartCareServer(
             ("127.0.0.1", 0), store=JsonCaseStore(Path(folder))
@@ -130,7 +151,12 @@ class WebConsultationTest(unittest.TestCase):
             response = conn.getresponse()
             return response.status, json.loads(response.read())
 
+        # '/'는 휴대폰 화면 틀(phone.html)이고, 기기 등록 폼이 있는 상담 화면은 그 안의 '/chat'이다.
         conn.request("GET", "/")
+        page = conn.getresponse()
+        self.assertEqual(page.status, 200)
+        self.assertIn(b'"/chat"', page.read())
+        conn.request("GET", "/chat")
         page = conn.getresponse()
         self.assertEqual(page.status, 200)
         self.assertIn(b"device-form", page.read())
@@ -279,6 +305,13 @@ class WebConsultationTest(unittest.TestCase):
                   "frequency": "상시", "prior_actions": "빨래 양을 줄였어요.", "symptom_category": "소음·진동",
                   "first_observed": "2026-11-20"}
         _, reply = post(root + "/report", fields)
+        # 이 모델 사용설명서의 '고장 신고 전 확인하기' 소음 행을 먼저 확인하고, 모두 해당 없으면 방문 점검을 제안한다.
+        self.assertEqual(reply["status"], "checking_condition")
+        self.assertIn("고장 신고 전 확인하기", reply["message"])
+        for _ in range(6):
+            if reply["status"] != "checking_condition":
+                break
+            _, reply = post(root + "/message", {"text": "아니요"})
         self.assertEqual(reply["status"], "service_offered")
         self.assertEqual([item["name"] for item in reply["media"]], ["before-report.ogg"])
         _, reply = post(root + "/message", {"text": "아니요"})

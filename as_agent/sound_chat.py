@@ -27,9 +27,10 @@ import shutil
 import subprocess
 import sys
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+from urllib.request import Request, urlopen
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from agent import OUT
@@ -330,7 +331,7 @@ def booking_request(preferred_visit_at, callback_phone, now=None):
         raise ValueError("방문 희망 일시는 지금부터 1시간 이후로 골라 주세요.")
     if at > now + timedelta(days=VISIT_DAYS):
         raise ValueError(f"방문 희망 일시는 {VISIT_DAYS}일 안으로 골라 주세요.")
-    if not VISIT_HOURS[0] <= at.hour < VISIT_HOURS[1]:
+    if not VISIT_HOURS[0] * 60 <= at.hour * 60 + at.minute <= VISIT_HOURS[1] * 60:
         raise ValueError(f"방문은 {VISIT_HOURS[0]}시~{VISIT_HOURS[1]}시 사이로 골라 주세요.")
     digits = re.sub(r"\D", "", phone)
     return {"preferred_visit_at": f"{at:%Y-%m-%dT%H:%M}", "callback_phone": f"{digits[:3]}-{digits[3:-4]}-{digits[-4:]}"}
@@ -522,6 +523,18 @@ CSS = """
 .bot.book label{display:block;font-size:12px;color:#6b7280;margin-top:8px}.bot.book input{display:block;width:100%;margin-top:3px;border:1px solid #d1d5db;border-radius:8px;padding:7px 8px;font-size:13px;font-family:inherit}
 .bot.book button{margin-top:10px;width:100%;border:0;background:#2f6fed;color:#fff;border-radius:8px;padding:9px;font-weight:700;font-family:inherit;cursor:pointer}
 .bot.book button:disabled{opacity:.5}.bot.book .msg{display:block;font-size:12px;color:#b42318;margin-top:6px}
+.bot.book .scheduler{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(76px,.8fr);gap:10px;margin-top:10px;padding:12px 9px;background:#fff;border:1px solid #e4d6e3;border-radius:14px}
+.bot.book .calendar,.bot.book .time-list{min-width:0}.bot.book .calendar-head{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:12px;font-weight:700;color:#34263b}
+.bot.book .calendar-head .month-nav{width:26px;height:26px;margin:0;padding:0;background:#f6f0f6;color:#62396d;font-size:17px;border-radius:50%;line-height:1}
+.bot.book .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:8px;text-align:center}
+.bot.book .weekday{font-size:10px;color:#847586}.bot.book .day{width:100%;aspect-ratio:1;margin:0;padding:0;border-radius:50%;background:transparent;color:#553260;font-size:11px;font-weight:600}
+.bot.book .day[aria-pressed=true]{background:#62396d;color:#fff}.bot.book .day:disabled{color:#c4b9c4;opacity:1;cursor:not-allowed}
+.bot.book .time-heading{font-size:12px;font-weight:700;color:#34263b}.bot.book .time-date{min-height:17px;color:#847586;font-size:10px}
+.bot.book .time-options{max-height:188px;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:4px;margin-top:5px}
+.bot.book .time-slot{width:100%;margin:0;padding:7px 3px;border:1px solid #e5d9e5;border-radius:7px;background:#fff;color:#553260;font-size:12px;font-weight:600}
+.bot.book .time-slot[aria-pressed=true]{background:#62396d;border-color:#62396d;color:#fff}.bot.book .time-slot:disabled{opacity:.35;cursor:not-allowed}
+.bot.book .time-empty{font-size:11px;color:#847586;line-height:1.5;padding:4px}
+.bot.book .time-note{display:block;font-size:11px;line-height:1.5;color:#6b7280;margin-top:5px}
 .tri{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin-bottom:4px}
 .tri.hi{background:#fde8e8;color:#b42318}.tri.mid{background:#fff4e0;color:#a15c00}.tri.lo{background:#e8f0fe;color:#1d4ed8}
 .embed{background:#fff}.embed .wrap{display:block;padding:0}.embed .wrap>.step:first-child,.embed .step h2,.embed .note{display:none}
@@ -621,13 +634,47 @@ Q.forEach(function(x){var b=document.createElement('button');b.textContent=x.q;i
     setTimeout(function(){add('bot',a);},250);};chips.appendChild(b);});
 function bookForm(){
   if(!live){add('bot',"상담 서버에서 방문을 신청하면 리포트를 확인할 수 있어요.");return;}
-  var d=add('bot book',"<b>언제 방문하면 좋을까요?</b><label>방문 희망 날짜·시간 (오전 9시~오후 6시)<input type='datetime-local' name='at' step='1800'></label>"
+  var d=add('bot book',"<b>언제 방문하면 좋을까요?</b><div class='scheduler'><div class='calendar'><div class='calendar-head'>"
+    +"<button type='button' class='month-nav prev' aria-label='이전 달'>‹</button><span class='month-title'></span><button type='button' class='month-nav next' aria-label='다음 달'>›</button></div>"
+    +"<div class='calendar-grid' role='group' aria-label='방문 희망 날짜 선택'></div></div><div class='time-list'><div class='time-heading'>시간 선택</div>"
+    +"<div class='time-date'>날짜를 선택해 주세요</div><div class='time-options' role='group' aria-label='방문 희망 시간 선택'><span class='time-empty'>날짜를 먼저 선택해 주세요.</span></div></div></div>"
+    +"<span class='time-note'>30분 간격 · 오전 9시~오후 6시 · 한국 시간<br>희망 일정이며 센터 확인 후 확정됩니다.</span>"
     +"<label>연락처<input type='tel' name='phone' maxlength='13' placeholder='010-1234-5678'></label>"
-    +"<button type='button'>예약 요청 보내기</button><span class='msg'></span>");
-  var btn=d.querySelector('button'),msg=d.querySelector('.msg');
+    +"<button type='button' class='book-submit'>예약 요청 보내기</button><span class='msg'></span>");
+  var grid=d.querySelector('.calendar-grid'),times=d.querySelector('.time-options'),selectedDate='',selectedTime='';
+  var kst=new Date(Date.now()+9*60*60*1000),month=new Date(Date.UTC(kst.getUTCFullYear(),kst.getUTCMonth(),1));
+  function pad(n){return String(n).padStart(2,'0');}
+  function iso(y,m,day){return y+'-'+pad(m+1)+'-'+pad(day);}
+  function renderTimes(){
+    times.innerHTML='';d.querySelector('.time-date').textContent=selectedDate?selectedDate.replace(/-/g,'. '):'날짜를 선택해 주세요';
+    if(!selectedDate){times.innerHTML="<span class='time-empty'>날짜를 먼저 선택해 주세요.</span>";return;}
+    for(var mins=9*60;mins<=18*60;mins+=30){
+      var time=pad(Math.floor(mins/60))+':'+pad(mins%60),instant=Date.parse(selectedDate+'T'+time+':00+09:00');
+      var slot=document.createElement('button');slot.type='button';slot.className='time-slot';slot.textContent=time;slot.dataset.time=time;
+      slot.disabled=instant<=Date.now()+60*60*1000||instant>Date.now()+30*24*60*60*1000;
+      slot.setAttribute('aria-pressed',String(time===selectedTime));slot.onclick=function(){selectedTime=this.dataset.time;renderTimes();};times.appendChild(slot);
+    }
+  }
+  function renderCalendar(){
+    var y=month.getUTCFullYear(),m=month.getUTCMonth(),today=iso(kst.getUTCFullYear(),kst.getUTCMonth(),kst.getUTCDate());
+    var limit=new Date(Date.now()+30*24*60*60*1000+9*60*60*1000),last=iso(limit.getUTCFullYear(),limit.getUTCMonth(),limit.getUTCDate());
+    d.querySelector('.month-title').textContent=y+'년 '+(m+1)+'월';grid.innerHTML='';
+    ['일','월','화','수','목','금','토'].forEach(function(day){var label=document.createElement('span');label.className='weekday';label.textContent=day;grid.appendChild(label);});
+    for(var blank=0;blank<month.getUTCDay();blank++)grid.appendChild(document.createElement('span'));
+    var days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+    for(var day=1;day<=days;day++){var date=iso(y,m,day),button=document.createElement('button');button.type='button';button.className='day';button.textContent=day;button.dataset.date=date;
+      button.disabled=date<today||date>last;button.setAttribute('aria-label',date);button.setAttribute('aria-pressed',String(date===selectedDate));
+      button.onclick=function(){selectedDate=this.dataset.date;selectedTime='';renderCalendar();renderTimes();};grid.appendChild(button);}
+  }
+  d.querySelector('.prev').onclick=function(){month.setUTCMonth(month.getUTCMonth()-1);renderCalendar();};
+  d.querySelector('.next').onclick=function(){month.setUTCMonth(month.getUTCMonth()+1);renderCalendar();};
+  renderCalendar();
+  var btn=d.querySelector('.book-submit'),msg=d.querySelector('.msg');
   btn.onclick=function(){
-    var at=d.querySelector('[name=at]').value,ph=d.querySelector('[name=phone]').value.trim();
-    if(!at||!ph){msg.textContent='방문 희망 일시와 연락처를 모두 입력해 주세요.';return;}
+    var date=selectedDate,time=selectedTime,ph=d.querySelector('[name=phone]').value.trim();
+    if(!date||!time||!ph){msg.textContent='방문 희망 날짜와 시간, 연락처를 모두 입력해 주세요.';return;}
+    if(time<'09:00'||time>'18:00'){msg.textContent='방문 시간은 오전 9시부터 오후 6시까지 선택해 주세요.';return;}
+    var at=date+'T'+time;
     btn.disabled=true;msg.textContent='보내는 중…';
     fetch('/api/sound-book',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({scenario:document.body.dataset.scenario,preferred_visit_at:at,callback_phone:ph})})
@@ -841,6 +888,13 @@ def serve(port=8770):
 
 
 HERE_ROOT = os.path.dirname(os.path.abspath(__file__))
+DEMO_SOUNDS = {
+    "coin": "metal_samsung_plus24_50s.wav",
+    "impact": "unbalance_bosch_plus24_50s.wav",
+    "rattle": "rattle_lg_plus24_50s.wav",
+    "squeak": "squeak_plus24_50s.wav",
+    "water": "water_plus24_50s.wav",
+}
 
 
 # ---------------------------------------------------------------- 시뮬레이터 실시간 진단 (아두이노 → 소리 모델 → 팝업 → 챗봇)
@@ -907,6 +961,20 @@ def live_sessions(diag, live_id, clip_id):
     """모델 판정 1건 → 상담에 쓸 세탁 기록 목록. 이전 세탁 기록과 기기·ThinQ 코스는 시나리오(더미)에서 빌리고,
     마지막 세탁만 이번 판정으로 바꾼다. 녹음 시각을 그 세탁에 맞춰 같은 세탁의 ThinQ 코스와 교차 확인되게 한다."""
     top = diag["groups"][0]
+    if "analysis" in diag:
+        analysis = diag["analysis"]
+        groups_ = [{"label": g["label"], "sound": NAMES.get(g["label"], g["label"]),
+                    "repeat_count": g["count"], "stages": [], "model_score": g["max_score"],
+                    "representative_clips": [{"clip_id": clip_id, "start_audio_s": g["first_s"],
+                                              "end_audio_s": g["last_s"]}] if i == 0 else []}
+                   for i, g in enumerate(diag["groups"])]
+        live = {"_synthetic": True, "_live": True, "sound_analysis": analysis,
+                "session": {"id": f"{live_id}-sim", "created_at": datetime.now(timezone.utc).isoformat()},
+                "events": [{"id": f"{live_id}-e{i}", "label": g["label"]} for i, g in enumerate(diag["groups"])],
+                "notifications": [{"event_id": f"{live_id}-e0", "title": f"{NAMES.get(top['label'], top['label'])} 감지"}],
+                "customer_checks": [], "audio_clips": [{"id": clip_id}],
+                "support_summary": {"facts": {"groups": groups_}}}
+        return [live], {"device_id": None, "model": None, "purchase_date": None}
     sessions, device = SCENARIOS[LIVE_BASE.get(top["label"], "unbalance_once")]()
     last = sessions[-1]
     stage = next((g["stages"][0] for g in (last.get("support_summary") or {}).get("facts", {}).get("groups", []) if g.get("stages")),
@@ -928,12 +996,34 @@ def live_diagnose(sound, contexts, port=8770):
     import crosscheck
     import sound_report
     from agent import save
-    if sound not in ("coin", "bearing"):
-        raise ValueError("시연 소리는 coin 또는 bearing 이에요.")
-    live_id = f"live-{datetime.now():%H%M%S}-{sound}"
+    if sound not in DEMO_SOUNDS:
+        raise ValueError("알 수 없는 시연 소리예요.")
+    live_id = f"live-{datetime.now():%H%M%S%f}-{sound}"
     clip_id = live_id
     os.makedirs(os.path.join(OUT, "clips"), exist_ok=True)
-    diag = _diagnose(sound, os.path.join(OUT, "clips", f"uc2_{clip_id}.wav"))
+    audio_path = Path(HERE_ROOT).parent / "washer-simulator" / "public" / "audio" / DEMO_SOUNDS[sound]
+    try:
+        payload = audio_path.read_bytes()
+        request = Request("http://127.0.0.1:8034/api/analyze", data=payload, headers={"Content-Type": "audio/wav"})
+        with urlopen(request, timeout=35) as response:
+            analysis = json.load(response)
+    except (OSError, ValueError) as exc:
+        raise DiagnoseError("선택 모델 분석 서버(8034)에 연결하거나 음원을 분석하지 못했어요.") from exc
+    passed = [decision for decision in analysis["decisions"] if decision["passed"]]
+    representatives = analysis["window_representatives"]
+    detected_groups = []
+    for decision in passed:
+        windows = [window for window in representatives if window["label"] == decision["label"]]
+        if windows:
+            detected_groups.append({"label": decision["label"], "count": decision["count"],
+                                    "max_score": decision["peak_score"], "first_s": windows[0]["start_s"],
+                                    "last_s": windows[-1]["end_s"]})
+    shutil.copyfile(audio_path, os.path.join(OUT, "clips", f"uc2_{clip_id}.wav"))
+    diag = {"audio": f"washer-simulator/public/audio/{DEMO_SOUNDS[sound]}",
+            "model": "representative_joint_v1 (50초 시연 음원)", "groups": detected_groups,
+            "analysis": {"model": analysis["model"], "input_duration_s": analysis["input_duration_s"],
+                         "window_representatives": representatives, "stages": analysis.get("stages", []),
+                         "decisions": analysis["decisions"], "source_sha256": analysis["source_sha256"]}}
     result = {"sound": sound, "audio": diag["audio"], "model": diag["model"],
               "detected": [{"label": g["label"], "name": NAMES.get(g["label"], g["label"]), "count": g["count"],
                             "score": g["max_score"]} for g in diag["groups"]]}

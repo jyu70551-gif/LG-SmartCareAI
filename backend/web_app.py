@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 from dotenv import load_dotenv
 
-from agent import (DISPLAY_ILLUSTRATIONS, TERMINAL_STATES,
+from agent import (DISPLAY_ILLUSTRATIONS, KEEP_CODE, TERMINAL_STATES,
                    WASHER_TYPE_CHOICES, WASHER_TYPES, SelfCareAgent)
 from case_store import JsonCaseStore, now
 from cli import DEFAULT_ARCHIVE, ROOT
@@ -28,9 +28,13 @@ ATTACHMENT_STATES = {"collecting_report", "checking_condition", "awaiting_action
                      "collecting_attachments", "service_offered", "resolved", "service_declined"}
 MAX_FILE = 25 * 1024 * 1024
 MAX_FILES = 5
-CATEGORIES = {"washer": "세탁기", "air_conditioner": "에어컨", "dryer": "건조기", "other": "기타 가전"}
+CATEGORIES = {
+    "washer": "세탁기", "air_conditioner": "에어컨", "dryer": "건조기",
+    "refrigerator": "냉장고", "other": "기타 가전",
+}
 IDENTIFIER = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
-STATE_FIELDS = ("pending", "condition", "asked_model", "asked_code", "results_only", "no_displayed_code")
+STATE_FIELDS = ("pending", "condition", "asked_model", "asked_code", "results_only", "no_displayed_code",
+                "check_total", "suggested_codes")
 ASSETS = {"/": ("phone.html", "text/html"), "/chat": ("index.html", "text/html"),
           "/support-videos.json": ("support-videos.json", "application/json"),
           "/app.js": ("app.js", "text/javascript"),
@@ -470,6 +474,8 @@ class Handler(BaseHTTPRequestHandler):
             preferred = datetime.fromisoformat(f"{date}T{time}").replace(tzinfo=KST)
         except ValueError:
             raise ValueError("유효한 방문 날짜와 시간을 선택해 주세요.") from None
+        if not (9 * 60 <= preferred.hour * 60 + preferred.minute <= 18 * 60):
+            raise ValueError("방문 희망 시간은 오전 9시부터 오후 6시까지 선택해 주세요.")
         if preferred <= datetime.now(KST):
             raise ValueError("현재 시각 이후의 방문 일정을 선택해 주세요.")
         phone = payload.get("phone", "")
@@ -552,13 +558,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def respond_with_case(self, agent, message, **extra):
         case = agent.case
+        extra["selfcare"] = agent.selfcare_card()
+        extra["check_topics"] = list(agent.more_checks().values())
+        extra["safety_stop"] = case.service_reason == "safety_concern"
+        extra["has_checks"] = any(item.get("symptom_revision", 0) == case.symptom_revision
+                                  for item in case.checks)
         choices = {
             "checking_condition": ["네", "아니요", "확인 어려워요"],
             "awaiting_action_result": ["해결됐어요", "해봤지만 안 돼요", "아직 안 했어요", "조치하기 어려워요"],
             "service_offered": ["네", "아니요"],
         }.get(case.status, [])
         if case.status == "collecting":
-            if case.category == "washer" and case.model:
+            if agent.suggested_codes:  # 처음 보는 코드와 비슷한 등록 코드 후보
+                choices = [*agent.suggested_codes, *([KEEP_CODE] if case.error_code else [])]
+            elif case.category == "washer" and case.model:
                 choices = [*alerts_for(agent.archive, case.model), "코드 없음", "코드 확인 어려움"]
             elif case.washer_type:
                 # These buttons record what the customer sees. Guidance is

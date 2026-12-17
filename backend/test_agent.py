@@ -50,7 +50,7 @@ class LocalAgentTests(unittest.TestCase):
         with (patch.dict(os.environ, {"OPENAI_API_KEY": ""}),
               patch("support_knowledge.v6_for", return_value={}),
               patch("support_knowledge.knowledge_for", return_value=rows)):
-            for mode, status in [("manual_only", "collecting_attachments"), ("hybrid", "checking_condition")]:
+            for mode, status in [("manual_only", "checking_condition"), ("hybrid", "checking_condition")]:
                 agent = SelfCareAgent(DEFAULT_ARCHIVE, model="TR14WK1", web=True)
                 agent.case.guidance_mode = mode
                 agent.start()
@@ -58,8 +58,15 @@ class LocalAgentTests(unittest.TestCase):
                 agent.case.service_detail = "탈수할 때 쿵쿵 소리가 나요."
                 message = agent.report_saved()
                 self.assertEqual(agent.case.status, status)
+                if mode == "manual_only":
+                    # 공개 도움말은 쓰지 않고, 이 모델 사용설명서의 '고장 신고 전 확인하기' 표만 쓴다.
+                    self.assertNotIn(public_url, message)
+                    self.assertIn("고장 신고 전 확인하기", message)
                 if mode == "hybrid":
                     self.assertIn(public_url, message)
+                    # 같은 공식 글(검토 완료)의 '빨랫감 쏠림' 확인이 먼저, 그다음 '주변 선반·수납장' 확인이다.
+                    self.assertIn("빨랫감이 한쪽에 몰려 있나요?", message)
+                    self.assertIn("선반이나 수납장", agent.handle("아니요"))
                     self.assertIn("가벼운 물건을 치워", agent.handle("네"))
 
     def test_v6_zip_supplies_new_type_specific_guidance_and_code_reference(self):
@@ -316,6 +323,241 @@ class LocalAgentTests(unittest.TestCase):
             payload = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(payload["schema_version"], 1)
             self.assertEqual(payload["service_reason"], "unregistered_model")
+
+
+class UnfamiliarCodeTests(unittest.TestCase):
+    """처음 보는 표시창 코드: 헷갈리는 글자 보정, 다른 LG 사용설명서 원문 안내."""
+
+    def ask(self, code, washer_type="front_loader", model=None, archive=DEFAULT_ARCHIVE):
+        agent = SelfCareAgent(archive, model=model, web=True)
+        agent.case.category, agent.case.washer_type = "washer", washer_type
+        agent.start()
+        return agent, agent.handle(code)
+
+    def test_manual_headings_with_spaced_or_segment_letters(self):
+        from manual_catalog import labels_for
+        self.assertEqual(labels_for("P F"), ["PF"])
+        self.assertEqual(labels_for("L E 7"), ["LE7"])
+        self.assertEqual(labels_for("dE1 , dEz"), ["DE1", "DE2"])
+        self.assertEqual(labels_for("LE FE tE AE FF E3"), ["LE", "FE", "TE", "AE", "FF", "E3"])
+        self.assertEqual(labels_for("Hot"), ["HOT"])
+        self.assertEqual(labels_for("세탁기 문이 열려요"), [])
+
+    def test_report_after_general_check_without_document(self):
+        # '세탁기 공통 점검'에는 문서 번호가 없다. 해결 후 고객 리포트를 만들 때 멈추면 안 된다.
+        from reports import customer_report
+        # 제품 유형별 단계 점검이 없는 경우(유형 모름)에만 공통 점검으로 간다.
+        agent, answer = self.ask("CE", washer_type=None)
+        agent.handle("OE")
+        agent.handle("해결됐어요")
+        self.assertEqual(agent.case.status, "resolved")
+        self.assertTrue(agent.case.actions[-1]["source"].get("general"))
+        self.assertEqual(customer_report(agent.case, agent.archive)["manual_references"], [])
+
+    def test_excerpt_stops_before_next_display_row(self):
+        from manual_search import manual_excerpt
+        body = "서랍이 열리지 않습니다. 일정 시간이 지나면 서랍이 열리게 됩니다. UP 업그레이드 알림 새로운 기능이 생기면"
+        self.assertEqual(manual_excerpt(body), "서랍이 열리지 않습니다. 일정 시간이 지나면 서랍이 열리게 됩니다.")
+
+    def test_digit_lookalikes_are_read_as_known_codes(self):
+        for typed, code in (("0E", "OE"), ("1E", "IE"), ("dEz", "DE2")):
+            with self.subTest(typed=typed):
+                agent, answer = self.ask(typed, archive=Path("unavailable-manuals.zip"))
+                self.assertEqual(agent.case.error_code, code)
+                self.assertIn("로 보고 안내할게요", answer.splitlines()[0])
+        agent, answer = self.ask("에러 0E 떠요", archive=Path("unavailable-manuals.zip"))
+        self.assertEqual(agent.case.error_code, "OE")
+
+    def test_unknown_code_keeps_honest_answer_and_display_tip(self):
+        agent, answer = self.ask("X99", archive=Path("unavailable-manuals.zip"))
+        self.assertEqual(agent.case.error_code, "X99")
+        self.assertIn("뜻을 확인하지 못했어요", answer)
+        self.assertIn("헷갈리기 쉬운 글자", answer)
+
+    def test_spaced_code_is_joined_only_when_known(self):
+        agent, _ = self.ask("u e", archive=Path("unavailable-manuals.zip"))
+        self.assertEqual(agent.case.error_code, "UE")
+        agent, _ = self.ask("q z", archive=Path("unavailable-manuals.zip"))
+        self.assertIsNone(agent.case.error_code)
+
+    def test_unknown_code_offers_similar_codes_once(self):
+        from agent import KEEP_CODE
+        agent, answer = self.ask("CE", washer_type="top_loader", archive=Path("unavailable-manuals.zip"))
+        self.assertEqual(agent.case.status, "collecting")
+        self.assertIn("OE", agent.suggested_codes)
+        self.assertIn("중 하나인가요", answer)
+        answer = agent.handle("OE")
+        self.assertEqual(agent.case.error_code, "OE")
+        self.assertIn("배수 오류", answer)
+        agent, _ = self.ask("3E", archive=Path("unavailable-manuals.zip"))
+        self.assertEqual(agent.suggested_codes[0], "E3")  # 앞뒤가 바뀐 코드
+        agent, _ = self.ask("HE", archive=Path("unavailable-manuals.zip"))
+        answer = agent.handle(KEEP_CODE)
+        self.assertEqual(agent.case.error_code, "HE")
+        self.assertEqual(agent.suggested_codes, [])
+        self.assertIn("뜻을 확인하지 못했어요", answer)
+        self.assertNotIn(KEEP_CODE, agent.case.symptoms)
+
+    def test_several_codes_ask_which_one_is_shown(self):
+        agent, answer = self.ask("dE 랑 UE 번갈아 떠요", archive=Path("unavailable-manuals.zip"))
+        self.assertEqual(agent.suggested_codes, ["dE", "UE"])
+        self.assertEqual(agent.case.status, "collecting")
+        agent.handle("UE")
+        self.assertEqual(agent.case.error_code, "UE")
+        self.assertIn("dE 랑 UE 번갈아 떠요", agent.case.symptoms)
+
+    def test_told_symptom_without_code_goes_straight_to_checks(self):
+        agent, answer = self.ask("탈수가 안 돼요", archive=Path("unavailable-manuals.zip"))
+        self.assertIsNone(agent.case.error_code)
+        # 단계별 자가점검(guided_checks)이 먼저 확인 질문을 한다.
+        self.assertEqual(agent.case.status, "checking_condition")
+        self.assertIn("말씀하신 증상으로 먼저 확인할게요", answer)
+        agent, answer = self.ask("코드 없음", archive=Path("unavailable-manuals.zip"))
+        answer = agent.handle("탈수가 안 돼요")
+        self.assertEqual(agent.case.status, "checking_condition")
+        # 근거가 없는 증상이나 위험 증상은 예전처럼 증상 기록으로 간다.
+        for text in ("전원이 안 켜져요", "물이 새고 물이 안 빠져요"):
+            agent, answer = self.ask(text, archive=Path("unavailable-manuals.zip"))
+            self.assertNotIn(agent.case.status, {"checking_condition", "awaiting_action_result"})
+            self.assertEqual(agent.case.actions, [])
+            self.assertNotIn("말씀하신 증상으로", answer)
+
+    def test_symptom_table_rows_keep_manual_wording_and_drop_unsafe_steps(self):
+        from manual_symptoms import parse_rows, topic_of
+        page = ("40\n고장 신고 전 확인하기\n전원이 들어오지 않아\n요.\n전원 플러그가 콘센트에서 빠져 있나요?\n"
+                "• 전원 플러그를 콘센트에 바르게 끼우고 전원 버튼을 누르세요.\nUE\n세탁물이 한쪽으로 치우쳐 있나요?\n"
+                "• 세탁물을 고르게 펴주세요.\n세탁물에 찌꺼기가 묻어 나\n와요.\n클린 필터가 찢어지거나 손상되지 않았나요?\n"
+                "• LG전자 서비스 센터에서 구입하여 교체하세요.\n")
+        rows = parse_rows(page)
+        self.assertEqual([heading for heading, _ in rows], ["전원이 들어오지 않아요.", "세탁물에 찌꺼기가 묻어 나와요."])
+        self.assertEqual(rows[0][1], [("전원 플러그가 콘센트에서 빠져 있나요?", ["전원 플러그를 콘센트에 바르게 끼우고 전원 버튼을 누르세요."])])
+        self.assertEqual(topic_of("전원이 안 켜져요"), topic_of(rows[0][0]))
+        self.assertIsNone(topic_of("전원이 꺼져 있는데도 세탁통을 돌리면 켜져요"))
+        self.assertEqual(parse_rows("세탁 코스\n전원이 들어오지 않아요.\n"), [])  # 증상 표 쪽이 아니면 읽지 않는다
+
+    @unittest.skipUnless(DEFAULT_ARCHIVE.is_file(), "LG 매뉴얼 ZIP 필요")
+    def test_symptom_without_code_uses_manual_troubleshooting_table(self):
+        agent, answer = self.ask("전원이 안 켜져요")
+        self.assertEqual(agent.case.status, "checking_condition")
+        self.assertIn("고장 신고 전 확인하기", answer)
+        self.assertIn("전원 플러그가 콘센트에서 빠져 있나요?", answer)
+        self.assertIn("PDF", answer)
+        agent.handle("네")
+        self.assertIn("콘센트에 바르게 끼우고", agent.case.actions[-1]["instruction"])
+        agent, answer = self.ask("탈수할 때 덜덜 떨려요")
+        self.assertNotIn("급수 중인가요", answer)
+        for step in agent.pending:
+            self.assertNotRegex(step["instruction"], "서비스\\s*센터|교체|고정\\s*볼트")
+
+    def test_everyday_symptom_wording_maps_to_manual_topics(self):
+        from manual_symptoms import topic_of
+        for text, topic in [("세탁기가 안 켜져요", "power"), ("전원 버튼 눌러도 반응이 없어요", "power"),
+                            ("시작 버튼을 눌러도 안 돌아가요", "not_start"), ("빨래에서 쉰내 나요", "smell"),
+                            ("유연제가 그대로 있어요", "detergent"), ("탈수가 너무 오래 걸려요", "time"),
+                            ("탈수 후에도 젖어있어요", "wet"), ("보풀이 많이 묻어요", "residue"),
+                            ("세탁기가 중간에 멈춰요", "stops"), ("스마트폰 연결이 안 돼요", "wifi"),
+                            ("세제 투입구 앞으로 물이 흘러 넘쳐요.", "overflow")]:
+            with self.subTest(text=text):
+                self.assertEqual(topic_of(text), topic)
+
+    @unittest.skipUnless(DEFAULT_ARCHIVE.is_file(), "LG 매뉴얼 ZIP 필요")
+    def test_manual_notice_rows_are_shown_as_information(self):
+        agent, answer = self.ask("세탁기가 중간에 멈춰요", washer_type="top_loader")
+        self.assertIn("배수 후 제품이 정지합니다", answer)
+        answer = agent.handle("네")
+        self.assertIn("사용설명서 안내예요", answer)
+        self.assertIn("고장이 아닙니다", answer)
+        self.assertNotIn("이 조치를 해보셨나요", answer)
+        agent, answer = self.ask("잠금 표시가 떠서 버튼이 안 먹어요")
+        self.assertIn("버튼 잠금", answer)
+
+    def test_model_and_type_answers_in_everyday_words(self):
+        def first(text, archive=DEFAULT_ARCHIVE):
+            agent = SelfCareAgent(archive, web=True)
+            agent.case.category = "washer"
+            agent.start()
+            return agent, agent.handle(text)
+
+        no_zip = Path("unavailable-manuals.zip")
+        for text, model in (("TR14 WK1", "TR14WK1"), ("T R 1 4 W K 1", "TR14WK1")):
+            agent, answer = first(text, no_zip)
+            self.assertEqual((agent.case.model, agent.case.error_code, agent.case.symptoms), (model, None, []))
+            self.assertIn("에러코드가 있나요", answer)
+        for text, kind in (("통돌이요", "top_loader"), ("트롬 세탁기요", "front_loader"), ("워시타워", "wash_tower")):
+            agent, answer = first(text, no_zip)
+            self.assertEqual((agent.case.washer_type, agent.case.symptoms), (kind, []))
+        agent, answer = first("모르겠어요", no_zip)
+        self.assertEqual(agent.case.status, "choosing_washer_type")
+        agent, answer = first("드럼인데 물이 안 빠져요", no_zip)
+        self.assertTrue(answer.startswith("말씀하신 증상은 기록해 두었어요."))
+        self.assertEqual(agent.case.washer_type, "front_loader")
+
+    @unittest.skipUnless(DEFAULT_ARCHIVE.is_file(), "LG 매뉴얼 ZIP 필요")
+    def test_model_suffix_is_dropped_when_base_model_has_manual(self):
+        agent = SelfCareAgent(DEFAULT_ARCHIVE, web=True)
+        agent.case.category = "washer"
+        agent.start()
+        agent.handle("F21WDU-AA")
+        self.assertEqual(agent.case.model, "F21WDU")
+
+    @unittest.skipUnless(DEFAULT_ARCHIVE.is_file(), "LG 매뉴얼 ZIP 필요")
+    def test_everyday_answers_to_checks_and_actions(self):
+        def checking():
+            agent = SelfCareAgent(DEFAULT_ARCHIVE, model="TR14WK1", web=True)
+            agent.case.category = "washer"
+            agent.start()
+            agent.handle("OE")
+            self.assertEqual(agent.case.status, "checking_condition")
+            return agent
+
+        for text in ("네 맞아요", "ㅇㅇ", "응 올려져 있어", "올려져 있는 것 같아요"):
+            with self.subTest(yes=text):
+                agent = checking()
+                agent.handle(text)
+                self.assertEqual(agent.case.checks[-1]["result"], "confirmed")
+        for text in ("아뇨", "ㄴㄴ", "아닌데요", "없어요"):
+            with self.subTest(no=text):
+                agent = checking()
+                agent.handle(text)
+                self.assertEqual(agent.case.checks[-1]["result"], "not_applicable")
+        agent = checking()
+        self.assertIn("확인해 보시고", agent.handle("확인해볼게요"))
+        self.assertEqual(agent.case.checks, [])
+        agent.handle("배수 호스가 뭐예요?")
+        self.assertEqual(agent.case.checks[-1]["result"], "unconfirmed")
+
+        for text, result in (("됐어요!", "resolved"), ("이제 잘 돼요", "resolved"), ("물이 빠지네요", "resolved"),
+                             ("똑같아요", "unresolved"), ("여전히 안 빠져요", "unresolved"), ("좀 무서워요", "skipped")):
+            with self.subTest(result=text):
+                agent = checking()
+                agent.handle("네")
+                agent.handle(text)
+                self.assertEqual(agent.case.actions[0]["result"], result)
+                self.assertEqual(agent.case.actions[0]["performed"], {"skipped": False}.get(result, agent.case.actions[0]["performed"]))
+        agent = checking()
+        agent.handle("네")
+        self.assertIn("결과를 알려 주세요", agent.handle("지금 해볼게요"))
+        self.assertIn("직전 안내", agent.handle("어떻게 하는 건데요?"))
+        self.assertEqual(agent.case.actions[0]["result"], "pending")
+        self.assertIn("직접 해보셨나요", agent.handle("해결 안 됐어요"))  # 해 봤는지 모르는 말은 다시 묻는다
+
+    def test_resolved_during_condition_check_ends_case(self):
+        agent, _ = self.ask("OE", archive=Path("unavailable-manuals.zip"))
+        if agent.case.status != "checking_condition":
+            self.skipTest("공식 도움말 점검 질문이 없는 환경")
+        self.assertIn("해결된 것으로 기록", agent.handle("해결됐어요"))
+        self.assertEqual(agent.case.status, "resolved")
+
+    @unittest.skipUnless(DEFAULT_ARCHIVE.is_file(), "LG 매뉴얼 ZIP 필요")
+    def test_code_missing_from_own_model_uses_other_lg_manual_quote(self):
+        agent, answer = self.ask("dE4", washer_type="top_loader", model="TR14WK1")
+        self.assertIn("이 모델의 매뉴얼에서는 이 표시를 찾지 못했어요", answer)
+        self.assertIn("다른 LG 세탁기 사용설명서", answer)
+        self.assertIn("세탁기 문을 완전히 닫으세요", answer)
+        self.assertIn("모델마다 뜻이 다를 수 있어요", answer)
+        agent, answer = self.ask("Cd")
+        self.assertIn("구김 방지", answer)
+        self.assertIn("MFL", answer)
 
 
 class OpenAIDemoTests(unittest.TestCase):

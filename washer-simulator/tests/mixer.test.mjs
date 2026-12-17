@@ -11,7 +11,7 @@ test('normal and anomaly share the chosen output, and RESET cancels pending anom
   const requests = []
   globalThis.fetch = async url => {
     requests.push(url)
-    if (url.endsWith('coin.wav')) await coin
+    if (url.endsWith('metal_samsung_plus24_50s.wav')) await coin
     return { ok: true, arrayBuffer: async () => new ArrayBuffer(1) }
   }
   globalThis.AudioContext = class {
@@ -40,17 +40,17 @@ test('normal and anomaly share the chosen output, and RESET cancels pending anom
   completeCoin()
   await pending
   assert.equal(sources.length, 1, 'reset prevents a pending anomaly from starting')
-  await mixer.playAnomaly('bearing')
+  await mixer.playAnomaly('impact')
   assert.equal(sources.length, 2)
   assert.equal(sources[0].destination, contexts[0].destination)
   assert.equal(sources[1].destination.destination, contexts[0].destination)
-  assert.equal(sources[1].destination.gain.value, 0.25)
+  assert.equal(sources[1].destination.gain.value, 0.75)
   assert.equal(contexts[0].sink, 'bluetooth')
   mixer.stopAnomaly()
   assert.equal(sources[1].stopped, true)
   assert.equal(sources[0].stopped, false)
 
-  await mixer.playAnomaly('bearing')
+  await mixer.playAnomaly('impact')
   mixer.stopAllAudio()
   assert.equal(sources[0].stopped, true)
   assert.equal(sources[2].stopped, true)
@@ -72,5 +72,12 @@ test('normal and anomaly share the chosen output, and RESET cancels pending anom
     assert.equal(requests.at(-1), `/audio/${course}.wav`)
     assert.equal(sources.at(-1).loop, true)
     mixer.stopNormal()
+  }
+  for (const [type, filename] of Object.entries({coin: 'metal_samsung', impact: 'unbalance_bosch', rattle: 'rattle_lg', squeak: 'squeak', water: 'water'})) {
+    let ended = false
+    await mixer.playAnomaly(type, () => { ended = true })
+    assert.ok(requests.includes(`/audio/${filename}_plus24_50s.wav`))
+    sources.at(-1).onended()
+    assert.equal(ended, true)
   }
 })

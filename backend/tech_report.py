@@ -243,8 +243,9 @@ def _sound_report(case: Case, store_dir: Path | None = None) -> dict:
     scenario = sa.get("demo_scenario")
     # 시연: 시나리오로 소리 기록을 다시 읽는다(시뮬레이터 실시간 진단은 상담 기록에 남긴 sessions).
     # 실서비스는 smartcare_server API로 sa["session_ids"]를 조회한다.
-    if sa.get("sessions") and sa.get("device_id"):
-        sessions, device = sa["sessions"], sound_report._device(sa["device_id"])
+    if sa.get("sessions"):
+        sessions = sa["sessions"]
+        device = sound_report._device(sa["device_id"]) if sa.get("device_id") else {"device_id": None, "model": case.model, "purchase_date": None}
     elif scenario in sound_report.SCENARIOS:
         sessions, device = sound_report.SCENARIOS[scenario]()
     else:

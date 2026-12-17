@@ -1,4 +1,5 @@
-"""CRNN events notify immediately; k-NN results are stored during capture and notify once
+"""CRNN events notify once per type when they repeat enough within a wash (alert_policy.py; EVENT_ALERT_POLICY=immediate
+restores first-detection alerts); k-NN results are stored during capture and notify once
 on explicit wash completion. Registered device identities scope completed-wash history.
 Unexpected disconnects retain evidence without counting as completed washes.
 """
@@ -20,7 +21,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from dotenv import load_dotenv
-from detector import Detector
+from detector import Detector, CLASSES
+from alert_policy import ImmediateAlertGate, load_policy, make_alert_policy, policy_mode
 from database import Database
 from audio_evidence import clip_path
 from support_summary import rule_summary
@@ -39,16 +41,7 @@ def notification_content(facts, cause, action):
                f"② {action}")
     return dict(title=title, message=message)
 
-class AlertGate:
-    """Record only the first abnormal-label notification in each wash session."""
-    def __init__(self):
-        self.seen = set()
-    def allow(self, event, audio_time):
-        if event['normal']: return False
-        label = event['label']
-        if label in self.seen: return False
-        self.seen.add(label)
-        return True
+AlertGate = ImmediateAlertGate   # previous first-detection behaviour, kept for EVENT_ALERT_POLICY=immediate
 
 class Adviser:
     def __init__(self):
@@ -129,6 +122,9 @@ async def lifespan(app):
     try:
         if db: await db.check()
         app.state.detector = await asyncio.to_thread(Detector)
+        app.state.postproc = json.loads((ASSETS / 'postproc.json').read_text())
+        app.state.alert_policy = (None if policy_mode() == 'immediate'
+                                  else load_policy(os.getenv('EVENT_ALERT_POLICY_PATH') or None))
         adviser = app.state.adviser = Adviser()
         app.state.anomaly = None
         if os.getenv('ANOMALY_ENABLED', '1') != '0':
@@ -169,6 +165,8 @@ async def health():
             # 자동 단계 추정은 CE_STAGE_ENABLED=1일 때만(표시 전용). 꺼져 있으면 None.
             'stage_model': app.state.stage.config['model'] if app.state.stage else None,
             'anomaly_model': app.state.anomaly.version if app.state.anomaly else None,
+            'event_alert_policy': ({'mode': 'wash-repeat', 'created': app.state.alert_policy.get('created')}
+                                   if app.state.alert_policy else {'mode': 'immediate'}),
             'audio': '16000Hz mono PCM16 little-endian', 'window_seconds': 10}
 
 def get_database():
@@ -338,7 +336,8 @@ async def stream(ws: WebSocket):
     await ws.accept()
     session = str(uuid4())
     db = app.state.db
-    gate, buffer, elapsed, received = AlertGate(), bytearray(), 0, 0
+    gate = make_alert_policy(app.state.alert_policy, CLASSES, app.state.postproc)
+    buffer, elapsed, received = bytearray(), 0, 0
     context = {}
     status = 'disconnected'
     completed = False
@@ -393,12 +392,11 @@ async def stream(ws: WebSocket):
                 window_id = await db.start_window(session, start_s, pcm, window_context) if db else None
                 try:
                     async with app.state.inference_lock:
-                        events = await asyncio.to_thread(app.state.detector.detect, pcm)
+                        events, probs = await asyncio.to_thread(app.state.detector.analyze, pcm)
                 except Exception:
                     if db: await db.fail_window(window_id)
                     raise
-                decisions = [('notify' if gate.allow(event, start_s) else
-                              'normal' if event['normal'] else 'cooldown') for event in events]
+                decisions = gate.decide(events, probs)
                 event_ids = await db.save_events(window_id, events, decisions, pcm) if db else [None] * len(events)
                 elapsed += 10
                 if db:
