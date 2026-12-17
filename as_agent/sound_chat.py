@@ -539,43 +539,63 @@ CSS = """
 .tri.hi{background:#fde8e8;color:#b42318}.tri.mid{background:#fff4e0;color:#a15c00}.tri.lo{background:#e8f0fe;color:#1d4ed8}
 .embed{background:#fff}.embed .wrap{display:block;padding:0}.embed .wrap>.step:first-child,.embed .step h2,.embed .note{display:none}
 .embed .step{width:auto}.embed .phone{border-radius:0;box-shadow:none;height:100vh;min-height:0}.embed .chat{overflow-y:auto;min-height:0}
+/* 상담 앱(frontend/styles.css)과 같은 디자인: LG 빨강, 미색 배경, 흰 카드, 2열 버튼 */
 .phone:not(.lock){
-  --accent:#693f78;--ink:#25212c;--muted:#605568;--line:#e4d6e3;
-  color:var(--ink);
-  background:radial-gradient(ellipse at top left,#f5ccd8 0%,transparent 62%),
-             linear-gradient(160deg,#faedf0,#f3edf4 52%,#eeedf5);
+  --accent:#a50034;--ink:#353035;--muted:#70696f;--line:#e4dfe1;--paper:#faf9f7;--tint:#fbecf1;
+  color:var(--ink);background:var(--paper);
+  font-family:"Noto Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;
 }
-.phone .top{color:var(--ink);background:transparent;padding:12px 15px;font-size:16px;line-height:1.45}
-.phone .top small{color:var(--muted);font-size:12px;margin-top:2px}
-.chat{background:transparent;gap:13px;scrollbar-color:#b398b1 transparent}
-.ctx{background:#ffffffa8;border-color:var(--line);color:var(--muted);border-radius:16px}
-.ctx b{color:var(--ink)}
-.tri.lo{color:#553260;background:#f1e6f0}
-.bot{max-width:100%;padding:4px 2px;background:transparent;border:0;line-height:1.65}
+.phone .top{color:var(--ink);background:transparent;padding:24px 20px 4px;font-size:24px;font-weight:700;line-height:1.45;letter-spacing:-.045em}
+.phone .top small{color:var(--muted);font-size:14px;font-weight:400;letter-spacing:-.025em;margin-top:2px}
+.chat{background:transparent;padding:12px 20px 16px;gap:14px;scrollbar-color:#cdbfc5 transparent}
+.ctx{background:#fff;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:16px;font-size:14px}
+.ctx b{color:var(--ink);font-size:16px;margin-bottom:6px}
+.ctx audio{height:36px;margin-top:8px}
+.tri{font-size:13px;padding:3px 10px;margin-bottom:8px}
+.tri.lo,.tri.mid,.tri.hi{background:var(--tint);color:var(--accent)}
+.bot{max-width:100%;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.6}
+.bot > b{display:block;font-size:18px;margin-bottom:8px;color:var(--ink)}
 .bot .code-answer{white-space:pre-line}
-.bot:not(.reps):not(.book)::before{content:"✦";display:block;margin-bottom:4px;color:#794784}
-.me{color:#34263b;background:#ead4e1}
-.bot a,.chips button{color:#553260}
-.chips button{border-color:var(--line)}
-.chips button:hover{background:#f1e6f0}
-.bot a.rbtn,.bot.reps a{border-color:var(--line);background:#ffffffa8;border-radius:14px}
+.me{max-width:86%;padding:13px;border-radius:10px;font-size:14px;color:var(--ink);background:var(--tint)}
+.bot a{color:var(--accent);font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips > button:last-child:nth-child(odd){grid-column:1/-1}
+.chips button{min-height:48px;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--accent);font-size:15px;font-weight:600;line-height:1.35}
+.chips button:hover{background:#fff7f9;border-color:#cea6b4}
+.chips button.svc{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips button.svc:hover{background:#85002a;border-color:#85002a}
+.bot a.rbtn,.bot.reps a{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--accent)}
+.bot a.rbtn:hover,.bot.reps a:hover{border-color:var(--accent)}
 .bot a.rbtn small,.bot.reps a small,.bot .src,.bot.book label{color:var(--muted)}
-.input{margin:0 10px 10px;padding:5px;border:1px solid var(--line);border-radius:1.4rem;background:#fff}
-.input input{min-width:0;border:0;font:inherit;font-size:13px;color:var(--ink)}
-.input button,.chips button.svc,.bot.book button{background:var(--accent);color:#fff;border-color:var(--accent)}
-.input button{border-radius:1rem}
-.bot.book input{border-color:var(--line)}
+.bot .src{font-size:12px;margin-top:8px}
+.input{margin:0 20px 16px;padding:0;gap:8px;border:0;background:transparent}
+.input input{min-width:0;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:15px;color:var(--ink)}
+.input input::placeholder{color:#797278}
+.input button{min-width:72px;min-height:48px;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600}
+.bot.book button{background:var(--accent);color:#fff;border-radius:8px;min-height:48px}
+.bot.book input{border-color:var(--line);border-radius:8px}
+.bot.book .scheduler{border-color:var(--line);border-radius:12px}
+.bot.book .calendar-head,.bot.book .time-heading{color:var(--ink)}
+.bot.book .calendar-head .month-nav{min-height:0;background:var(--tint);color:var(--accent)}
+.bot.book .weekday,.bot.book .time-date,.bot.book .time-empty{color:var(--muted)}
+.bot.book .day{min-height:0;background:transparent;color:var(--ink)}
+.bot.book .day[aria-pressed=true],.bot.book .time-slot[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.bot.book .day:disabled{color:#c9c1c5}
+.bot.book .time-slot{min-height:0;border-color:var(--line);background:#fff;color:var(--ink)}
 .self-check-video{margin:12px 0 4px}
 .self-check-video iframe{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;border-radius:12px;margin:6px 0}
 .self-check-video figcaption,.self-check-video a{font-size:12px}
-.self-check-steps{margin:8px 0 0;padding-inline-start:22px}
-.self-check-steps li + li{margin-top:12px}
+.self-check-steps{list-style:none;margin:8px 0 0;padding:0;counter-reset:step}
+.self-check-steps li{position:relative;padding-left:33px;line-height:1.6}
+.self-check-steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;text-align:center;line-height:23px;background:var(--tint);color:var(--accent);font-size:14px;font-weight:650}
+.self-check-steps li + li{margin-top:14px}
 .self-check-steps img{display:block;width:100%;margin:6px 0;border-radius:12px}
 .self-check-note{display:block;color:var(--muted);font-size:12px;margin-top:6px}
 .report-view{display:flex;flex:1;min-height:0;flex-direction:column}
 .report-view[hidden],.report-open>.top,.report-open>.chat,.report-open>.input{display:none}
-.report-view header{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#153d54;background:linear-gradient(110deg,#c3eaf9,#bcf0df);border-bottom:1px solid #cce7ee}
-.report-view header button{font:inherit;color:#154c67;background:#fffffff2;border:1px solid white;border-radius:999px;padding:6px 10px;cursor:pointer}
+.report-view header{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--ink);background:var(--paper);border-bottom:1px solid var(--line)}
+.report-view header button{font:inherit;font-weight:600;color:var(--accent);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
 .report-view iframe{display:block;flex:1;width:100%;min-height:0;border:0}
 """
 IOS_ICONS = ("<svg width='18' height='12' viewBox='0 0 18 12' fill='currentColor'><rect x='0' y='8' width='3' height='4' rx='1'/>"
