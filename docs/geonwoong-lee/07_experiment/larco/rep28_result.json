@@ -1,0 +1,104 @@
+{
+ "회차수": 18,
+ "기종별": {
+  "KUBO-1": 12,
+  "KUNFT": 6
+ },
+ "녹음시간h": 36.62,
+ "A_오경보_탈수전용": {
+  "거름전": {
+   "알림": 15,
+   "세탁": 13,
+   "종류별": {
+    "rattle_buzz": 13,
+    "bearing_wear": 2
+   }
+  },
+  "거름후": {
+   "알림": 7,
+   "세탁": 6,
+   "종류별": {
+    "bearing_wear": 2,
+    "rattle_buzz": 5
+   }
+  }
+ },
+ "A_다른종류_알림(변화없어야)": {
+  "거름전": 8,
+  "거름후": 8
+ },
+ "B_놓침_탈수구간삽입": {
+  "splice": {
+   "거름전_알림": 12,
+   "거름으로_사라짐": 3,
+   "비율": 0.25,
+   "95%상한": 0.5719,
+   "기존알림으로_제외": 5
+  },
+  "overlay0": {
+   "거름전_알림": 11,
+   "거름으로_사라짐": 2,
+   "비율": 0.1818,
+   "95%상한": 0.5178,
+   "기존알림으로_제외": 5
+  }
+ },
+ "D_차단_세탁구간삽입(위험보고)": {
+  "splice": {
+   "거름전_알림": 13,
+   "거름으로_사라짐": 12,
+   "비율": 0.9231,
+   "95%상한": 0.9981,
+   "기존알림으로_제외": 5
+  },
+  "overlay0": {
+   "거름전_알림": 10,
+   "거름으로_사라짐": 9,
+   "비율": 0.9,
+   "95%상한": 0.9975,
+   "기존알림으로_제외": 5
+  }
+ },
+ "C_단계": {
+  "창수": 13167,
+  "탈수_재현율": 0.8466,
+  "탈수_정밀도": 0.6149,
+  "4종_정확도(참고, 정지 기준 다름)": 0.8638,
+  "이상음_넣은_탈수창_탈수판정률": 0.8765
+ },
+ "판단": {
+  "G0_오경보충분": true,
+  "G1": true,
+  "G2": false,
+  "G3": false
+ },
+ "결론": "불합격: NOTE-09 유지",
+ "회차목록": [
+  "wm_KUBO-1_KBWM8321_cold_cold_0_4",
+  "wm_KUBO-1_KBWM8321_cold_cotton_30_4",
+  "wm_KUBO-1_KBWM8321_cold_cotton_40_2",
+  "wm_KUBO-1_KBWM8321_hot_cold_20_2",
+  "wm_KUBO-1_KBWM8321_hot_cold_20_4",
+  "wm_KUBO-1_KBWM8321_hot_cotton-prewash_40_2",
+  "wm_KUBO-1_KBWM8321_hot_cotton_40_2",
+  "wm_KUBO-1_KBWM8321_hot_cotton_60_2",
+  "wm_KUBO-1_KBWM8321_hot_cotton_60_5",
+  "wm_KUBO-1_KBWM8321_warm_fast-15_4",
+  "wm_KUBO-1_KBWM8321_warm_fast-45_5",
+  "wm_KUBO-1_KBWM8321_warm_synthetic_0_4",
+  "wm_KUNFT_KWM5316_cold_cotton_0_4",
+  "wm_KUNFT_KWM5316_cold_cotton_0_6",
+  "wm_KUNFT_KWM5316_cold_cotton_20_2",
+  "wm_KUNFT_KWM5316_cold_cotton_20_6",
+  "wm_KUNFT_KWM5316_hot_cotton_0_6",
+  "wm_KUNFT_KWM5316_hot_cotton_20_2"
+ ],
+ "26_재사용": [
+  "wm_KUNFT_KWM5316_cold_cotton_0_4",
+  "wm_KUNFT_KWM5316_cold_cotton_0_6",
+  "wm_KUNFT_KWM5316_cold_cotton_20_2",
+  "wm_KUNFT_KWM5316_cold_cotton_20_6",
+  "wm_KUNFT_KWM5316_hot_cotton_0_6",
+  "wm_KUNFT_KWM5316_hot_cotton_20_2"
+ ]
+}
