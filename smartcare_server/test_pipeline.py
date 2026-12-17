@@ -190,7 +190,7 @@ class PipelineTests(unittest.TestCase):
         noise = (np.random.RandomState(0).randn(160000) * 3000).astype('<i2').tobytes()
         with patch.dict('os.environ', {'CE_STAGE_ENABLED': '1'}), \
              patch('server.Detector') as detector, patch('server.Adviser') as adviser:
-            detector.return_value.detect.return_value = []
+            detector.return_value.analyze.return_value = ([], np.zeros((250, 9)))
             adviser.return_value.client = None
             with TestClient(server.app) as client:
                 self.assertEqual(client.get('/health').json()['stage_model'], 'ce_stage_v1')
@@ -206,7 +206,7 @@ class PipelineTests(unittest.TestCase):
                 self.assertIn(w['label'], {'inlet', 'wash', 'soak', 'spin'})
             # 표시 전용: 클라이언트가 보낸 단계 맥락과 이벤트 검출은 그대로다.
             self.assertEqual(results[2]['stage']['stage_estimate'], 'unknown')
-            self.assertEqual(detector.return_value.detect.call_count, 3)
+            self.assertEqual(detector.return_value.analyze.call_count, 3)
 
     def test_ce_stage_failure_keeps_event_detection(self):
         from unittest.mock import Mock
@@ -215,7 +215,7 @@ class PipelineTests(unittest.TestCase):
         stage.session.return_value.push.side_effect = RuntimeError('boom')
         with patch.dict('os.environ', {'CE_STAGE_ENABLED': '1'}), patch('ce_stage.CEStage', return_value=stage), \
              patch('server.Detector') as detector, patch('server.Adviser') as adviser:
-            detector.return_value.detect.return_value = []
+            detector.return_value.analyze.return_value = ([], np.zeros((250, 9)))
             adviser.return_value.client = None
             with TestClient(server.app) as client:
                 with client.websocket_connect('/ws/audio') as ws:
@@ -224,7 +224,7 @@ class PipelineTests(unittest.TestCase):
                     ws.send_bytes(bytes(320000)); b = ws.receive_json()
             self.assertEqual(a['stage_model']['error'], 'stage_failed')
             self.assertNotIn('stage_model', b)
-            self.assertEqual(detector.return_value.detect.call_count, 2)
+            self.assertEqual(detector.return_value.analyze.call_count, 2)
             stage.session.return_value.push.assert_called_once()
 
     def test_rule_summary_omits_legacy_phase_metadata(self):
