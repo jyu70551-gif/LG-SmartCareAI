@@ -49,7 +49,8 @@ class SoundChatTest(unittest.TestCase):
         self.assertEqual(ctx["report_details"]["symptom_category"], "소음·진동")
         self.assertEqual(ctx["report_details"]["cycle_stage"], "세탁")
         self.assertEqual(ctx["report_details"]["frequency"], "한 번")
-        self.assertIn("단정할 수는 없어요", ctx["opening"])
+        self.assertIn("수 있어요", ctx["opening"])  # 원인은 가능성으로만 말한다 (고장 단정 금지)
+        self.assertNotIn("고장입니다", ctx["opening"])
         self.assertIn("16:27", ctx["opening"])  # UTC 07:27 → 한국 시각
         self.assertEqual([q["intent"] for q in ctx["suggested_questions"]][-2:], ["persists", "service"])
 
@@ -148,7 +149,8 @@ class CrossCheckTest(unittest.TestCase):
         sessions, device, cross = self.run_sc("unbalance")
         ctx = sound_chat.chat_context(sessions, device, cross)
         self.assertEqual(ctx["suggested_questions"][0]["intent"], "service")
-        self.assertIn("세탁기 기록에도 이상", ctx["opening"])
+        self.assertIn("(UE)", ctx["opening"])  # 세탁기 기록의 이상을 함께 알린다
+        self.assertIn("점검을 권해요", ctx["opening"])
         self.assertEqual(ctx["triage"]["notify"]["title"], "세탁기 점검을 권해요")
         sessions, device, cross = self.run_sc("unbalance_once")
         ctx = sound_chat.chat_context(sessions, device, cross)
@@ -290,7 +292,7 @@ class CustomerReportTest(unittest.TestCase):
         ctx = sound_chat.chat_context(sessions, device, crosscheck.check(sessions, device))
         page = sound_chat.preview_html(ctx, sessions[-1], "coin")
         initial_markup = page.split("<script type='application/json'", 1)[0]
-        self.assertIn("자가조치 안내", initial_markup)
+        self.assertIn("이렇게 해 보세요", initial_markup)
         self.assertIn("guides/washer-pause.jpg", initial_markup)
         self.assertIn("guides/washer-drum-check.jpg", initial_markup)
         self.assertNotIn("내 리포트 보기", initial_markup)
