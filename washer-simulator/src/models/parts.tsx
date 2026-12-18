@@ -166,7 +166,7 @@ export function Panel({ at, state, top = false }: { at: Vec; state: Simulator; t
     ctx.font = 'bold 78px monospace'
     ctx.fillText(displayErrorCode(state.condition) || formatTime(seconds), 562, 131)
     ctx.font = '25px Arial'
-    ctx.fillText(state.condition === 'abnormal' ? 'DEMO ERROR' : state.phase === 'running' ? 'RUNNING' : state.phase === 'done' ? 'COMPLETE' : 'STANDBY', 565, 171)
+    ctx.fillText(state.condition !== 'normal' ? 'DEMO ERROR' : state.phase === 'running' ? 'RUNNING' : state.phase === 'done' ? 'COMPLETE' : 'STANDBY', 565, 171)
     const result = new CanvasTexture(canvas)
     result.colorSpace = SRGBColorSpace
     return result

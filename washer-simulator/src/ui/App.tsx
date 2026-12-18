@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Activity, ChevronDown, Droplets, Lock, MessageCircle, Mouse, Play, RotateCcw, RotateCw, Search, Square, WashingMachine, Waves, X } from 'lucide-react'
-import { courses, displayErrorCode, formatTime, useSimulator, type Course, type Washer } from '../state/simulator'
+import { conditions, courses, displayErrorCode, formatTime, useSimulator, type Condition, type Course, type Washer } from '../state/simulator'
 import { connectBoard, disconnectBoard, isWebSerialSupported, sendToBoard, type BoardStatus } from '../board/serial'
 import { playAnomaly, setAudioOutput, startNormal, stopAllAudio, stopAnomaly, stopNormal, supportsOutputSelection, type AnomalyType } from '../audio/mixer'
 import { CONSULT_URL, diagnose, soundChatPath, type Diagnosis } from '../services/smartcare'
@@ -104,6 +104,13 @@ function WasherIcon({ type }: { type: Washer }) {
 }
 
 const buttonNames: Record<AnomalyType, string> = { coin: '금속 충돌', impact: '탈수 치우침', rattle: '덜덜 진동', squeak: '끽끽 마찰', water: '급수 쉬익' }
+const anomalyConditions: Record<AnomalyType, Condition> = {
+  coin: 'S01',
+  impact: 'UE',
+  rattle: 'S03',
+  squeak: 'S04',
+  water: 'IE',
+}
 const buttonSignals: Record<string, AnomalyType> = { 'ANOMALY:COIN': 'coin', 'ANOMALY:IMPACT': 'impact', 'ANOMALY:RATTLE': 'rattle', 'ANOMALY:SQUEAK': 'squeak', 'ANOMALY:WATER': 'water' }
 type Tab = 'sim' | 'chat'
 type DiagState = { status: 'loading'; sound: AnomalyType } | { status: 'done'; sound: AnomalyType; result: Diagnosis }
@@ -292,7 +299,7 @@ export function App() {
   const model = models[state.washer]
   const seconds = Math.ceil(state.remainingMs / 1000)
   const remainingPercent = state.remainingMs / (courses[state.course].seconds * 10)
-  const abnormal = state.condition === 'abnormal'
+  const abnormal = state.condition !== 'normal'
   usePublishDisplayCode(displayErrorCode(state.condition))
 
   useEffect(() => {
@@ -327,7 +334,7 @@ export function App() {
         setAnomalyLabel(buttonNames[type])
         setShowWarning(true)
         setPhoneChat(null)
-        dispatch({ type: 'condition', value: 'abnormal' })
+        dispatch({ type: 'condition', value: anomalyConditions[type] })
       }
       if (delayRef.current === 0) show()
       else displayTimer.current = window.setTimeout(show, delayRef.current)
@@ -464,9 +471,12 @@ export function App() {
             </div>
             <div className="select-wrap">
               <select aria-labelledby="condition-heading" value={state.condition}
-                onChange={event => { window.clearTimeout(displayTimer.current); setAnomalyLabel(''); dispatch({ type: 'condition', value: event.target.value === 'abnormal' ? 'abnormal' : 'normal' }) }}>
-                <option value="normal">정상 시나리오</option>
-                <option value="abnormal">이상 시나리오</option>
+                onChange={event => {
+                  window.clearTimeout(displayTimer.current)
+                  setAnomalyLabel('')
+                  dispatch({ type: 'condition', value: event.target.value as Condition })
+                }}>
+                {Object.entries(conditions).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
               </select>
               <ChevronDown size={15} aria-hidden="true" />
             </div>
