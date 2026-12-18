@@ -2,7 +2,17 @@ import { useEffect, useReducer } from 'react'
 
 export type Washer = 'top' | 'front'
 export type Course = 'wash' | 'rinse' | 'spin'
-export type Condition = 'normal' | 'abnormal'
+export const conditions = {
+  normal: '정상 시나리오',
+  OE: 'OE · 배수 불량',
+  IE: 'IE · 급수 불량',
+  UE: 'UE · 탈수 중 세탁물 쏠림',
+  S01: 'S01 · 금속 충돌음 (시연용)',
+  S03: 'S03 · 덜덜 진동 (시연용)',
+  S04: 'S04 · 끙끙 마찰음 (시연용)',
+} as const
+
+export type Condition = keyof typeof conditions
 
 export const courses = {
   wash: { label: '세탁', hint: '저속 양방향 회전', seconds: 45, speed: 1.8 },
@@ -22,7 +32,7 @@ export type Simulator = {
 export const formatTime = (seconds: number) =>
   [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':')
 
-export const displayErrorCode = (condition: Condition) => condition === 'abnormal' ? 'E1' : ''
+export const displayErrorCode = (condition: Condition) => condition === 'normal' ? '' : condition
 
 type Action =
   | { type: 'washer'; value: Washer }
