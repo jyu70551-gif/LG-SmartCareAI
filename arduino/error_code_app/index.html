@@ -24,13 +24,13 @@
   @keyframes pulse { 50% { transform: scale(1.03); } }
   .tag { font-size: 15px; letter-spacing: .1em; color: var(--muted); }
   .code { font: 800 112px/1.05 ui-monospace, "SF Mono", Menlo, monospace; margin: 10px 0 6px; }
-  .panel.err .code { color: var(--err); }
+  .panel.err .code, .panel.err .label { color: var(--err); }
   .panel.ok .code { color: var(--ok); font-size: 72px; }
   .label { font-size: 24px; font-weight: 700; }
   .meta { font-size: 15px; color: var(--muted); margin-top: 8px; }
   .history { width: 100%; max-width: 420px; list-style: none; padding: 0; font-size: 15px; color: var(--muted); }
   .history li { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid #222; }
-  .history b { color: #fff; font-family: ui-monospace, Menlo, monospace; margin-right: 8px; }
+  .history b { color: var(--err); font-family: ui-monospace, Menlo, monospace; margin-right: 8px; }
   button { margin-top: 6px; border: 0; border-radius: 14px; padding: 12px 18px; font-size: 16px; background: #2c2c30; color: #fff; }
   button.hide { display: none; }
 </style>
