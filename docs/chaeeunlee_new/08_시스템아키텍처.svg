@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">LG SmartCare AI 시스템 아키텍처 초안</title>
+  <desc id="desc">수동 상담과 시험 이상음 감지가 상담, 모의 A/S 요청, 방문 준비 리포트로 연결되는 시연 구조와 향후 연동 범위</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#416784"/></marker>
+    <style>
+      text{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;fill:#18334b}.title{font-size:32px;font-weight:700}.subtitle{font-size:17px;fill:#57738a}.zone{font-size:19px;font-weight:700;fill:#37688e}.head{font-size:20px;font-weight:700}.body{font-size:16px}.small{font-size:14px;fill:#49677d}.box{fill:#fff;stroke:#bdd1df;stroke-width:2}.blue{fill:#eaf4ff;stroke:#79a8d0;stroke-width:2}.gray{fill:#f2f4f6;stroke:#a8b4bf;stroke-width:2;stroke-dasharray:7 5}.edge{fill:none;stroke:#416784;stroke-width:2.5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="#f7fafc"/>
+  <text x="55" y="65" class="title">LG SmartCare AI · 시스템 아키텍처</text>
+  <text x="56" y="96" class="subtitle">MVP 시연 기준 초안 · 실선: 시연 흐름 · 점선: 향후 연동 · 보고서 p.23, 25~26, 31, 37</text>
+
+  <rect x="45" y="125" width="1510" height="605" rx="20" fill="#fff" stroke="#d6e4ee" stroke-width="2"/>
+  <text x="70" y="162" class="zone">MVP 시연 범위</text>
+  <text x="100" y="205" class="zone">입력</text><text x="440" y="205" class="zone">감지·알림</text><text x="800" y="205" class="zone">상담·자가 조치</text><text x="1195" y="205" class="zone">방문 준비</text>
+
+  <rect x="90" y="240" width="260" height="120" rx="15" class="blue"/>
+  <text x="115" y="276" class="head">시험 음원·시연 장치</text><text x="115" y="306" class="body">시뮬레이터 · 아두이노 버튼</text><text x="115" y="332" class="small">시험 이벤트 / 합성 음원</text>
+  <rect x="90" y="445" width="260" height="105" rx="15" class="blue"/>
+  <text x="115" y="481" class="head">고객 직접 입력</text><text x="115" y="511" class="body">모델 · 증상 · 표시 코드</text>
+
+  <rect x="415" y="240" width="270" height="120" rx="15" class="box"/>
+  <text x="440" y="276" class="head">이상음 감지 서버</text><text x="440" y="306" class="body">단계 추정 · 이상 탐지</text><text x="440" y="332" class="small">이벤트와 세션 기록</text>
+  <rect x="415" y="405" width="270" height="95" rx="15" class="box"/>
+  <text x="440" y="442" class="head">시험 알림</text><text x="440" y="470" class="body">ntfy · 기기 / 소리 기록</text>
+  <rect x="415" y="560" width="270" height="95" rx="15" class="box"/>
+  <text x="440" y="596" class="head">감지 기록 저장</text><text x="440" y="625" class="body">PostgreSQL · 이벤트</text>
+
+  <rect x="775" y="290" width="300" height="155" rx="15" class="blue"/>
+  <text x="800" y="328" class="head">상담 웹앱 · 백엔드</text><text x="800" y="359" class="body">상담 문맥 연결 · 자가 조치</text><text x="800" y="388" class="body">동의 · 희망 일정 · 모의 요청</text><text x="800" y="418" class="small">근거 부족 시 판단 보류</text>
+  <rect x="775" y="545" width="300" height="110" rx="15" class="box"/>
+  <text x="800" y="581" class="head">공식 매뉴얼 · 상담 기록</text><text x="800" y="610" class="body">모델별 자료 검색 · 출처</text><text x="800" y="636" class="small">시연 데이터 · 저장 정책 확인 필요</text>
+
+  <rect x="1170" y="295" width="320" height="145" rx="15" class="blue"/>
+  <text x="1195" y="334" class="head">방문 준비 리포트</text><text x="1195" y="365" class="body">증상 · 조치 결과 · 소리 기록</text><text x="1195" y="395" class="body">규칙 기반 원인 후보 (시연)</text><text x="1195" y="420" class="small">고객 확인 · 기사 열람 권한 확인 필요</text>
+  <rect x="1170" y="545" width="320" height="110" rx="15" class="box"/>
+  <text x="1195" y="581" class="head">모의 A/S 요청</text><text x="1195" y="610" class="body">동의 · 희망 일정 기록</text><text x="1195" y="636" class="small">실제 예약·배정 완료 아님</text>
+
+  <path d="M350 300 H415" class="edge"/><path d="M550 360 V405" class="edge"/><path d="M685 452 H730 V365 H775" class="edge"/><path d="M350 497 H730 V400 H775" class="edge"/><path d="M550 360 V560" class="edge"/><path d="M925 545 V445" class="edge"/><path d="M1075 365 H1170" class="edge"/><path d="M1075 415 H1125 V600 H1170" class="edge"/>
+  <text x="86" y="696" class="small">시연용 기기·로그는 더미 데이터. 이상음 결과는 고장 확진이나 실제 현장 정확도를 의미하지 않음.</text>
+
+  <rect x="45" y="755" width="1510" height="105" rx="16" class="gray"/>
+  <text x="70" y="793" class="head">향후 연동 · MVP 제외</text>
+  <text x="70" y="826" class="body">실제 ThinQ 기기·센서 / A/S API / 기사 배정·일정 확정 / 실제 재고·보증·견적</text>
+  <text x="1235" y="826" class="small">권한·연동 방식 확인 필요</text>
+</svg>

@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+title LG SmartCare AI - MVP 핵심 유스케이스
+
+actor "고객" as Customer <<사람>>
+actor "시험 음원·이벤트 시스템\n(시연용)" as DemoSystem <<외부 시스템>>
+
+rectangle "LG SmartCare AI (MVP 시연)" {
+  usecase "UC-01 수동으로 상담 시작\n[REQ-01]" as UC01
+  usecase "UC-02 자가 조치 확인·결과 기록\n[REQ-02, REQ-03]" as UC02
+  usecase "UC-03 시험 이상음 알림으로 상담 시작\n[REQ-04]" as UC03
+  usecase "UC-04 동의하고 모의 A/S 요청\n[REQ-05]" as UC04
+  usecase "UC-05 방문 준비 리포트 확인\n[REQ-06]" as UC05
+}
+Customer -- UC01
+Customer -- UC02
+Customer -- UC03
+Customer -- UC04
+Customer -- UC05
+DemoSystem -- UC03
+note bottom of UC04
+  실제 접수·기사 배정 아님 [REQ-11]
+end note
+note bottom of UC02
+  근거 부족·실패 시 판단 보류 [REQ-07, REQ-12]
+end note
+@enduml

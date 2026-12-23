@@ -1,0 +1,50 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+title LG SmartCare AI - 전체 유스케이스 초안
+
+actor "고객" as Customer <<사람>>
+actor "기사\n(열람 권한 확인 필요)" as Technician <<사람>>
+actor "시험 음원·이벤트 시스템\n(시연용)" as DemoSystem <<외부 시스템>>
+
+rectangle "LG SmartCare AI (MVP 및 후속 후보)" {
+  usecase "UC-01 수동으로 상담 시작\n[REQ-01]" as UC01
+  usecase "UC-02 자가 조치 확인·결과 기록\n[REQ-02, REQ-03]" as UC02
+  usecase "UC-03 시험 이상음 알림으로 상담 시작\n[REQ-04]" as UC03
+  usecase "UC-04 동의하고 모의 A/S 요청\n[REQ-05]" as UC04
+  usecase "UC-05 방문 준비 리포트 확인\n[REQ-06]" as UC05
+  usecase "UC-06 확인 불가·실패 안내 확인\n[REQ-07]" as UC06
+  usecase "UC-07 소리·기기 로그 대조 결과 확인\n[REQ-08]" as UC07 #D3D3D3
+  usecase "UC-08 방문·재발 이력 확인\n[REQ-09]" as UC08 #D3D3D3
+  usecase "UC-09 부품·긴급도 후보 확인\n[REQ-10]" as UC09 #D3D3D3
+}
+Customer -- UC01
+Customer -- UC02
+Customer -- UC03
+Customer -- UC04
+Customer -- UC05
+Customer -- UC06
+Customer -- UC07
+Technician -- UC05
+Technician -- UC07
+Technician -- UC08
+Technician -- UC09
+DemoSystem -- UC03
+
+UC06 ..> UC02 : <<extend>>\n[근거 부족·실패]
+UC08 ..> UC05 : <<extend>>\n[이전 이력 있음]
+UC09 ..> UC05 : <<extend>>\n[후보 근거 있음]
+
+note bottom of UC04
+  REQ-11: 모의 요청이며 실제 ThinQ·A/S 연동,
+  기사 자동 배정과 일정 확정은 MVP 제외.
+end note
+note bottom of UC09
+  REQ-12: 실제 보증·견적·재고 확정 및
+  고장 확진은 MVP 제외.
+end note
+legend bottom
+  회색: MVP 이후 후보 (Should / Could)
+  실제 외부 ThinQ·A/S 시스템 및 AI API 연동은 확정되지 않음.
+endlegend
+@enduml

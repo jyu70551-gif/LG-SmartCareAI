@@ -1,0 +1,107 @@
+// PostgreSQL 설계 초안. 실제 DB 반영 전 정책·기존 스키마 확인 필요.
+Table device {
+  id uuid [pk, not null]
+  owner_key varchar(128) [not null, note: '가명 식별자; 인증 방식 미정']
+  model varchar(80) [not null]
+  name varchar(100)
+  created_at timestamptz [not null, default: `now()`]
+}
+Table sound_event {
+  id uuid [pk, not null]
+  device_id uuid [not null, ref: > device.id]
+  detected_at timestamptz [not null]
+  event_type varchar(50) [not null]
+  decision varchar(30) [not null, note: 'detected / uncertain / failed; 시연용']
+  audio_ref text [note: '원음 자체가 아닌 접근 제한된 저장 참조']
+  is_demo boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+}
+Table notification {
+  id uuid [pk, not null]
+  sound_event_id uuid [not null, ref: > sound_event.id]
+  delivery_status varchar(30) [not null, note: 'pending / sent / failed; 수신 보장 아님']
+  sent_at timestamptz
+  opened_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+}
+Table consultation {
+  id uuid [pk, not null]
+  owner_key varchar(128) [not null, note: '가명 식별자']
+  device_id uuid [ref: > device.id]
+  sound_event_id uuid [ref: > sound_event.id]
+  model varchar(80)
+  symptom text
+  error_code varchar(30)
+  status varchar(30) [not null, default: 'open']
+  entry_type varchar(20) [not null, note: 'manual / alert']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+Table guidance_source {
+  id uuid [pk, not null]
+  title varchar(255) [not null]
+  source_uri text [not null]
+  location varchar(100) [note: '문서 페이지 또는 항목']
+  version varchar(100)
+  created_at timestamptz [not null, default: `now()`]
+}
+Table action_record {
+  id uuid [pk, not null]
+  consultation_id uuid [not null, ref: > consultation.id]
+  source_id uuid [not null, ref: > guidance_source.id]
+  instruction text [not null]
+  outcome varchar(30) [not null, default: 'pending', note: 'pending / resolved / unresolved / skipped']
+  offered_at timestamptz [not null, default: `now()`]
+  responded_at timestamptz
+}
+Table consent_record {
+  id uuid [pk, not null]
+  consultation_id uuid [not null, ref: > consultation.id]
+  purpose varchar(100) [not null]
+  policy_version varchar(100) [not null]
+  decision varchar(20) [not null, note: 'granted / denied / withdrawn']
+  decided_at timestamptz [not null]
+}
+Table service_request {
+  id uuid [pk, not null]
+  consultation_id uuid [not null, ref: > consultation.id]
+  consent_id uuid [not null, ref: > consent_record.id]
+  preferred_visit_at timestamptz [not null]
+  status varchar(30) [not null, default: 'demo_requested']
+  created_at timestamptz [not null, default: `now()`]
+}
+Table report {
+  id uuid [pk, not null]
+  consultation_id uuid [not null, ref: > consultation.id]
+  status varchar(30) [not null, note: 'ready / withheld / failed']
+  generated_at timestamptz [not null, default: `now()`]
+  snapshot jsonb [note: '보고 시점 내용, 보관·동의 정책 확인 필요']
+}
+Table event_log {
+  id uuid [pk, not null]
+  event_name varchar(80) [not null, note: '허용 이벤트 코드']
+  occurred_at timestamptz [not null]
+  session_key uuid [not null, note: '가명 과업 세션']
+  actor_key varchar(128) [note: '가명; 식별 정책 확인 필요']
+  consultation_id uuid [ref: > consultation.id]
+  notification_id uuid [ref: > notification.id]
+  screen_id varchar(64)
+  outcome varchar(30)
+  duration_ms integer
+  metadata jsonb [note: '허용된 비식별 필드만; 원문 금지']
+}
+Table ai_call_log {
+  id uuid [pk, not null]
+  consultation_id uuid [ref: > consultation.id]
+  session_key uuid
+  purpose varchar(80) [not null]
+  provider varchar(80) [not null]
+  model_name varchar(120) [not null]
+  started_at timestamptz [not null]
+  duration_ms integer [not null]
+  status varchar(30) [not null, note: 'success / failed / timeout / uncertain']
+  fallback_used boolean [not null, default: false]
+  input_tokens integer
+  output_tokens integer
+  error_code varchar(80)
+}
